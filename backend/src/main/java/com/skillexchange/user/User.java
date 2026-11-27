@@ -3,6 +3,7 @@ package com.skillexchange.user;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
@@ -14,9 +15,18 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Tài khoản – bảng users (V1__init.sql). */
+/**
+ * Tài khoản – bảng users (V1__init.sql).
+ *
+ * {@code @DynamicUpdate} (D109, TC438): mặc định Hibernate sinh MỘT câu "UPDATE users SET <mọi cột> WHERE id = ?" lấy giá trị
+ * từ Entity đọc lúc đầu transaction. Admin khóa đúng lúc người đó lưu hồ sơ (PUT /api/me đã đọc status = ACTIVE) thì
+ * câu UPDATE của hồ sơ ghi lại status = ACTIVE và lệnh khóa bị mất. Có annotation này, câu UPDATE chỉ ghi các cột đã
+ * đổi (cộng updated_at): lưu hồ sơ không đụng status, lệnh khóa không đụng bio. Không đổi kết quả của luồng cũ, chỉ
+ * đổi câu SQL sinh ra. Không dùng cột version cho users vì cần migration (D109).
+ */
 @Entity
 @Table(name = "users")
+@DynamicUpdate
 public class User {
 
     @Id
@@ -118,6 +128,23 @@ public class User {
     public void verifyEmail(Instant verifiedAt) {
         this.status = UserStatus.ACTIVE;
         this.emailVerifiedAt = verifiedAt;
+    }
+
+    // ---------- Admin khóa, mở khóa (D109, tuần 7) ----------
+    // AdminUserService đã kiểm trạng thái và vai trò trước khi gọi (409 có câu riêng cho từng trường hợp).
+    // Đổi field qua Entity (không viết tay "UPDATE users SET status = ..."), để @UpdateTimestamp vẫn ghi updated_at.
+
+    /** ACTIVE hoặc PENDING_VERIFICATION → LOCKED. Giữ email_verified_at để mở khóa biết trả về trạng thái nào. */
+    public void lock() {
+        this.status = UserStatus.LOCKED;
+    }
+
+    /**
+     * LOCKED → trạng thái suy ra từ email_verified_at (R06), không theo ý client: đã xác thực email thì ACTIVE,
+     * chưa thì PENDING_VERIFICATION. Luôn về ACTIVE thì người chưa xác thực email thành sinh viên dùng được hệ thống.
+     */
+    public void unlock() {
+        this.status = emailVerifiedAt != null ? UserStatus.ACTIVE : UserStatus.PENDING_VERIFICATION;
     }
 
     public Long getId() {

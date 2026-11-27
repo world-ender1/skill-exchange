@@ -39,4 +39,26 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> searchActiveStudents(@Param("callerId") long callerId,
                                     @Param("namePattern") String namePattern,
                                     @Param("skillId") Long skillId);
+
+    /**
+     * Danh sách tài khoản cho admin, GET /api/admin/users (D110): chỉ role STUDENT, mọi trạng thái;
+     * xếp created_at rồi id giảm dần, tối đa 50 dòng.
+     *
+     * Cùng kiểu câu với searchActiveStudents: ILIKE (không phân biệt hoa thường, vẫn phân biệt dấu) với mẫu đã qua
+     * LikePatterns nên cần ESCAPE '\'; tham số null = không lọc, CAST để PostgreSQL biết kiểu khi giá trị là null.
+     * Khác searchActiveStudents: q khớp họ tên HOẶC email (admin cần tìm theo email trường), lọc theo status.
+     * status truyền tên hằng của UserStatus (chuỗi), khớp cột VARCHAR có CHECK IN (...).
+     */
+    @Query(nativeQuery = true, value = """
+            SELECT u.*
+            FROM users u
+            WHERE u.role = 'STUDENT'
+              AND (CAST(:pattern AS text) IS NULL
+                   OR u.full_name ILIKE CAST(:pattern AS text) ESCAPE '\\'
+                   OR u.email ILIKE CAST(:pattern AS text) ESCAPE '\\')
+              AND (CAST(:status AS text) IS NULL OR u.status = CAST(:status AS text))
+            ORDER BY u.created_at DESC, u.id DESC
+            LIMIT 50
+            """)
+    List<User> findStudentsForAdmin(@Param("pattern") String pattern, @Param("status") String status);
 }
