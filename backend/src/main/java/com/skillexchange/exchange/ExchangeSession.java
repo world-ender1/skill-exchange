@@ -128,6 +128,23 @@ public class ExchangeSession {
         this.cancelledAt = now;
     }
 
+    // ---------- Admin chốt phiên khi xử lý báo cáo sự cố (D107, tuần 7) ----------
+    // public vì AdminReportService ở package admin. AdminReportService đã kiểm báo cáo OPEN và phiên
+    // WAITING_CONFIRMATION trước khi gọi. Gọi lại hai hàm trên để mỗi trạng thái chỉ có một chỗ gán cột.
+
+    /** WAITING_CONFIRMATION → COMPLETED theo kết luận của admin. Giữ started_at, first_completed_by. */
+    public void completeByAdmin(Instant now) {
+        confirmCompleted(now);
+    }
+
+    /**
+     * WAITING_CONFIRMATION → CANCELLED theo kết luận của admin: người hủy là admin, lý do là ghi chú (đã cắt khoảng
+     * trắng). Giữ started_at nên phiên vẫn tính vào mẫu số CompletionRate của cả hai bên (D106).
+     */
+    public void cancelByAdmin(long adminId, String note, Instant now) {
+        cancel(adminId, note, now);
+    }
+
     public Long getId() {
         return id;
     }

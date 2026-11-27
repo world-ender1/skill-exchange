@@ -72,6 +72,19 @@ public class IncidentReport {
         return report;
     }
 
+    /**
+     * OPEN → RESOLVED khi admin chốt phiên (D107). public vì AdminReportService ở package admin; service đã kiểm
+     * báo cáo còn OPEN. CHECK của DB đòi đủ resolution, resolved_by, resolved_at; admin_note thì DB không bắt
+     * (Q2), service bảo đảm bằng @NotNull của ResolveReportRequest.
+     */
+    public void resolve(ReportResolution resolution, String note, long adminId, Instant now) {
+        this.status = ReportStatus.RESOLVED;
+        this.resolution = resolution;
+        this.adminNote = note;
+        this.resolvedBy = adminId;
+        this.resolvedAt = now;
+    }
+
     public Long getId() {
         return id;
     }
