@@ -616,7 +616,7 @@ Mỗi mục được chốt: sửa tài liệu mới nhất, grep và sửa ngư
 | 2 | Đã sửa 2026-10-29 | R18–R23, R46, R51, R55, cộng thêm R32 và R43 (unit test tuần 4 cần). Spec 4.1–4.4, 6.3, 7.1, 9 và phụ lục A.1; TK §2, 3.3, 3.5, 4.1, 4.3, 4.5, 4.6, 5.2, 6.1, 7, 8; tạo `docs/tuan_4/Quyet_dinh_tuan_4.md` (D31–D38); TC2 truy vấn C05/C06 (chạy lại 2026-10-29: 73/73 PASS); CLAUDE.md. **Không sửa** Proposal §7: đây là tài liệu đã nộp, phần điều chỉnh kế hoạch được ghi ở spec mục 9 |
 | 3 | Đã sửa 2026-11-11 | R24–R32 và các điểm mở ở Spec 5.5 (N6, C4, T3, T5, T6): tạo `docs/tuan_5/Quyet_dinh_tuan_5.md` (D52–D77); Spec 5.1–5.5, A.2, A.3, 7.1, 9; TK 3.5, 7; TCKQ §3.2; CLAUDE.md. Gợi ý ở §9 được viết từ 2026-10-29, trước quyết định C5 (2026-11-01); khi chốt, người dùng giao tiêu chí "ít ảnh hưởng nhất tới việc đã làm" (`docs/tuan_5/Can_chot_truoc_tuan_5.md`), nên vài mục khác bảng §9: **R24, R26** báo cáo hai bản (cách tính của spec giữ nguyên, thêm bản theo gợi ý; D58, D59); **R28** giữ cấu hình "Ưu tiên uy tín" và ghi rõ nó đo gì (nhánh thứ hai của gợi ý chi tiết; D67); **R31** chọn bootstrap + Wilcoxon + trung bình ± độ lệch chuẩn, giữ nguyên TCKQ:29 (D62); **R27** không sửa Prop:49, vì proposal là tài liệu đã nộp (D77). R25 giữ như gợi ý (D54). R13 (phần trùng tên kỹ năng), R41 (phần API danh mục kỹ năng) và R42 làm ở tuần 5 cùng A01 (D73–D75; TK 4.9, 6.2) |
 | 4a | Đã sửa 2026-11-18 | R33–R39: tạo D86–D96 trong `docs/tuan_6/Quyet_dinh_tuan_6.md` (kèm bảng câu báo lỗi, dạng response, bảng trạng thái × hành động); Spec 6.1–6.4, NFR-02, 7.1; TK 3.3, 3.6, 4.6–4.8, 4.10, 5.1, 5.2, 8 (G2); TC2 A19–A23 (chạy lại: 73/73); CLAUDE.md. Gợi ý ở §9 giữ nguyên, trừ **R35**: không cho người nhận thấy địa điểm/link khi yêu cầu còn `PENDING` (phương án 2 nới NFR-02, thuộc diện ngoại lệ thứ bậc nên hỏi lại; người dùng chọn giữ NFR-02, người gửi xem lại được nội dung mình nhập, D91). **R39:** không thêm CHECK `responded_at` vào DB, vì test tuần 4 `MatchesApiTest` chèn yêu cầu `ACCEPTED` không có cột này (D90) |
-| 4b | Chưa sửa | R40, R41 (phần tài khoản), R44, R45, R52–R54: chốt trước tuần 7 (D86). R40 và R53 còn phương án "tùy chọn"/"hoặc", cần hỏi riêng |
+| 4b | Đã sửa 2026-11-27 | R40, R41 (phần tài khoản), R44, R45, R52–R54: tạo D102–D115 trong `docs/tuan_7/Quyet_dinh_tuan_7.md` (kèm câu báo lỗi, dạng response, bảng trạng thái × hành động bổ sung); Spec 6.2, 6.3, NFR-02, 7.1, 9; TK 3.1–3.3, 3.6, 4.3, 4.7–4.10, 5.2, 6.1, 6.2, 7; bộ kiểm thử ràng buộc tuần 2 (R53: thêm 21 ca, chạy lại 94/94); quyết định tuần 5 (D76), tuần 6 (D81, D86, mục 2.3); CLAUDE.md. Hai phần "tùy chọn"/"hoặc" được hỏi riêng (kế hoạch tuần 7, Q2, Q12): **R40** không thêm CHECK `admin_note` (ca A22 chốt báo cáo không có `admin_note`); **R53** thêm ca thay vì sửa câu, và câu tuyên bố của TK 3.6 thu về đúng phạm vi đã phủ (`CHECK`, `UNIQUE`; `NOT NULL` và khóa ngoại kiểm đại diện). Khác gợi ý cũ: **R41** khóa/mở khóa bằng hai endpoint `POST .../lock`, `.../unlock` thay cho body `{status}` (Q5, D109); danh sách tài khoản chỉ gồm sinh viên (D110). Hình h3_1, h4_2, h4_3 vẽ lại khi viết báo cáo tuần 7 |
 | 5 | Chưa sửa | R47 (deploy cloud) chưa có gợi ý, cần người dùng chọn. Phần kỹ năng của R13, R41, R42 đã làm ở đợt 3 |
 
 ---
@@ -628,6 +628,7 @@ Mỗi mục được chốt: sửa tài liệu mới nhất, grep và sửa ngư
 - Tài khoản `LOCKED` hoặc `PENDING_VERIFICATION` nhận 403 với mọi API trong bảng.
 - **[Rxx]** = ô chưa xác định, chờ chốt mục tương ứng.
 - *Cập nhật 2026-11-18:* các ô của R33–R37 đã điền theo quyết định tuần 6; bảng đầy đủ, có cả 403 do sai vai trò, ở `docs/tuan_6/Quyet_dinh_tuan_6.md` mục 2.3 và là bảng dùng để viết test.
+- *Cập nhật 2026-11-27:* ô [R40] điền theo quyết định tuần 7 (D107); cột review và admin resolve đầy đủ, cùng bảng khóa/mở khóa tài khoản, ở `docs/tuan_7/Quyet_dinh_tuan_7.md` mục 5.3.
 
 ### Yêu cầu
 
@@ -644,7 +645,7 @@ Tạo yêu cầu: chỉ `STUDENT` + `ACTIVE` (D44). Mã lỗi theo R36 (D89). Tr
 | --- | --- | --- | --- | --- | --- | --- |
 | SCHEDULED | P, từ 15 phút trước giờ hẹn → IN_PROGRESS, không cận trên (R34); sớm hơn: 409 | 409 | → CANCELLED ở mọi thời điểm, không tính CR (R34) | 409 (R33) | 409 | 409 (R33) |
 | IN_PROGRESS | 409 | P → WAITING_CONFIRMATION | → CANCELLED, tính CR của cả hai bên | 409 (R33) | 409 | 409 (R33) |
-| WAITING_CONFIRMATION | 409 | Bên còn lại → COMPLETED; người đã bấm: 409; có báo cáo OPEN: 409 (R33, D93) | 409 | P → báo cáo OPEN; đã có báo cáo mở: 409 | 409 | Adm + báo cáo OPEN → COMPLETED/CANCELLED [R40] |
+| WAITING_CONFIRMATION | 409 | Bên còn lại → COMPLETED; người đã bấm: 409; có báo cáo OPEN: 409 (R33, D93) | 409 | P → báo cáo OPEN; đã có báo cáo mở: 409 | 409 | Adm + báo cáo OPEN → COMPLETED/CANCELLED, ghi chú bắt buộc (R40, D107) |
 | COMPLETED | 409 | 409 | 409 | 409 | P → 201, mỗi người 1 lần; lần 2: 409 | – |
 | CANCELLED | 409 | 409 | 409 | 409 | 409 | – |
 

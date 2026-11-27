@@ -67,7 +67,7 @@ flowchart LR
 - Cột liệt kê, cột trạng thái và cột số bắt buộc đều `NOT NULL`. Cột `status` có giá trị mặc định là trạng thái khởi đầu (`PENDING`, `SCHEDULED`, `OPEN`...). Cột `created_at` mặc định là thời điểm chèn.
 - **Quy tắc xóa dữ liệu:**
   - Kỹ năng, lịch rảnh và mã xác thực của người dùng bị xóa theo khi xóa người dùng (`ON DELETE CASCADE`).
-  - Yêu cầu, phiên, đánh giá và báo cáo là lịch sử nên **không được xóa** (mặc định `RESTRICT`). Người dùng đã có lịch sử thì chỉ khóa tài khoản (FR-08), không xóa.
+  - Yêu cầu, phiên, đánh giá và báo cáo là lịch sử nên **không được xóa** (mặc định `NO ACTION`: chặn xóa dòng cha còn được tham chiếu; rà soát R54). Người dùng đã có lịch sử thì chỉ khóa tài khoản (FR-08), không xóa.
   - Kỹ năng đang được dùng cũng không xóa được, chỉ ẩn bằng `is_active = false`.
 - **Quy tắc nhất quán được đặt ngay trong database** bằng `CHECK`, không chỉ ở tầng service. Ví dụ: phiên `CANCELLED` bắt buộc có lý do hủy. Như vậy kể cả khi code có lỗi, dữ liệu sai cũng không ghi được.
 - Lược đồ do Flyway tạo (`V1__init.sql`, ...). Hibernate chỉ kiểm tra khớp (`ddl-auto: validate`).
@@ -91,6 +91,7 @@ erDiagram
     users ||--o{ reviews : "viết / nhận"
     exchange_sessions ||--o{ incident_reports : "bị báo cáo"
     users ||--o{ incident_reports : "gửi / xử lý"
+    users ||--o{ exchange_sessions : "bấm hoàn thành trước / hủy"
 
     users {
         bigint id PK
@@ -158,6 +159,7 @@ erDiagram
         varchar status
         timestamptz started_at
         bigint first_completed_by FK
+        bigint cancelled_by FK
         int version
     }
     reviews {
@@ -173,6 +175,7 @@ erDiagram
         bigint reporter_id FK
         varchar status
         varchar resolution
+        bigint resolved_by FK
     }
 ```
 
@@ -186,8 +189,8 @@ erDiagram
 | `email` | VARCHAR(255) | NOT NULL, UNIQUE | Email trường, dùng để đăng nhập |
 | `password_hash` | VARCHAR(100) | NOT NULL | Mật khẩu đã băm bằng BCrypt (NFR-01) |
 | `full_name` | VARCHAR(100) | NOT NULL | |
-| `role` | VARCHAR(20) | NOT NULL, CHECK ∈ {`STUDENT`, `ADMIN`} | |
-| `status` | VARCHAR(30) | NOT NULL, CHECK ∈ {`PENDING_VERIFICATION`, `ACTIVE`, `LOCKED`} | Chỉ `ACTIVE` mới được matching (FR-01, lọc cứng điều 2) |
+| `role` | VARCHAR(20) | NOT NULL, mặc định `STUDENT`, CHECK ∈ {`STUDENT`, `ADMIN`} | |
+| `status` | VARCHAR(30) | NOT NULL, mặc định `PENDING_VERIFICATION`, CHECK ∈ {`PENDING_VERIFICATION`, `ACTIVE`, `LOCKED`} | Chỉ `ACTIVE` mới được matching (FR-01, lọc cứng điều 2) |
 | `email_verified_at` | TIMESTAMPTZ | NULL | Thời điểm xác thực email |
 | `learning_mode` | VARCHAR(10) | NULL, CHECK ∈ {`ONLINE`, `OFFLINE`, `ANY`} | NULL = chưa khai báo |
 | `bio` | TEXT | NULL | Giới thiệu công khai |
@@ -209,11 +212,11 @@ erDiagram
 
 #### `skill_categories`, `skills`, `skill_relations` – danh mục kỹ năng (mục 4.1 spec)
 
-| Bảng | Cột chính | Ràng buộc |
+| Bảng | Cột (kiểu) | Ràng buộc |
 | --- | --- | --- |
-| `skill_categories` | `id`, `name` | `name` UNIQUE |
-| `skills` | `id`, `category_id`, `name`, `is_active` | `name` UNIQUE; `is_active = false` là kỹ năng bị ẩn (FR-08) |
-| `skill_relations` | `skill_a_id`, `skill_b_id` | PK (`skill_a_id`, `skill_b_id`); CHECK `skill_a_id < skill_b_id` |
+| `skill_categories` | `id` BIGINT, `name` VARCHAR(100) | `name` NOT NULL, UNIQUE |
+| `skills` | `id` BIGINT, `category_id` BIGINT, `name` VARCHAR(100), `is_active` BOOLEAN | `category_id` FK → skill_categories, NOT NULL; `name` NOT NULL, UNIQUE; `is_active` NOT NULL, mặc định `TRUE`; `is_active = false` là kỹ năng bị ẩn (FR-08) |
+| `skill_relations` | `skill_a_id` BIGINT, `skill_b_id` BIGINT | Cả hai FK → skills, NOT NULL; PK (`skill_a_id`, `skill_b_id`); CHECK `skill_a_id < skill_b_id` |
 
 - Mỗi cặp kỹ năng liên quan chỉ lưu **một dòng**. CHECK `a < b` ngăn lưu trùng (Java, Kotlin) và (Kotlin, Java).
 - Điều kiện "cùng nhóm" được kiểm tra ở tầng service khi admin tạo quan hệ.
@@ -224,8 +227,8 @@ erDiagram
 
 | Bảng | Cột | Ràng buộc |
 | --- | --- | --- |
-| `user_teach_skills` | `user_id`, `skill_id`, `level` | PK (`user_id`, `skill_id`); `level` NOT NULL, CHECK 1–4 |
-| `user_learn_skills` | `user_id`, `skill_id`, `target_level` | PK (`user_id`, `skill_id`); `target_level` NULL, CHECK 1–4 |
+| `user_teach_skills` | `user_id` BIGINT, `skill_id` BIGINT, `level` SMALLINT | `user_id` FK → users (xóa theo người dùng), `skill_id` FK → skills; PK (`user_id`, `skill_id`); `level` NOT NULL, CHECK 1–4 |
+| `user_learn_skills` | `user_id` BIGINT, `skill_id` BIGINT, `target_level` SMALLINT | `user_id` FK → users (xóa theo người dùng), `skill_id` FK → skills; PK (`user_id`, `skill_id`); `target_level` NULL, CHECK 1–4 |
 
 Tập $T_v$ là các dòng của $v$ trong `user_teach_skills`; tập $W_u$ là các dòng của $u$ trong `user_learn_skills`.
 
@@ -304,7 +307,7 @@ Khóa chính gồm cả ba cột. Mỗi người có tối đa 21 dòng. Số kh
 | `comment` | TEXT | NULL |
 | `created_at` | TIMESTAMPTZ | NOT NULL |
 
-`UNIQUE (session_id, reviewer_id)` bảo đảm mỗi người chỉ đánh giá một lần mỗi phiên. Trạng thái "đã đánh giá" (`has_rated`) suy ra từ việc có dòng hay không, tách biệt khỏi trạng thái phiên đúng như spec 6.3 yêu cầu.
+`UNIQUE (session_id, reviewer_id)` bảo đảm mỗi người chỉ đánh giá một lần mỗi phiên. Trạng thái "đã đánh giá" suy ra từ việc có dòng hay không (không có cột riêng), tách biệt khỏi trạng thái phiên đúng như spec 6.3 yêu cầu. Nhận xét tối đa 1000 ký tự; đánh giá không sửa, không xóa (quyết định tuần 7, D104).
 
 #### `incident_reports` – báo cáo sự cố (FR-09)
 
@@ -316,7 +319,7 @@ Khóa chính gồm cả ba cột. Mỗi người có tối đa 21 dòng. Số kh
 | `reason` | TEXT | NOT NULL | |
 | `status` | VARCHAR(10) | NOT NULL, mặc định `OPEN`, CHECK ∈ {`OPEN`, `RESOLVED`} | |
 | `resolution` | VARCHAR(20) | NULL, CHECK ∈ {`SESSION_COMPLETED`, `SESSION_CANCELLED`} | Admin chốt phiên theo hướng nào |
-| `admin_note` | TEXT | NULL | Lý do quyết định |
+| `admin_note` | TEXT | NULL | Ghi chú (lý do) khi admin chốt; bắt buộc khi `RESOLVED`, do service bảo đảm, DB không có CHECK (quyết định tuần 7, D107) |
 | `resolved_by` | BIGINT | FK → users, NULL | |
 | `created_at` | TIMESTAMPTZ | NOT NULL | |
 | `resolved_at` | TIMESTAMPTZ | NULL | |
@@ -359,15 +362,15 @@ Khóa chính gồm cả ba cột. Mỗi người có tối đa 21 dòng. Số kh
 
 ### 3.6. Kiểm chứng lược đồ
 
-Lược đồ trên đã được viết thành `V1__init.sql` và chạy thử trên PostgreSQL 17 (database tạm, không phải database của ứng dụng). Có 73 ca kiểm thử:
+Lược đồ trên đã được viết thành `V1__init.sql` và chạy thử trên PostgreSQL 17 (database tạm, không phải database của ứng dụng). Có 94 ca kiểm thử (73 ca ban đầu, thêm 21 ca ngày 2026-11-27 theo rà soát R53, quyết định tuần 7, D114):
 
 | Nhóm | Số ca | Mong đợi |
 | --- | --- | --- |
-| A. Dữ liệu hợp lệ: đi trọn kịch bản gửi yêu cầu → chấp nhận → bắt đầu → hoàn thành → đánh giá, và một phiên đang chờ xác nhận bị báo cáo sự cố rồi admin hủy | 23 | Được nhận |
-| B. Dữ liệu sai: mỗi ràng buộc ít nhất một câu vi phạm (giá trị ngoài miền, trùng lặp, thiếu cột bắt buộc, sai nhất quán loại yêu cầu, gửi trùng `PENDING`, xóa dữ liệu đang được dùng...) | 44 | Bị chặn |
+| A. Dữ liệu hợp lệ: đi trọn kịch bản gửi yêu cầu → chấp nhận → bắt đầu → hoàn thành → đánh giá, và một phiên đang chờ xác nhận bị báo cáo sự cố rồi admin hủy; giá trị `DEFAULT` của các cột trạng thái; đường `CASCADE` khi xóa người chưa có lịch sử | 29 | Được nhận |
+| B. Dữ liệu sai: mỗi ràng buộc `CHECK`, `UNIQUE` (kể cả khóa chính và hai chỉ mục một phần) có ít nhất một câu vi phạm (giá trị ngoài miền, trùng lặp, sai nhất quán loại yêu cầu và trạng thái phiên, gửi trùng `PENDING`, xóa dữ liệu đang được dùng...); `NOT NULL` và khóa ngoại được kiểm đại diện, không đủ từng cột | 59 | Bị chặn |
 | C. Truy vấn công thức: $Sim$, số khung rảnh trùng, $RatingNorm$, $CompletionRate$ (kể cả mẫu số bằng 0) | 6 | Đúng giá trị tính tay |
 
-**Kết quả: 73/73 đạt.** Lần chạy đầu có một ca không đạt (B42), giúp phát hiện lỗi ràng buộc của bảng `incident_reports` đã nêu ở mục 3.3. Kịch bản và kết quả chi tiết nằm trong thư mục `kiem_thu/`.
+**Kết quả: 94/94 đạt** (lần chạy gần nhất 2026-11-27; 73 ca ban đầu đạt từ 2026-10-24). Lần chạy đầu có một ca không đạt (B42), giúp phát hiện lỗi ràng buộc của bảng `incident_reports` đã nêu ở mục 3.3. Kịch bản và kết quả chi tiết nằm trong thư mục `kiem_thu/`.
 
 ## 4. Thiết kế API
 
@@ -426,7 +429,7 @@ Quên mật khẩu (FR-23) thuộc mức "Nên có" nên chưa thiết kế API.
 | GET | `/api/me/learn-skills` | User | Kỹ năng muốn học hiện có, kèm tên, nhóm, `isActive`, `targetLevel` | FR-03 |
 | PUT | `/api/me/learn-skills` | User | Thay danh sách kỹ năng muốn học `{skillId, targetLevel?}` | FR-03 |
 | GET | `/api/users/{id}` | Active | Hồ sơ công khai, **không** có email trường và thông tin liên hệ (NFR-02) | FR-10 |
-| GET | `/api/users/{id}/reviews` | Active | Các đánh giá người đó nhận được | FR-07 |
+| GET | `/api/users/{id}/reviews` | Active | Điểm trung bình, số lượt và danh sách đánh giá người đó nhận được `{ratingAverage, reviewCount, reviews}` (quyết định tuần 7, D105) | FR-07 |
 | GET | `/api/users/search?skillId=&q=` | Active | Tìm kiếm người dùng theo kỹ năng hoặc tên | FR-10 |
 
 Lịch rảnh và danh sách kỹ năng dùng `PUT` thay cả danh sách, vì giao diện là một biểu mẫu chỉnh sửa toàn bộ. Cách này đơn giản hơn thêm/xóa từng dòng. Các `PUT` trả 200 kèm dữ liệu vừa lưu, cùng dạng và cùng thứ tự với `GET` tương ứng (thứ tự ở D41).
@@ -436,7 +439,7 @@ Quy tắc dữ liệu của nhóm API này (trường bỏ trống, giới hạn
 **Hồ sơ công khai và tìm kiếm (FR-10):**
 
 - **Ai được hiển thị:** chỉ người dùng `ACTIVE` có `role = STUDENT`. `GET /api/users/{id}` với người không thỏa điều kiện này (không tồn tại, chưa xác thực, bị khóa, admin) trả **404**, để không lộ trạng thái tài khoản. Xem hồ sơ của chính mình qua `/users/{id}` vẫn được (200).
-- **Hồ sơ công khai trả về:** `id`, `fullName`, `bio`, `learningMode`, `teachSkills[{skillId, skillName, categoryName, level}]`, `learnSkills[{skillId, skillName, categoryName, targetLevel}]`, `availability[{dayOfWeek, period}]`. Trình độ được ghi rõ trên giao diện là "tự khai báo". **Không** có `email`, `phone`, `contactInfo` (NFR-02). Điểm đánh giá trung bình và số lượt đánh giá được thêm ở tuần 7 cùng FR-07.
+- **Hồ sơ công khai trả về:** `id`, `fullName`, `bio`, `learningMode`, `teachSkills[{skillId, skillName, categoryName, level}]`, `learnSkills[{skillId, skillName, categoryName, targetLevel}]`, `availability[{dayOfWeek, period}]`. Trình độ được ghi rõ trên giao diện là "tự khai báo". **Không** có `email`, `phone`, `contactInfo` (NFR-02). Điểm đánh giá trung bình và số lượt đánh giá **không** thêm vào hồ sơ công khai mà nằm ở `GET /api/users/{id}/reviews`, vì S06 vẫn phải gọi API này (quyết định tuần 7, D105).
 - **Tìm kiếm `GET /api/users/search?skillId=&q=`:** cần ít nhất một tham số, thiếu cả hai trả 400. `skillId` khớp người có kỹ năng đó trong danh sách **dạy** (trùng chính xác, không tính kỹ năng liên quan). `q` tìm chuỗi con trong `full_name`, không phân biệt hoa thường nhưng phân biệt dấu; ký tự `\`, `%`, `_` trong `q` được hiểu theo nghĩa đen (quyết định tuần 4, D37). Có cả hai tham số thì phải thỏa cả hai. Kết quả không gồm chính người gọi, xếp theo `fullName` rồi `id`, tối đa 20 người. Mỗi kết quả gồm `id`, `fullName`, `learningMode` và danh sách kỹ năng dạy. Cách xử lý `q` rỗng, độ dài tối đa, `skillId` không tồn tại, dạng response và thứ tự các danh sách: quyết định tuần 4, D45, D46.
 
 **Thời điểm làm:** các API `/api/me*` làm ở tuần 3. `/api/users/{id}` và `/api/users/search` làm ở tuần 4 cùng màn hình S05, S06, S10. `/api/users/{id}/reviews` làm ở tuần 7 cùng chức năng đánh giá.
@@ -535,16 +538,16 @@ Thứ tự kiểm, mã lỗi, câu báo lỗi và dạng response của các API
 | Phương thức | Đường dẫn | Quyền | Mô tả | FR |
 | --- | --- | --- | --- | --- |
 | GET | `/api/sessions?status=` | Active | Các phiên của tôi | FR-06 |
-| GET | `/api/sessions/{id}` | Participant, Admin (admin làm ở tuần 7 cùng A02, D86) | Chi tiết phiên, **kèm thông tin liên hệ và địa điểm/link** của bên kia | FR-06, NFR-02 |
+| GET | `/api/sessions/{id}` | Participant (admin xem phiên qua `GET /api/admin/reports/{id}`, quyết định tuần 7, D108) | Chi tiết phiên, **kèm thông tin liên hệ và địa điểm/link** của bên kia | FR-06, NFR-02 |
 | POST | `/api/sessions/{id}/start` | Participant | `SCHEDULED` → `IN_PROGRESS` (spec mục 6.2) | FR-06 |
 | POST | `/api/sessions/{id}/complete` | Participant | Lần 1: → `WAITING_CONFIRMATION`. Lần 2 (bên còn lại, phiên không có báo cáo `OPEN`): → `COMPLETED` | FR-06 |
 | POST | `/api/sessions/{id}/cancel` | Participant | Hủy kèm `reason` bắt buộc; chỉ từ `SCHEDULED` hoặc `IN_PROGRESS` | FR-06 |
 
-### 4.8. Đánh giá và báo cáo sự cố – `review`, `admin`
+### 4.8. Đánh giá và báo cáo sự cố – `review`, `exchange`
 
 | Phương thức | Đường dẫn | Quyền | Mô tả | FR |
 | --- | --- | --- | --- | --- |
-| POST | `/api/sessions/{id}/reviews` | Participant | Đánh giá `{rating, comment}`; chỉ khi phiên `COMPLETED`, mỗi người một lần | FR-07 |
+| POST | `/api/sessions/{id}/reviews` | Participant | Đánh giá `{rating, comment}`; chỉ khi phiên `COMPLETED`, mỗi người một lần (quyết định tuần 7, D104) | FR-07 |
 | POST | `/api/sessions/{id}/reports` | Participant | Gửi báo cáo sự cố `{reason}`; chỉ khi phiên `WAITING_CONFIRMATION`, mỗi phiên một báo cáo `OPEN` (D94) | FR-09 |
 
 ### 4.9. Quản trị – `admin`
@@ -559,11 +562,14 @@ Thứ tự kiểm, mã lỗi, câu báo lỗi và dạng response của các API
 | GET | `/api/admin/skill-relations` | Admin | Danh sách cặp kỹ năng liên quan (rà soát R41) | FR-08 |
 | POST | `/api/admin/skill-relations` | Admin | Đánh dấu hai kỹ năng cùng nhóm là liên quan | FR-08 |
 | DELETE | `/api/admin/skill-relations/{aId}/{bId}` | Admin | Bỏ quan hệ liên quan | FR-08 |
-| GET | `/api/admin/reports?status=OPEN` | Admin | Hàng đợi báo cáo sự cố | FR-09 |
-| POST | `/api/admin/reports/{id}/resolve` | Admin | `{resolution: SESSION_COMPLETED \| SESSION_CANCELLED, note}`; chốt phiên tương ứng | FR-09 |
-| PUT | `/api/admin/users/{id}/status` | Admin | Khóa/mở khóa tài khoản (`ACTIVE` ↔ `LOCKED`) | FR-08 |
+| GET | `/api/admin/reports?status=` | Admin | Hàng đợi báo cáo sự cố; `status` ∈ {`OPEN`, `RESOLVED`}, không bắt buộc | FR-09 |
+| GET | `/api/admin/reports/{id}` | Admin | Chi tiết báo cáo kèm phiên, liên hệ và địa điểm/link của cả hai người (tra cứu vi phạm, NFR-02; quyết định tuần 7, D108) | FR-09 |
+| POST | `/api/admin/reports/{id}/resolve` | Admin | `{resolution: SESSION_COMPLETED \| SESSION_CANCELLED, note}`, `note` bắt buộc; chốt phiên tương ứng (D107) | FR-09 |
+| GET | `/api/admin/users?q=&status=` | Admin | Tài khoản sinh viên, tìm theo họ tên hoặc email, tối đa 50 dòng (D110; rà soát R41) | FR-08 |
+| POST | `/api/admin/users/{id}/lock` | Admin | Khóa tài khoản sinh viên `ACTIVE` hoặc `PENDING_VERIFICATION` (D109) | FR-08 |
+| POST | `/api/admin/users/{id}/unlock` | Admin | Mở khóa: về `ACTIVE` nếu đã xác thực email, ngược lại về `PENDING_VERIFICATION` (D109; rà soát R06) | FR-08 |
 
-Dạng body và response, cách kiểm tra trùng tên (không phân biệt hoa thường), mã lỗi và quy tắc "đổi nhóm khi kỹ năng còn quan hệ thì 409" của các API danh mục kỹ năng: quyết định tuần 5, D73–D75. Không có API xóa kỹ năng hay nhóm: kỹ năng chỉ bị ẩn.
+Dạng body và response, cách kiểm tra trùng tên (không phân biệt hoa thường), mã lỗi và quy tắc "đổi nhóm khi kỹ năng còn quan hệ thì 409" của các API danh mục kỹ năng: quyết định tuần 5, D73–D75. Không có API xóa kỹ năng hay nhóm: kỹ năng chỉ bị ẩn. Dạng body, response, mã lỗi của các API báo cáo và tài khoản: quyết định tuần 7, D107–D110 và mục 5. Khóa/mở khóa dùng hai endpoint riêng thay cho `PUT /api/admin/users/{id}/status` của bản thiết kế đầu (D109).
 
 ### 4.10. Ma trận phân quyền rút gọn
 
@@ -572,14 +578,16 @@ Dạng body và response, cách kiểm tra trùng tên (không phân biệt hoa 
 | Tạo yêu cầu | ✔ | – | – | ✖ |
 | Chấp nhận / từ chối | ✖ | ✔ | ✖ | ✖ |
 | Hủy yêu cầu `PENDING` | ✔ | ✖ | ✖ | ✖ |
-| Xem liên hệ của bên kia | ✔ sau `ACCEPTED` | ✔ sau `ACCEPTED` | ✖ | ✔ |
-| Xem địa điểm/link | ✔ (do mình nhập, D91) | ✔ sau `ACCEPTED` | ✖ | ✔ |
+| Xem liên hệ của bên kia | ✔ sau `ACCEPTED` | ✔ sau `ACCEPTED` | ✖ | ✔ qua báo cáo (D108) |
+| Xem địa điểm/link | ✔ (do mình nhập, D91) | ✔ sau `ACCEPTED` | ✖ | ✔ qua báo cáo (D108) |
 | Bắt đầu / hoàn thành / hủy phiên | ✔ | ✔ | ✖ | ✖ |
 | Đánh giá | ✔ | ✔ | ✖ | ✖ |
 | Báo cáo sự cố (phiên `WAITING_CONFIRMATION`) | ✔ | ✔ | ✖ | – |
+| Xem báo cáo và phiên bị báo cáo | ✖ | ✖ | ✖ | ✔ |
 | Xử lý báo cáo | ✖ | ✖ | ✖ | ✔ |
+| Khóa / mở khóa tài khoản | ✖ | ✖ | ✖ | ✔ |
 
-Admin xem liên hệ, địa điểm/link khi tra cứu vi phạm: làm ở tuần 7 cùng A02 (D86). Bảng trạng thái × hành động đầy đủ: quyết định tuần 6, mục 2.3.
+Admin xem liên hệ, địa điểm/link khi tra cứu vi phạm: chỉ qua chi tiết báo cáo `GET /api/admin/reports/{id}`; admin gọi `/api/sessions/**` nhận 403 (quyết định tuần 7, D108). Bảng trạng thái × hành động đầy đủ: quyết định tuần 6, mục 2.3, bổ sung ở quyết định tuần 7, mục 5.3.
 
 ## 5. Sơ đồ trạng thái
 
@@ -632,7 +640,7 @@ stateDiagram-v2
 | `IN_PROGRESS` | `WAITING_CONFIRMATION` | Participant | `POST /sessions/{id}/complete` | Ghi `first_completed_by` |
 | `IN_PROGRESS` | `CANCELLED` | Participant | `POST /sessions/{id}/cancel` | Lý do bắt buộc; **có** tính vào mẫu số CompletionRate (phiên đã bắt đầu và đã kết thúc) |
 | `WAITING_CONFIRMATION` | `COMPLETED` | Bên còn lại | `POST /sessions/{id}/complete` | Người gọi phải khác `first_completed_by` và phiên không có báo cáo `OPEN` (D93, D94); mở quyền đánh giá |
-| `WAITING_CONFIRMATION` | `COMPLETED` / `CANCELLED` | Admin | `POST /admin/reports/{id}/resolve` | Chỉ khi có báo cáo `OPEN`; báo cáo chuyển sang `RESOLVED` |
+| `WAITING_CONFIRMATION` | `COMPLETED` / `CANCELLED` | Admin | `POST /admin/reports/{id}/resolve` | Chỉ khi có báo cáo `OPEN`; ghi chú bắt buộc; báo cáo chuyển sang `RESOLVED`. Chốt hủy: `cancel_reason` = ghi chú, `cancelled_by` = admin; chốt hoàn thành: ghi `completed_at`, mở quyền đánh giá (quyết định tuần 7, D107) |
 
 **Các chuyển trạng thái bị cấm** (trả về 409, cần có unit test):
 
@@ -656,13 +664,14 @@ stateDiagram-v2
 | S03 | Hồ sơ của tôi | Thông tin cá nhân, liên hệ riêng tư, hình thức học, lưới lịch rảnh 7×3 | `/me`, `/me/availability` |
 | S04 | Kỹ năng của tôi | Hai danh sách: kỹ năng dạy (có trình độ 1–4) và kỹ năng muốn học (mục tiêu tùy chọn) | `/skills`, `/me/teach-skills`, `/me/learn-skills` |
 | S05 | Gợi ý ghép cặp | Hai tab "Trao đổi hai chiều" và "Tìm người hướng dẫn"; thẻ ứng viên có điểm và lý do | `/matches` |
-| S06 | Hồ sơ người khác | Thông tin công khai, kỹ năng, lịch rảnh; nút "Gửi yêu cầu" (tuần 6, D31). Phần đánh giá thêm ở tuần 7 | `/users/{id}`, `/users/{id}/reviews` |
+| S06 | Hồ sơ người khác | Thông tin công khai, kỹ năng, lịch rảnh; nút "Gửi yêu cầu" (tuần 6, D31); điểm đánh giá trung bình và danh sách đánh giá nhận được (tuần 7, D111) | `/users/{id}`, `/users/{id}/reviews` |
 | S07 | Gửi yêu cầu | Chọn kỹ năng từng chiều, thời điểm (gợi ý khung trùng), thời lượng, hình thức, địa điểm/link | `POST /requests` |
 | S08 | Hộp yêu cầu | Tab Đã nhận / Đã gửi; nút Chấp nhận, Từ chối, Hủy | `/requests` |
 | S09 | Phiên của tôi và chi tiết phiên | Trạng thái, liên hệ bên kia, nút Bắt đầu / Hoàn thành / Hủy / Báo cáo / Đánh giá | `/sessions`, `/sessions/{id}/*` |
 | S10 | Tìm kiếm | Tìm theo kỹ năng dạy và/hoặc tên | `/users/search`, `/skills` |
 | A01 | Quản trị danh mục kỹ năng | Bảng kỹ năng theo nhóm; thêm/sửa/ẩn; quản lý quan hệ liên quan | `/admin/skills*`, `/admin/skill-categories*`, `/admin/skill-relations*`, `/skill-categories` |
-| A02 | Xử lý báo cáo sự cố | Hàng đợi báo cáo; xem phiên; chốt Hoàn thành / Hủy kèm ghi chú | `/admin/reports*` |
+| A02 | Xử lý báo cáo sự cố | Danh sách báo cáo lọc theo trạng thái; trang chi tiết có phiên và liên hệ hai bên; chốt Hoàn thành / Hủy kèm ghi chú bắt buộc (D112) | `/admin/reports`, `/admin/reports/{id}`, `/admin/reports/{id}/resolve` |
+| A03 | Quản lý tài khoản | Tìm tài khoản sinh viên theo họ tên hoặc email, lọc trạng thái; khóa / mở khóa có hỏi xác nhận (rà soát R41; D112) | `/admin/users`, `/admin/users/{id}/lock`, `/admin/users/{id}/unlock` |
 
 ### 6.2. Luồng điều hướng
 
@@ -683,7 +692,7 @@ flowchart TD
 
 Người dùng mới được dẫn qua S03 → S04 vì chưa có kỹ năng thì không có gợi ý.
 
-Luồng của admin không vẽ trong sơ đồ: admin đăng nhập xong vào thẳng A01; menu của admin chỉ có A01 (A02 thêm ở tuần 7). Sinh viên mở đường dẫn của admin thì bị chuyển về S03; admin mở đường dẫn của sinh viên thì bị chuyển về A01 (quyết định tuần 5, D76).
+Luồng của admin không vẽ trong sơ đồ: admin đăng nhập xong vào thẳng A01; menu của admin có A01, A02 (báo cáo sự cố) và A03 (tài khoản) (quyết định tuần 7, D112); từ danh sách A02 mở trang chi tiết báo cáo để chốt phiên. Sinh viên mở đường dẫn của admin thì bị chuyển về S03; admin mở đường dẫn của sinh viên thì bị chuyển về A01 (quyết định tuần 5, D76).
 
 ### 6.3. Bản phác thảo (wireframe) các màn hình chính
 
@@ -756,18 +765,18 @@ Cột "Kiểm thử" trỏ tới nhóm unit test ở spec mục 7.1 (N1–N5) ho
 | FR-04 Gợi ý, phân loại, xếp hạng | Đọc các bảng trên, `skill_relations`, `reviews`, `exchange_sessions` | `/matches` | S05 | N1, N2, N3 | 4 |
 | FR-05 Yêu cầu trao đổi | `exchange_requests` | `/requests*` | S06, S07, S08 | N5 | 6 |
 | FR-06 Phiên và xác nhận hoàn thành | `exchange_sessions` | `/sessions*` | S09 | N5 | 6 |
-| FR-07 Đánh giá | `reviews` | `/sessions/{id}/reviews`, `/users/{id}/reviews` | S09, S06 | N5 | 7 |
+| FR-07 Đánh giá | `reviews` | `/sessions/{id}/reviews`, `/users/{id}/reviews` | S09, S06 | N5, `tuan_7/kiem_thu` | 7 |
 | FR-08 Quản trị danh mục kỹ năng | `skills`, `skill_categories`, `skill_relations` | `/admin/skill*`, `/skill-categories` | A01 | `tuan_5/kiem_thu` | 5 |
-| FR-08 Khóa/mở khóa tài khoản | `users.status` | `/admin/users/{id}/status` | chưa có màn hình (rà soát R41) | chưa có | 7 |
-| FR-09 Báo cáo sự cố | `incident_reports` | `/sessions/{id}/reports` (tuần 6), `/admin/reports*` (tuần 7) | S09, A02 | N5 | 6, 7 |
+| FR-08 Khóa/mở khóa tài khoản | `users.status` | `/admin/users`, `/admin/users/{id}/lock`, `/admin/users/{id}/unlock` | A03 | `tuan_7/kiem_thu` | 7 |
+| FR-09 Báo cáo sự cố | `incident_reports` | `/sessions/{id}/reports` (tuần 6), `/admin/reports*` (tuần 7) | S09, A02 | N5, `tuan_6/kiem_thu`, `tuan_7/kiem_thu` | 6, 7 |
 | FR-10 Tìm kiếm, hồ sơ công khai | `users`, `user_teach_skills`, `user_learn_skills`, `user_availability` | `/users/search`, `/users/{id}` | S06, S10 | Ca riêng tư viết ở `tuan_4/kiem_thu` (quyết định tuần 4, D31) | 4 |
 | FR-11 Thực nghiệm | Không dùng bảng nghiệp vụ (chạy trong bộ nhớ) | – (module `evaluation`, chạy offline) | – | N4, `tuan_5/kiem_thu` | 5 |
 | FR-12 Lọc theo hình thức học (nên có) | – | Lọc phía giao diện trên kết quả `/matches` | S05 | chưa có | 8 nếu kịp |
 | FR-13, FR-15, FR-16 (nên có) | Chưa thiết kế | – | – | – | 8 nếu kịp |
-| FR-14 Lịch sử trao đổi (nên có) | `exchange_requests`, `exchange_sessions` | Dùng lại `/requests`, `/sessions` | S08, S09 | chưa có | 7 nếu kịp |
+| FR-14 Lịch sử trao đổi (nên có) | `exchange_requests`, `exchange_sessions` | Dùng lại `/requests`, `/sessions` (bộ lọc trạng thái) | S08, S09 | Ca của S08, S09 ở `tuan_6/kiem_thu` | 7 (đáp ứng bằng bộ lọc sẵn có, quyết định tuần 7, D102) |
 | FR-23 Quên mật khẩu (nên có) | `user_tokens` (`RESET_PASSWORD`) | Chưa thiết kế | – | – | 8 nếu kịp |
 | NFR-01 Bảo mật | `password_hash`, `user_tokens.token_hash` | JWT, kiểm tra quyền mọi API | – | `tuan_3/kiem_thu` nhóm C, N5 | 3 trở đi; kiểm thử tổng ở 8 |
-| NFR-02 Riêng tư | `email`, `phone`, `contact_info`, `location_or_link` | Liên hệ chỉ trả về trong `/me`, `/sessions/{id}`; địa điểm/link trả trong `/sessions/{id}` và trong `/requests*` cho người gửi, cho người nhận sau `ACCEPTED` (D91); email trường không có trong `/users/{id}` | S06, S08, S09 | N5 | 4, 6 |
+| NFR-02 Riêng tư | `email`, `phone`, `contact_info`, `location_or_link` | Liên hệ chỉ trả về trong `/me`, `/sessions/{id}` và cho admin trong `/admin/reports/{id}` (D108); địa điểm/link trả trong `/sessions/{id}`, `/admin/reports/{id}` và trong `/requests*` cho người gửi, cho người nhận sau `ACCEPTED` (D91); email trường không có trong `/users/{id}`, `/users/{id}/reviews` | S06, S08, S09, A02 | N5 | 4, 6, 7 |
 | NFR-03 Hiệu năng | – | `/matches`, module `evaluation` | – | Đo trong bộ nhớ ở tuần 5 (quyết định tuần 5, D61); end-to-end `/matches` ở tuần 8 (rà soát R30) | 5, 8 |
 | NFR-04 Tính đúng | – | Lõi matching | – | N2 | 4 |
 | NFR-05 Bảo trì | – | Tách lọc cứng và chấm điểm, trọng số tập trung | – | Xem xét code | 4 |

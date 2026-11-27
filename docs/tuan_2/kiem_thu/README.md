@@ -7,7 +7,7 @@ Mục đích: chứng minh lược đồ ở mục 3 của `Tuan_2_Thiet_ke.md` 
 | File | Nội dung |
 | --- | --- |
 | `backend/src/main/resources/db/migration/V1__init.sql` | Lược đồ viết từ mục 3, cũng là migration Flyway đầu tiên của tuần 3 |
-| `test_constraints.sql` | 73 ca kiểm thử, mỗi ca tự ghi PASS/FAIL |
+| `test_constraints.sql` | 94 ca kiểm thử, mỗi ca tự ghi PASS/FAIL |
 | `ket_qua.txt` | Kết quả lần chạy gần nhất |
 
 ## Cách chạy lại
@@ -27,13 +27,31 @@ docker compose exec -T db psql -U skillexchange -d postgres -c "DROP DATABASE de
 
 | Nhóm | Số ca | Ý nghĩa |
 | --- | --- | --- |
-| A. Dữ liệu hợp lệ | 23 | Đi trọn kịch bản: tạo kỹ năng, hồ sơ → gửi yêu cầu → chấp nhận → bắt đầu → hoàn thành → đánh giá; thêm một phiên đang chờ xác nhận bị báo cáo sự cố và admin hủy (A23 chỉ kiểm chỉ mục một phần ở mức DB; service không cho báo cáo phiên đã kết thúc, quyết định tuần 6, D94). **Phải được nhận**, chứng minh thiết kế không chặn nhầm. |
-| B. Dữ liệu sai | 44 | Mỗi ràng buộc ít nhất một câu vi phạm: giá trị ngoài miền, trùng lặp, thiếu cột bắt buộc, sai nhất quán loại yêu cầu, gửi trùng `PENDING` (G4), hai báo cáo đang mở, xóa dữ liệu đang được dùng... **Phải bị chặn.** |
+| A. Dữ liệu hợp lệ | 29 | Đi trọn kịch bản: tạo kỹ năng, hồ sơ → gửi yêu cầu → chấp nhận → bắt đầu → hoàn thành → đánh giá; thêm một phiên đang chờ xác nhận bị báo cáo sự cố và admin hủy (A23 chỉ kiểm chỉ mục một phần ở mức DB; service không cho báo cáo phiên đã kết thúc, quyết định tuần 6, D94). A24–A26 kiểm giá trị `DEFAULT` (`role`, `status` của người dùng; `status` của yêu cầu, phiên, báo cáo; `is_active`; `version`) bằng cách đọc lại giá trị DB tự điền; A27–A29 kiểm đường `CASCADE` theo chiều dương: xóa người chưa có lịch sử thì token, kỹ năng, lịch rảnh của người đó bị xóa theo. **Phải được nhận**, chứng minh thiết kế không chặn nhầm. |
+| B. Dữ liệu sai | 59 | Mỗi ràng buộc `CHECK`, `UNIQUE` (kể cả khóa chính và hai chỉ mục một phần) có ít nhất một câu vi phạm: giá trị ngoài miền, trùng lặp, sai nhất quán loại yêu cầu và trạng thái phiên, gửi trùng `PENDING` (G4), hai báo cáo đang mở... `NOT NULL` và khóa ngoại được kiểm đại diện (thiếu cột bắt buộc ở B05, B15, B28, B40; khóa ngoại ở B09, B29, B43, B44, B57–B59), không đủ từng cột. **Phải bị chặn.** |
 | C. Truy vấn công thức | 6 | Tính $Sim$, số khung rảnh trùng, $RatingNorm$, $CompletionRate$ (kể cả trường hợp mẫu số bằng 0) trên dữ liệu nhóm A, so với giá trị tính tay. |
+
+Bổ sung 2026-11-27 (rà soát R53, quyết định tuần 7 D114): trước đó còn khoảng 10 ràng buộc chưa có câu vi phạm dù tài liệu ghi "mỗi ràng buộc ít nhất một câu vi phạm". Thêm 21 ca:
+
+| Ca | Ràng buộc |
+| --- | --- |
+| A24 | `DEFAULT` của `users.role`, `users.status` |
+| A25 | `DEFAULT` của `exchange_requests.status`, `incident_reports.status`, `skills.is_active` |
+| A26 | `DEFAULT` của `exchange_sessions.status`, `exchange_sessions.version` (tạo phiên 3 ở `SCHEDULED` từ yêu cầu 4; phiên chưa bắt đầu nên C05 vẫn 0.50) |
+| A27–A29 | `ON DELETE CASCADE` của `user_tokens`, `user_teach_skills`, `user_learn_skills`, `user_availability` |
+| B45 | `COMPLETED` ⇒ có `completed_at` |
+| B46 | `CANCELLED` ⇒ có `cancelled_at` (B32 chỉ kiểm nửa `cancel_reason`) |
+| B47, B48 | Miền giá trị `type`, `status` của `exchange_requests` |
+| B49, B50 | Miền giá trị `mode`, `duration_minutes` của `exchange_sessions` |
+| B51, B52 | Miền giá trị `status`, `resolution` của `incident_reports` |
+| B53 | `skill_categories.name` UNIQUE |
+| B54, B55 | Cận dưới của `target_level`, `day_of_week` |
+| B56 | Khóa chính `user_learn_skills` (phát hiện thêm khi đối chiếu, R53 chưa liệt kê) |
+| B57–B59 | Khóa ngoại `first_completed_by`, `cancelled_by`, `resolved_by` (ba khóa ngoại rà soát R54 ghi là ERD còn thiếu) |
 
 ## Kết quả
 
-**73/73 PASS** (lần chạy đầu 2026-10-24, PostgreSQL 17). Chạy lại 2026-10-29 sau khi sửa truy vấn CompletionRate (C05, C06) và 2026-11-08 ở tuần 4 (lược đồ không đổi, vẫn chỉ có `V1__init.sql` và `V2__seed_skills.sql`): vẫn 73/73, `ket_qua.txt` giống hệt từng dòng. Chạy lại 2026-11-18 sau khi sửa A19–A23 theo quyết định tuần 6: phiên 2 chuyển sang `WAITING_CONFIRMATION` trước khi bị báo cáo (D94), yêu cầu 2 có `responded_at` (D90). Vẫn 73/73; ngoài nhãn của A19, A20, A22, A23 (và độ rộng cột nhãn), mọi kết quả giống lần trước.
+**73/73 PASS** (lần chạy đầu 2026-10-24, PostgreSQL 17). Chạy lại 2026-10-29 sau khi sửa truy vấn CompletionRate (C05, C06) và 2026-11-08 ở tuần 4 (lược đồ không đổi, vẫn chỉ có `V1__init.sql` và `V2__seed_skills.sql`): vẫn 73/73, `ket_qua.txt` giống hệt từng dòng. Chạy lại 2026-11-18 sau khi sửa A19–A23 theo quyết định tuần 6: phiên 2 chuyển sang `WAITING_CONFIRMATION` trước khi bị báo cáo (D94), yêu cầu 2 có `responded_at` (D90). Vẫn 73/73; ngoài nhãn của A19, A20, A22, A23 (và độ rộng cột nhãn), mọi kết quả giống lần trước. Chạy lại 2026-11-27 (PostgreSQL 17.11) sau khi thêm 21 ca theo rà soát R53 (quyết định tuần 7, D114): **94/94 PASS**; 73 ca cũ cho kết quả giống hệt lần trước, chỉ khác số thứ tự dòng và độ rộng cột nhãn. Lược đồ không đổi.
 
 Lần chạy đầu có **1 ca FAIL (B42)**: báo cáo sự cố đang `OPEN` nhưng vẫn ghi được `resolution`. Nguyên nhân là ràng buộc viết dạng `(status = 'RESOLVED') = (đủ 3 cột)`: khi chỉ điền 1 trong 3 cột thì hai vế cùng sai nên vẫn "bằng nhau". Đã sửa thành hai ràng buộc riêng: `RESOLVED` ⇒ đủ 3 cột; `OPEN` ⇒ cả 3 cột trống. Đây là ví dụ kiểm thử bắt được lỗi mà đọc bằng mắt khó thấy.
 

@@ -102,6 +102,37 @@ SELECT pg_temp.expect_ok('A22 admin hủy phiên 2 đang chờ xác nhận (đã
 SELECT pg_temp.expect_ok('A23 DB nhận báo cáo OPEN mới khi báo cáo cũ đã đóng (service chặn, D94)',
   $q$INSERT INTO incident_reports(session_id, reporter_id, reason) VALUES (2,2,'Báo cáo bổ sung')$q$);
 
+-- Bổ sung 2026-11-27 (rà soát R53, quyết định tuần 7 D114): DEFAULT và đường CASCADE theo chiều dương.
+-- DEFAULT là giá trị DB tự điền nên kiểm bằng giá trị đọc lại (expect_eq), vẫn thuộc nhóm "được nhận".
+SELECT pg_temp.expect_eq('A24 người dùng mới không ghi role, status → STUDENT, PENDING_VERIFICATION',
+  $q$INSERT INTO users(email, password_hash, full_name) VALUES ('e@st.edu.vn','$2a$hash','Em')
+     RETURNING role || '/' || status$q$, 'STUDENT/PENDING_VERIFICATION');
+SELECT pg_temp.expect_eq('A25 DEFAULT: yêu cầu PENDING, báo cáo OPEN, kỹ năng is_active = true',
+  $q$SELECT r.status || '/' || ip.status || '/' || s.is_active::text
+       FROM exchange_requests r, incident_reports ip, skills s
+      WHERE r.id=3 AND ip.id=2 AND s.id=1$q$, 'PENDING/OPEN/true');
+-- Phiên 3 (yêu cầu 4, B→A) ở SCHEDULED, chưa bắt đầu: không tính vào CompletionRate (C05 vẫn 0.50).
+SELECT pg_temp.expect_eq('A26 chấp nhận yêu cầu 4, phiên mới không ghi status, version → SCHEDULED, 0',
+  $q$WITH r AS (UPDATE exchange_requests SET status='ACCEPTED', responded_at=now() WHERE id=4 RETURNING *)
+     INSERT INTO exchange_sessions(request_id, start_at, duration_minutes, mode)
+     SELECT id, proposed_start_at, duration_minutes, mode FROM r
+     RETURNING status || '/' || version$q$, 'SCHEDULED/0');
+SELECT pg_temp.expect_ok('A27 người dùng mới có token, kỹ năng dạy, kỹ năng học, lịch rảnh',
+  $q$WITH u AS (SELECT id FROM users WHERE email='e@st.edu.vn'),
+          t AS (INSERT INTO user_tokens(user_id, purpose, token_hash, expires_at)
+                SELECT id, 'VERIFY_EMAIL', 'h_cascade', now() FROM u),
+          ts AS (INSERT INTO user_teach_skills SELECT id, 4, 2 FROM u),
+          ls AS (INSERT INTO user_learn_skills SELECT id, 1, NULL FROM u)
+     INSERT INTO user_availability SELECT id, 2, 'AFTERNOON' FROM u$q$);
+SELECT pg_temp.expect_ok('A28 xóa người chưa có yêu cầu/phiên được nhận (CASCADE)',
+  $q$DELETE FROM users WHERE email='e@st.edu.vn'$q$);
+-- Mỗi dòng con của A27 có dấu riêng (token 'h_cascade', dạy Python, học Java, rảnh chiều T3) mà không ai khác có.
+SELECT pg_temp.expect_eq('A29 sau khi xóa: token, kỹ năng, lịch rảnh của người đó bị xóa theo',
+  $q$SELECT ((SELECT count(*) FROM user_tokens WHERE token_hash='h_cascade')
+           + (SELECT count(*) FROM user_teach_skills WHERE skill_id=4)
+           + (SELECT count(*) FROM user_learn_skills WHERE skill_id=1)
+           + (SELECT count(*) FROM user_availability WHERE day_of_week=2 AND period='AFTERNOON'))::text$q$, '0');
+
 -- =====================================================================
 -- B. Dữ liệu SAI (phải bị chặn hết)
 -- =====================================================================
@@ -213,6 +244,43 @@ SELECT pg_temp.expect_fail('B43 xóa kỹ năng đang được dùng (phải ẩ
 SELECT pg_temp.expect_fail('B44 xóa người đã có yêu cầu/phiên',
   $q$DELETE FROM users WHERE id=1$q$);
 
+-- Bổ sung 2026-11-27 (rà soát R53, quyết định tuần 7 D114): các ràng buộc trước đó chưa có câu vi phạm.
+-- exchange_sessions: nhất quán trạng thái
+SELECT pg_temp.expect_fail('B45 COMPLETED mà không có completed_at',
+  $q$UPDATE exchange_sessions SET completed_at=NULL WHERE id=1$q$);
+SELECT pg_temp.expect_fail('B46 hủy phiên có lý do nhưng thiếu cancelled_at',
+  $q$UPDATE exchange_sessions SET status='CANCELLED', cancel_reason='Có lý do' WHERE id=1$q$);
+-- miền giá trị chưa có ca
+SELECT pg_temp.expect_fail('B47 loại yêu cầu lạ',
+  $q$INSERT INTO exchange_requests(sender_id, receiver_id, type, sender_learn_skill_id,
+       proposed_start_at, duration_minutes, mode) VALUES (3,1,'GROUP',3,now(),60,'ONLINE')$q$);
+SELECT pg_temp.expect_fail('B48 trạng thái yêu cầu lạ',
+  $q$UPDATE exchange_requests SET status='EXPIRED' WHERE id=1$q$);
+SELECT pg_temp.expect_fail('B49 mode = ANY trong phiên',
+  $q$UPDATE exchange_sessions SET mode='ANY' WHERE id=1$q$);
+SELECT pg_temp.expect_fail('B50 thời lượng phiên 10 phút (<15)',
+  $q$UPDATE exchange_sessions SET duration_minutes=10 WHERE id=1$q$);
+SELECT pg_temp.expect_fail('B51 trạng thái báo cáo lạ',
+  $q$UPDATE incident_reports SET status='CLOSED' WHERE id=2$q$);
+SELECT pg_temp.expect_fail('B52 kết luận báo cáo lạ',
+  $q$UPDATE incident_reports SET resolution='SESSION_EXPIRED' WHERE id=1$q$);
+-- danh mục, kỹ năng người dùng, lịch rảnh
+SELECT pg_temp.expect_fail('B53 tên nhóm kỹ năng trùng',
+  $q$INSERT INTO skill_categories(name) VALUES ('Lập trình')$q$);
+SELECT pg_temp.expect_fail('B54 target_level = 0',
+  $q$INSERT INTO user_learn_skills VALUES (3,3,0)$q$);
+SELECT pg_temp.expect_fail('B55 day_of_week = 0',
+  $q$INSERT INTO user_availability VALUES (1,0,'MORNING')$q$);
+SELECT pg_temp.expect_fail('B56 khai báo học cùng kỹ năng hai lần',
+  $q$INSERT INTO user_learn_skills VALUES (1,2,NULL)$q$);
+-- khóa ngoại tới users của phiên và báo cáo (rà soát R54)
+SELECT pg_temp.expect_fail('B57 first_completed_by là người không tồn tại',
+  $q$UPDATE exchange_sessions SET first_completed_by=999 WHERE id=1$q$);
+SELECT pg_temp.expect_fail('B58 cancelled_by là người không tồn tại',
+  $q$UPDATE exchange_sessions SET cancelled_by=999 WHERE id=2$q$);
+SELECT pg_temp.expect_fail('B59 resolved_by là người không tồn tại',
+  $q$UPDATE incident_reports SET resolved_by=999 WHERE id=1$q$);
+
 -- =====================================================================
 -- C. Truy vấn ánh xạ công thức (mục 3.5) trên dữ liệu ở phần A
 -- =====================================================================
@@ -231,7 +299,8 @@ SELECT pg_temp.expect_eq('C03 Chi chưa khai báo lịch (0 dòng)',
 -- RatingNorm(Bình) = (AVG-1)/4 = (5-1)/4 = 1.00
 SELECT pg_temp.expect_eq('C04 RatingNorm(Bình) = 1.00',
   $q$SELECT round((avg(rating)-1)/4, 2)::text FROM reviews WHERE reviewee_id=2$q$, '1.00');
--- CompletionRate(Bình): 2 phiên đã bắt đầu và đã kết thúc (1 hoàn thành, 1 hủy) → 0.50
+-- CompletionRate(Bình): 2 phiên đã bắt đầu và đã kết thúc (1 hoàn thành, 1 hủy) → 0.50;
+-- phiên 3 (A26) đang SCHEDULED, chưa bắt đầu nên không vào tử số lẫn mẫu số.
 SELECT pg_temp.expect_eq('C05 CompletionRate(Bình) = 0.50',
   $q$SELECT round(count(*) FILTER (WHERE s.status='COMPLETED')::numeric
                   / NULLIF(count(*) FILTER (WHERE s.started_at IS NOT NULL AND s.status IN ('COMPLETED','CANCELLED')),0), 2)::text

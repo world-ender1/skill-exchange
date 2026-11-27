@@ -365,7 +365,7 @@ Yêu cầu và phiên đều có trạng thái tên `CANCELLED` nhưng thuộc h
 | | `IN_PROGRESS` | Bên A hoặc Bên B | Một bên bấm "Bắt đầu", chỉ được bấm từ 15 phút trước giờ hẹn; hệ thống không tự chuyển trạng thái (không có tác vụ chạy định kỳ). |
 | | `WAITING_CONFIRMATION` | Bên hoàn thành trước | Một bên đánh dấu hoàn thành; chờ bên còn lại xác nhận. |
 | | `COMPLETED` | Bên còn lại hoặc Admin | Cả hai bên cùng xác nhận, hoặc admin chốt qua báo cáo sự cố; phiên chính thức kết thúc thành công. |
-| | `CANCELLED` | Bên A hoặc Bên B (từ `SCHEDULED`, `IN_PROGRESS`); Admin (từ `WAITING_CONFIRMATION`) | Bắt buộc có lý do. Nếu hủy sau khi đã `IN_PROGRESS`, phiên bị tính vào mẫu số $CompletionRate$ của **cả hai** bên. |
+| | `CANCELLED` | Bên A hoặc Bên B (từ `SCHEDULED`, `IN_PROGRESS`); Admin (từ `WAITING_CONFIRMATION`) | Bắt buộc có lý do. Nếu hủy sau khi đã `IN_PROGRESS`, phiên bị tính vào mẫu số $CompletionRate$ của **cả hai** bên. Admin chốt hủy: ghi chú của admin là lý do hủy; phiên đã bắt đầu nên cũng được tính vào mẫu số của cả hai bên (quyết định tuần 7, D106, D107). |
 
 *Quy tắc bổ sung:*
 - Mỗi người chỉ có tối đa một yêu cầu `PENDING` tới cùng một người nhận; gửi trùng bị từ chối.
@@ -377,7 +377,7 @@ Yêu cầu và phiên đều có trạng thái tên `CANCELLED` nhưng thuộc h
 *Quy tắc giải quyết bất đồng (Dispute Handling):*
 - Nếu một bên bấm hoàn thành nhưng bên kia từ chối xác nhận hoặc không phản hồi: **Không tự động chuyển phiên sang `CANCELLED`**.
 - Hệ thống giữ nguyên trạng thái `WAITING_CONFIRMATION` và cho phép người dùng gửi **Báo cáo sự cố (Report)** để Quản trị viên xem xét can thiệp. Báo cáo chỉ gửi được khi phiên đang `WAITING_CONFIRMATION`, mỗi phiên tối đa một báo cáo đang mở; khi có báo cáo đang mở, bên còn lại không xác nhận hoàn thành được nữa, chỉ admin chốt (D93, D94).
-- Quản trị viên xem xét báo cáo và chốt phiên sang `COMPLETED` (xác định buổi học đã diễn ra) hoặc `CANCELLED` (buổi học không diễn ra), kèm lý do. Đây là chuyển trạng thái duy nhất do admin thực hiện (FR-09).
+- Quản trị viên xem xét báo cáo và chốt phiên sang `COMPLETED` (xác định buổi học đã diễn ra) hoặc `CANCELLED` (buổi học không diễn ra), kèm lý do (ghi chú bắt buộc ở cả hai hướng, quyết định tuần 7, D107). Đây là chuyển trạng thái duy nhất do admin thực hiện (FR-09).
 
 ### 6.3. Quy tắc Đánh giá và Phân quyền Backend
 
@@ -385,7 +385,9 @@ Yêu cầu và phiên đều có trạng thái tên `CANCELLED` nhưng thuộc h
    - Chỉ được đánh giá khi phiên đã đạt trạng thái `COMPLETED`.
    - Mỗi bên đánh giá đối phương hoàn toàn độc lập (không bắt buộc cả hai phải cùng đánh giá mới xong phiên).
    - Mỗi người dùng chỉ được gửi tối đa 1 đánh giá cho 1 phiên.
-   - Trạng thái đánh giá được lưu riêng (`has_rated`), không gộp vào trạng thái phiên.
+   - Trạng thái "đã đánh giá" không gộp vào trạng thái phiên: suy ra từ việc người đó đã có dòng trong bảng `reviews` cho phiên (thiết kế tuần 2, mục 3.3; rà soát R52).
+   - Đánh giá gồm số sao 1–5 và nhận xét không bắt buộc, tối đa 1000 ký tự; không sửa, không xóa, không có thời hạn (rà soát R45; quyết định tuần 7, D104).
+   - Điểm đánh giá là đánh giá đối tác nói chung: trong phiên một chiều, điểm người học nhận được vẫn tính vào Reputation của người đó khi họ là ứng viên dạy (rà soát R44; quyết định tuần 7, D106). Ghi vào phần hạn chế của báo cáo.
 
 2. **Ma trận phân quyền (Access Control):**
 
@@ -394,8 +396,8 @@ Yêu cầu và phiên đều có trạng thái tên `CANCELLED` nhưng thuộc h
 | Gửi yêu cầu trao đổi | ✔ | ✖ | ✖ | ✖ | ✖ |
 | Chấp nhận / Từ chối yêu cầu | ✖ | ✔ | ✖ | ✖ | ✖ |
 | Hủy yêu cầu khi đang PENDING | ✔ | ✖ | ✖ | ✖ | ✖ |
-| Xem thông tin liên hệ (SĐT, liên hệ cá nhân) của bên kia | ✖ (Khi Pending) | ✖ (Khi Pending) | ✔ (Từ khi ACCEPTED, kể cả sau khi phiên kết thúc) | ✖ | ✔ (Tra cứu vi phạm) |
-| Xem địa điểm/link buổi học | ✔ (Do chính mình nhập, D91) | ✖ (Khi Pending) | ✔ (Từ khi ACCEPTED, kể cả sau khi phiên kết thúc) | ✖ | ✔ (Tra cứu vi phạm) |
+| Xem thông tin liên hệ (SĐT, liên hệ cá nhân) của bên kia | ✖ (Khi Pending) | ✖ (Khi Pending) | ✔ (Từ khi ACCEPTED, kể cả sau khi phiên kết thúc) | ✖ | ✔ (Tra cứu vi phạm, qua chi tiết báo cáo sự cố, D108) |
+| Xem địa điểm/link buổi học | ✔ (Do chính mình nhập, D91) | ✖ (Khi Pending) | ✔ (Từ khi ACCEPTED, kể cả sau khi phiên kết thúc) | ✖ | ✔ (Tra cứu vi phạm, qua chi tiết báo cáo sự cố, D108) |
 | Bắt đầu / hủy phiên | ✔ | ✔ | ✔ | ✖ | ✖ |
 | Đánh dấu hoàn thành lần 1 | ✔ | ✔ | ✔ (Bất kỳ ai xong trước) | ✖ | ✖ |
 | Xác nhận hoàn thành lần 2 | ✖ (Bên đã bấm) | ✖ (Bên đã bấm) | ✔ (Chỉ bên còn lại) | ✖ | ✖ |
@@ -421,7 +423,7 @@ Tài khoản bị khóa hoặc chưa xác thực email không xuất hiện tron
 | Mã | Yêu cầu |
 | --- | --- |
 | NFR-01 Bảo mật | Băm mật khẩu; kiểm tra đăng nhập, quyền sở hữu tài nguyên và quyền truy cập ở backend cho mọi API nhạy cảm, theo ma trận phân quyền ở mục 6.3. |
-| NFR-02 Riêng tư | Email trường chỉ dùng để xác thực danh tính sinh viên, không hiển thị trên hồ sơ công khai. Số điện thoại, liên hệ cá nhân (email cá nhân, mạng xã hội) và địa điểm/link buổi học không công khai; chỉ hiển thị cho hai bên từ khi yêu cầu được chấp nhận, và cho admin khi tra cứu vi phạm. Người nhập luôn xem lại được thông tin của chính mình: hồ sơ của tôi, địa điểm/link trong yêu cầu mình gửi (D91). |
+| NFR-02 Riêng tư | Email trường chỉ dùng để xác thực danh tính sinh viên, không hiển thị trên hồ sơ công khai. Số điện thoại, liên hệ cá nhân (email cá nhân, mạng xã hội) và địa điểm/link buổi học không công khai; chỉ hiển thị cho hai bên từ khi yêu cầu được chấp nhận, và cho admin khi tra cứu vi phạm (chi tiết báo cáo sự cố, quyết định tuần 7, D108). Người nhập luôn xem lại được thông tin của chính mình: hồ sơ của tôi, địa điểm/link trong yêu cầu mình gửi (D91). |
 | NFR-03 Hiệu năng | Mục tiêu ban đầu: tạo và xếp hạng gợi ý Top-5 ≤ 2 giây trên 1.000 hồ sơ giả lập trong môi trường phát triển; ghi cấu hình máy khi đo. |
 | NFR-04 Tính đúng | Điểm thành phần và tổng điểm thuộc [0,1]; xử lý an toàn dữ liệu thiếu (không chia cho 0, không phát sinh NaN); loại bỏ ứng viên vi phạm điều kiện cứng. |
 | NFR-05 Bảo trì | Tách biệt mô-đun lọc cứng (Filtering) và chấm điểm (Ranking); tập trung cấu hình trọng số để dễ phân tích độ nhạy. |
@@ -464,6 +466,7 @@ Unit test được viết cùng lúc với phần code tương ứng, không ch�
 5. **Kiểm thử Vòng đời phiên, Chuyển trạng thái bị cấm và Quyền truy cập** (các ca bị cấm trả về lỗi, không đổi dữ liệu):
    - Một bên bấm hoàn thành thì phiên chuyển sang `WAITING_CONFIRMATION`, bên kia xác nhận mới chuyển sang `COMPLETED`. Không tự động chuyển `CANCELLED` khi phát sinh bất đồng.
    - Chỉ người tham gia phiên `COMPLETED` mới được gửi đánh giá; mỗi người chỉ được gửi tối đa 1 đánh giá cho 1 phiên.
+   - Admin chốt báo cáo đã xử lý hoặc chốt không kèm ghi chú; sinh viên gọi API quản trị; khóa tài khoản quản trị, khóa tài khoản đã khóa, mở khóa tài khoản không bị khóa (quyết định tuần 7, D107, D109).
    - Người đã bấm hoàn thành bấm xác nhận lần hai.
    - Người tham gia hủy phiên đang `WAITING_CONFIRMATION`.
    - Thao tác trên yêu cầu/phiên đã ở trạng thái cuối (trừ đánh giá phiên `COMPLETED`).
@@ -499,7 +502,7 @@ Kế hoạch này thống nhất với mục 7 của proposal; proposal ghi ở 
 | 4 | Hàm matching (lọc cứng, chấm điểm, phân loại hai chiều/một chiều) và **unit test nhóm 1–3** (FR-04); hồ sơ công khai và tìm kiếm (FR-10). |
 | 5 | Dữ liệu giả lập có nhãn, baseline B0/B1, đo Precision@5/NDCG@5/Coverage/latency, phân tích độ nhạy (FR-11). Các điểm mở ở mục 5.5 đã chốt ngày 2026-11-11 (quyết định tuần 5). Quản trị danh mục kỹ năng và quan hệ liên quan (FR-08, màn hình A01). |
 | 6 | Yêu cầu trao đổi kèm lịch đề xuất, vòng đời phiên, xác nhận hoàn thành, quyền xem liên hệ và địa điểm/link, gửi báo cáo sự cố (FR-05, FR-06, FR-09 phần người dùng). |
-| 7 | Đánh giá sau phiên và Reputation từ dữ liệu thật (FR-07); admin xử lý báo cáo sự cố (FR-09); khóa/mở khóa tài khoản (FR-08). Nếu kịp: lịch sử trao đổi (FR-14). |
+| 7 | Đánh giá sau phiên và Reputation từ dữ liệu thật (FR-07); admin xử lý báo cáo sự cố (FR-09); khóa/mở khóa tài khoản (FR-08); màn hình A02, A03. Lịch sử trao đổi (FR-14) đáp ứng bằng bộ lọc trạng thái của danh sách yêu cầu và phiên (S08, S09), không làm thêm (quyết định tuần 7, D102). |
 | 8 | Tích hợp, kiểm thử phân quyền/bảo mật, sửa lỗi và đo hiệu năng; khảo sát 15–20 sinh viên nếu còn thời gian. |
 | 9 | Triển khai demo, kiểm thử cuối, tổng hợp kết quả thực nghiệm, hoàn thiện báo cáo và chuẩn bị bảo vệ. |
 

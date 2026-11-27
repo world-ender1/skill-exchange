@@ -1,0 +1,176 @@
+# KẾ HOẠCH TUẦN 7
+
+Lập ngày 2026-11-27. Áp dụng `docs/tuan_7/Quyet_dinh_tuan_7.md`: D102–D115 (chốt ở Bước 0). Ca kiểm thử: `docs/tuan_7/kiem_thu/ca_kiem_thu.md` (45 ca, TC401–TC445, viết ở Bước 0).
+
+**Phạm vi** (spec 9, dòng tuần 7): FR-07 (đánh giá sau phiên, Reputation từ dữ liệu thật); FR-09 phần quản trị (A02); FR-08 phần còn lại (khóa/mở khóa tài khoản, A03 theo R41); spec 7.1 nhóm 5 phần đánh giá. FR-14 coi như đã đáp ứng bằng bộ lọc trạng thái của S08, S09 (D102). Đóng đợt 4b của rà soát.
+
+**Không làm tuần này:** FR-12, FR-13, FR-23 (tuần 8 nếu kịp); đo end-to-end `GET /api/matches` (tuần 8, D61); deploy (R47, đợt 5); các điểm nhỏ tuần 6 nằm ngoài file tuần này đụng tới (tuần 8, D113).
+
+**Khối lượng:** 8 API, 2 màn hình mới (A02, A03), sửa 2 màn hình (S06, S09). Tuần 6 có 12 API, 3 màn hình cộng việc chuyển giao diện.
+
+Quy ước chung:
+- **Bước 0 là cổng:** chưa có D102 trở đi và ca kiểm thử thì không code bước nào.
+- Backend: package `review` (đánh giá) và `admin` (báo cáo, tài khoản). Test tích hợp kế thừa `IntegrationTestBase`, giả giờ bằng `MutableClock`; mỗi test có `@DisplayName("TCxxx ...")`.
+- **Bước 2, 4, 5 làm TDD hai lượt** như tuần 6: lượt TEST viết test, chạy thấy đỏ, người học đọc từng ô của bảng 5.3; lượt CODE viết code cho xanh, không sửa test. Gọi `/buoc-tuan` cho các bước này thì skill dừng sau lượt TEST.
+- Sau mỗi bước backend: `git diff --stat -- backend/src/test` để chắc test đã duyệt không bị sửa; `.\mvnw.cmd test` xanh toàn bộ, kể cả test tuần 3–6. Lõi `matching/` không đổi logic; thay đổi duy nhất trong package `matching` là cho hàm làm tròn dùng chung được (bước 3).
+- Sau mỗi bước frontend: `npm run build`, `npm run lint` không lỗi; xem ở 360 px và ở chế độ tối.
+
+## 1. Việc làm trước (không phải code, tự làm)
+
+| Trước bước | Việc |
+| --- | --- |
+| 1 | Đọc `reviews`, `incident_reports` trong `V1__init.sql` (CHECK nhất quán `RESOLVED`/`OPEN`, `UNIQUE (session_id, reviewer_id)`, CHECK `reviewer_id <> reviewee_id`); đọc lại D92–D94 |
+| 2 | Tự điền hai cột "review" và "admin resolve" của bảng trạng thái × hành động (phụ lục rà soát) theo D104, D107, trên giấy, rồi mới xem bảng 5.3 và ca |
+| 5 | Đọc D13 và `AccountStatusFilter`: vì sao khóa có hiệu lực ngay mà không cần thu hồi vé |
+| 7 | Chuẩn bị trong `hoc_vibe_coding/http/tuan_7.http`: một phiên `COMPLETED`, một phiên `WAITING_CONFIRMATION` có báo cáo `OPEN`, một sinh viên để thử khóa |
+
+## 2. Các bước
+
+### Bước 0 – Chốt quyết định và viết ca kiểm thử (tài liệu, không code)
+
+**Trạng thái:** xong 2026-11-27. Người dùng duyệt Q1–Q12 "theo đề xuất" (gồm Q5 đổi body đã duyệt ở R41); kết quả là D102–D115.
+
+- **Làm:**
+  1. Chốt đợt 4b của rà soát (R40, R41 phần tài khoản, R44, R45, R52–R54) và Q1–Q12 thành D102–D115 trong `Quyet_dinh_tuan_7.md`, kèm bảng câu báo lỗi (5.1), dạng response (5.2), bảng trạng thái × hành động bổ sung (5.3).
+  2. Sửa ngược trong cùng commit: spec 6.2, 6.3 (R44, R45, R52), NFR-02, 7.1 nhóm 5, 9; TK 3.1, 3.2, 3.3 (R54), 3.6 (R53), 4.3 (Q4), 4.7, 4.8, 4.9 (Q1, Q3, Q5, Q6), 4.10 (R52), 5.2, 6.1 (A03), 6.2, 7; bộ kiểm thử ràng buộc tuần 2 (R53, Q12); quyết định tuần 5 (D76), tuần 6 (D81, D86, mục 2.3); CLAUDE.md; rà soát (đợt 4b, phụ lục).
+  3. Viết `docs/tuan_7/kiem_thu/ca_kiem_thu.md` (TC401 trở đi).
+  4. Điền dòng "Ca" của bước 1–10 và mục 3.
+
+- **Câu hỏi đã chốt.** Phương án chọn theo tiêu chí "ít ảnh hưởng nhất tới việc đã làm".
+
+  | Mã | Nguồn | Câu hỏi | Chốt | Lý do |
+  | --- | --- | --- | --- | --- |
+  | Q1 | R40, FR-09 | Admin chốt phiên có bắt buộc ghi chú? | Bắt buộc ở cả hai hướng (D107) | FR-09 Bắt buộc ghi "kèm lý do"; chốt hủy thiếu ghi chú còn vi phạm CHECK `cancel_reason` (lỗi 500). Bỏ: chỉ bắt buộc khi hủy; không bắt buộc kèm câu mặc định |
+  | Q2 | R40 ("tùy chọn") | Thêm CHECK `admin_note` bằng migration? | Không (D107) | Ca A22 của bộ kiểm thử ràng buộc chốt báo cáo không có `admin_note`; service tự bảo đảm như `responded_at` (D90) |
+  | Q3 | TK 4.7, D87 | Admin xem chi tiết phiên qua đâu? | `GET /api/admin/reports/{id}`; `/api/sessions/**` vẫn chỉ cho sinh viên (D108) | Test D87 tuần 6 kiểm admin gọi `GET /api/sessions/{id}` nhận 403. Khớp R52 (chỉ phiên có báo cáo). Bỏ: mở `/api/sessions/{id}` cho admin; API admin xem mọi phiên |
+  | Q4 | TK 4.3, TC76 | Điểm trung bình ở hồ sơ công khai đặt ở đâu? | Trong `GET /api/users/{id}/reviews` (D105) | TC76 tuần 4 kiểm hồ sơ công khai đúng 7 khóa. Bỏ: thêm khóa và sửa TC76; API tóm tắt riêng |
+  | Q5 | R41, TK 4.1 | API khóa/mở khóa? | `POST .../lock`, `.../unlock` (D109) | Quy ước đổi trạng thái bằng endpoint riêng; mở khóa có thể về `PENDING_VERIFICATION` (R06). Bỏ: `PUT .../status {status}` |
+  | Q6 | R41 | Danh sách tài khoản? | Chỉ sinh viên; `q` theo họ tên hoặc email; tối đa 50 dòng (D110) | Admin cần tìm theo email; 1.000 dòng quá nặng ở 360 px. Bỏ: gồm cả admin; chỉ tìm theo tên; phân trang; không giới hạn |
+  | Q7 | – | `rating` không phải số nguyên? | Kiểm riêng ô `rating`, 400 theo trường (D104) | Jackson 3.1.5 mặc định đọc `4.5` vào `Integer` thành 4 (đã chạy thử). Bỏ: để Jackson cắt; tắt nhận số thực cho cả hệ thống |
+  | Q8 | R37, D96 | Đánh giá và tài khoản bị khóa? | Đánh giá do người bị khóa viết vẫn hiện và tính; tên người viết không có link (D105, D111) | Khóa không đổi dữ liệu; link tới người bị khóa ra 404 |
+  | Q9 | TK 6.1 | Bố cục A02, A03? | A02 có trang chi tiết; A03 hỏi xác nhận khi khóa/mở khóa (D112) | Chi tiết không vừa hộp thoại ở 360 px; khóa có hiệu lực ngay |
+  | Q10 | FR-14 | Lịch sử trao đổi? | Đáp ứng bằng bộ lọc của S08, S09 (D102) | TK 7 đã ghi "Dùng lại `/requests`, `/sessions`" |
+  | Q11 | README kiểm thử tuần 6 | Điểm nhỏ tuần 6? | Sửa điểm nằm trong file tuần 7 đụng tới, còn lại dời tuần 8 (D113) | Sửa khi đang mở file là rẻ nhất |
+  | Q12 | R53 ("hoặc") | Bộ kiểm thử ràng buộc chưa phủ hết? | Thêm ca, chạy lại (D114) | Tuần 7 dùng đúng các ràng buộc chưa có ca; câu "mỗi ràng buộc ít nhất một câu vi phạm" giữ đúng |
+
+- **Chốt theo tiền lệ** (không hỏi lại): thứ tự kiểm như D87; mốc thời gian mới lấy từ `Clock`; chuỗi cắt khoảng trắng, đếm sau khi cắt; danh sách xếp `created_at` rồi `id` giảm dần; lỗi unique khi chạy song song ra 409 của lưới D24; R44 giữ nguyên và ghi hạn chế; R45 không sửa, không xóa, không thời hạn; admin chốt hủy được tính vào CompletionRate của cả hai bên (spec 4.3); admin đăng nhập vẫn vào A01 (D76).
+- **Phát hiện khi viết quyết định:** khóa tài khoản đúng lúc người đó lưu hồ sơ thì câu `UPDATE` ghi mọi cột của hồ sơ ghi lại `status = ACTIVE`. Chốt `@DynamicUpdate` cho `User` (D109), làm ở bước 5.
+- **Phát hiện khi viết ca (⚠1):** `"rating": "4"` (chuỗi số) chưa có quy tắc. Chốt vào D104 theo tiền lệ D113: chuỗi số được đọc như số; `"abc"` là JSON không đọc được.
+- **Commit:** `docs: add week-7 decisions (D102-D115)` (gồm phần sửa ngược và R53); `docs: add week-7 test cases`.
+
+### Bước 1 – Entity `Review`
+
+- **Tạo** trong `review`: Entity `Review`, `ReviewRepository`. **Sửa:** `ExchangeSessionRepository` (câu native `EXISTS` đọc `reviews` đổi sang truy vấn qua `ReviewRepository` hoặc JPQL, như kế hoạch tuần 6 bước 7 đã hẹn).
+- **Test:** `ReviewMappingTest`: lưu và đọc lại đủ cột; DB vẫn chặn tự đánh giá mình (`reviewer_id <> reviewee_id`), `rating` 0 và 6, trùng (phiên, người viết).
+- **Ca:** không có ca TC (bước chỉ dựng Entity); `ReviewMappingTest` là test riêng của bước.
+- **Chốt ở bước này:** kiểu theo D30: `rating` → `Short`, `created_at` → `Instant`; khóa ngoại dạng `Long` như tuần 6 bước 4 (không có quan hệ LAZY); tạo bằng hàm tĩnh `Review.write(sessionId, reviewerId, revieweeId, rating, comment, createdAt)`, `createdAt` truyền từ `Clock` của service (D103), không dựa vào `DEFAULT now()`.
+- **Tự kiểm:** đổi `rating` sang `Integer` thì app không khởi động (`ddl-auto: validate`); TC355 và test D92 tuần 6 (đọc `myReviewed`) vẫn xanh sau khi đổi câu `EXISTS`.
+- **Commit:** `feat(review): add review entity`
+
+### Bước 2 – Gửi đánh giá `POST /api/sessions/{id}/reviews` (TDD hai lượt; D103, D104)
+
+- **Tạo:** `SessionReviewController`, `ReviewService`, DTO `CreateReviewRequest`, `ReviewResponse`.
+- **Ca:** TC401–TC410.
+- **Phải phủ:** cột `reviews` của bảng 5.3 đủ mọi ô; mỗi dòng "Gửi đánh giá" của bảng 5.1; `rating` `4.5` → 400, `4.0` → lưu 4; `comment` rỗng → `NULL`, dài đúng 1000 được; người được đánh giá là bên kia; `myReviewed` theo người xem; đánh giá được người nay đã bị khóa (Q8); lệnh bị từ chối không đổi dữ liệu; `createdAt` từ `Clock`.
+- **Chốt ở bước này:**
+  - `rating` trong DTO là `BigDecimal` (giữ phần lẻ, Q7); kiểm "số nguyên 1–5" bằng Bean Validation (số có phần lẻ khác 0 bị từ chối, `4.0` được), rồi đổi sang `Short` sau khi qua kiểm. Không đổi cấu hình Jackson toàn cục.
+  - Thứ tự kiểm theo D104; thêm test `D104` ghim thứ tự mà TC chưa ghim (ví dụ người ngoài gọi trên phiên chưa `COMPLETED` → 403 trước 409).
+  - Hai lệnh gửi song song: tranh chấp chắc chắn theo mẫu test D94 tuần 6 (kết nối JDBC riêng chèn đánh giá chưa commit; lệnh của API đứng chờ ở chỉ mục unique; commit) → 409 câu chung của lưới D24, đúng một đánh giá.
+- **Tự kiểm:** bỏ kiểm `COMPLETED` → ca phiên `WAITING_CONFIRMATION` đỏ; lấy người được đánh giá là người gọi → CHECK của DB chặn, ra 409 câu D24 thay vì 201; dùng `Instant.now()` → ca `createdAt` đỏ; bỏ kiểm "đã đánh giá" → vẫn 409 nhưng câu D24, ca so câu riêng đỏ; `rating` kiểu `Integer` → ca `4.5` đỏ (201 với 4 sao).
+- **Commit:** `feat(review): add session review API`
+
+### Bước 3 – Đánh giá nhận được `GET /api/users/{id}/reviews` và Reputation thật (D105, D106)
+
+- **Tạo:** `UserReviewController` (hoặc thêm vào `PublicUserController` nếu cùng đường dẫn gốc; chốt khi làm), DTO `UserReviewsResponse`. **Sửa:** `matching/Rounding` đổi sang `public` để `review` dùng chung cách làm tròn với `/api/matches` (không đổi logic; hook chạy lại test lõi).
+- **Ca:** TC411–TC418.
+- **Phải phủ:** 404 cho người không có, không `ACTIVE`, không `STUDENT`; chưa có đánh giá → `ratingAverage: null`, `reviewCount: 0`, `reviews: []`; làm tròn HALF_UP 3 chữ số; thứ tự; đánh giá của người viết đã bị khóa vẫn hiện; không có email, `phone`, `contactInfo`; TC76 vẫn xanh (`GET /api/users/{id}` không đổi); `ratingAverage`, `reviewCount` khớp `/api/matches`; Reputation qua `/api/matches` ghi mong đợi bằng biểu thức (D36).
+- **Chốt ở bước này:** danh sách và tên người viết đọc bằng một câu JOIN (không N+1, skill `jpa-patterns`).
+- **Tự kiểm:** làm tròn kiểu khác (`Math.round` hai chữ số) → ca làm tròn đỏ; bỏ lọc `ACTIVE`/`STUDENT` → ca 404 đỏ.
+- **Commit:** `feat(review): add received reviews API`
+
+### Bước 4 – Admin xử lý báo cáo sự cố (TDD hai lượt; D107, D108)
+
+- **API:** `GET /api/admin/reports?status=`, `GET /api/admin/reports/{id}`, `POST /api/admin/reports/{id}/resolve`.
+- **Tạo** trong `admin`: `AdminReportController`, `AdminReportService`, DTO `ResolveReportRequest`, `AdminReportItem`, `AdminReportDetail`. **Sửa:** `ExchangeSession` (thêm `completeByAdmin(now)`, `cancelByAdmin(adminId, note, now)`), `IncidentReport` (thêm `resolve(resolution, note, adminId, now)`), `IncidentReportRepository` (truy vấn danh sách, chi tiết).
+- **Ca:** TC419–TC429.
+- **Phải phủ:** mỗi dòng lỗi của bảng 5.1 phần báo cáo; chốt hai hướng ghi đủ cột trong một transaction; báo cáo đã `RESOLVED` → 409; nhánh phòng vệ (phiên không `WAITING_CONFIRMATION`, dựng bằng SQL) → 409; sinh viên 403 ở filter, không vé 401; sau khi chốt, chi tiết phiên của hai bên có `resolution`, `openReport: null`, khi hủy `cancelledBy: "ADMIN"`; phiên admin chốt hoàn thành thì đánh giá được; admin chốt hủy được tính vào CompletionRate của cả hai (qua `/api/matches`); danh sách không có liên hệ và địa điểm/link, chi tiết có liên hệ cả hai người và địa điểm/link; admin vẫn 403 với `GET /api/sessions/{id}` (D108).
+- **Chốt ở bước này:**
+  - Tranh chấp chắc chắn hai lệnh chốt (hai tab) theo mẫu `d93_staleCompleteIsRejectedByVersion`: kết nối JDBC riêng làm thay lệnh chốt thứ nhất (phiên `COMPLETED`, báo cáo `RESOLVED`, tăng `version`) nhưng chưa commit; gọi `resolve`; đợi lệnh chờ khóa trong `pg_stat_activity`; commit. Lệnh của API nhận 409 "Dữ liệu vừa được thay đổi, hãy tải lại" (nếu nó đã đọc báo cáo `OPEN` cũ) và không đổi gì.
+  - Danh sách và chi tiết đọc bằng một câu JPQL như `findRowById` của tuần 6 (JOIN phiên, yêu cầu, hai người, hai kỹ năng kể cả kỹ năng đã ẩn).
+  - Lệnh chốt ghi xuống DB (`flush`) rồi mới dựng response, như `flushAndRead` tuần 6, để lỗi khóa lạc quan nổ ra trước.
+- **Tự kiểm:** không ghi `cancel_reason` khi chốt hủy → CHECK của DB chặn, ca chốt hủy đỏ; bỏ `@Version` → test tranh chấp đỏ; bỏ kiểm `OPEN` → ca báo cáo đã xử lý đỏ; ghi `resolved_at` bằng `Instant.now()` → ca thời điểm đỏ.
+- **Commit:** `feat(admin): add incident report handling API`
+
+### Bước 5 – Khóa và mở khóa tài khoản (TDD hai lượt; D109, D110)
+
+- **API:** `GET /api/admin/users?q=&status=`, `POST /api/admin/users/{id}/lock`, `POST /api/admin/users/{id}/unlock`.
+- **Tạo** trong `admin`: `AdminUserController`, `AdminUserService`, DTO `AdminUserItem`. **Sửa:** `User` (thêm `lock()`, `unlock()`; `@DynamicUpdate`), `UserRepository` (truy vấn danh sách theo D110, dùng lại cách escape `LIKE` của D37).
+- **Ca:** TC430–TC438.
+- **Phải phủ:** bảng 5.3 phần tài khoản đủ mọi ô; 404; mở khóa theo `email_verified_at` (R06); vé cũ của người bị khóa nhận 403 ở request kế tiếp (trả lời nhận xét số 4 của giảng viên); đăng nhập khi bị khóa: đúng mật khẩu 403, sai 401; người bị khóa biến khỏi `/matches`, `/users/search`; `/users/{id}` và `/users/{id}/reviews` trả 404; mở khóa xong xuất hiện lại, vé cũ dùng lại được; yêu cầu, phiên dở dang không đổi; danh sách: chỉ sinh viên, `q` theo tên hoặc email, ký tự `%` `_` `\` theo nghĩa đen, `q` rỗng không lọc, `q` 256 ký tự → 400, lọc `status`, tối đa 50 dòng, thứ tự, không có `phone`, `contactInfo`.
+- **Chốt ở bước này:**
+  - **Ghi đè khi chạy chồng** (D109) có test tranh chấp chắc chắn: kết nối JDBC riêng khóa tài khoản (chưa commit); người đó gọi `PUT /api/me` (đọc được `ACTIVE`, câu `UPDATE` đứng chờ khóa dòng); commit. Sau đó `status` vẫn `LOCKED` và hồ sơ mới vẫn được lưu. Bỏ `@DynamicUpdate` thì `status` bị ghi lại thành `ACTIVE`.
+  - `@DynamicUpdate` là annotation của Hibernate trên Entity; không đổi kết quả của test tuần 3 (chỉ đổi câu SQL sinh ra).
+- **Tự kiểm:** mở khóa luôn về `ACTIVE` → ca tài khoản chưa xác thực đỏ; cho khóa tài khoản `ADMIN` → ca 409 đỏ; bỏ `@DynamicUpdate` → test ghi đè đỏ; danh sách không escape `%` → ca ký tự đặc biệt đỏ.
+- **Commit:** `feat(admin): add account lock API`
+
+### Bước 6 – Điểm nhỏ backend còn từ tuần 6 (D113)
+
+- **Sửa:** `GlobalExceptionHandler` (bắt `OptimisticLockingFailureException`), `ExchangeSessionService` (`switch` của `cancel` có nhánh `default` ném lỗi), `ExchangeSessionRepository` (`findRowsOf` không đọc `phone`, `contact_info`; sửa chú thích về câu cập nhật `version`).
+- **Ca:** không có ca mới; toàn bộ test tuần 3–7 xanh là đủ.
+- **Commit:** `fix(exchange): address week-6 review notes`
+
+### Bước 7 – S09: đánh giá và kết quả xử lý (D111, D113)
+
+- **Sửa:** `SessionDetailPage.tsx`, `src/sessionView.ts`, `api/types.ts`, `components/Field.tsx`, `components/InfoLine.tsx`. **Tạo:** component chọn sao (`RatingInput`, dùng `RadioGroup` đã có).
+- **Ca:** TC439–TC441 (thủ công).
+- **Chốt ở bước này:** hộp thoại đánh giá theo cách của hộp thoại lý do tuần 6 (lỗi theo trường ở dưới ô, lỗi khác đóng hộp thoại); phần quyết định hiện nút "Đánh giá" nằm trong `sessionView.ts`, chạy thử bằng Node như tuần 6; sửa bốn điểm nhỏ của D113 ở S09 và `Field`.
+- **Tự kiểm:** chạy `sessionView.ts` bằng Node: nút "Đánh giá" chỉ có khi `COMPLETED` và `myReviewed = false`; làm hỏng (hiện cả khi đã đánh giá) thì đỏ. Phần cần trình duyệt người dùng tự làm.
+- **Commit:** `feat(frontend): add review and resolution to session detail`
+
+### Bước 8 – S06: đánh giá nhận được (D111)
+
+- **Sửa:** `UserProfilePage.tsx`, `api/types.ts`.
+- **Ca:** TC442 (thủ công).
+- **Chốt ở bước này:** tải song song hồ sơ và đánh giá; số lấy nguyên văn API; tên người viết không có link.
+- **Commit:** `feat(frontend): show received reviews on public profile`
+
+### Bước 9 – A02 xử lý báo cáo sự cố (D112)
+
+- **Tạo:** `AdminReportsPage.tsx` (`/admin/reports`), `AdminReportDetailPage.tsx` (`/admin/reports/:id`). **Sửa:** `Layout.tsx` (mục "Báo cáo sự cố", `Flag`), `App.tsx` (hai route trong `RequireAdmin`), `api/types.ts`.
+- **Ca:** TC443 (thủ công).
+- **Chốt ở bước này:** hộp thoại nhập ghi chú dùng lại hộp thoại lý do của S09; gặp 409 thì hiện `detail` và tải lại báo cáo.
+- **Commit:** `feat(frontend): add admin incident report pages`
+
+### Bước 10 – A03 quản lý tài khoản (D112)
+
+- **Tạo:** `AdminUsersPage.tsx` (`/admin/users`). **Sửa:** `Layout.tsx` (mục "Tài khoản", `Users`), `App.tsx`, `api/types.ts`.
+- **Ca:** TC444, TC445 (thủ công).
+- **Chốt ở bước này:** hộp thoại xác nhận ghi hệ quả (khóa có hiệu lực ngay; mở khóa về trạng thái nào); dòng "Chỉ hiện 50 tài khoản mới nhất..." khi có đúng 50 dòng.
+- **Commit:** `feat(frontend): add admin account page`
+
+## 3. Đối chiếu ca kiểm thử
+
+Đã đối chiếu 45 ca (38 tích hợp, 7 thủ công): mọi ca thuộc đúng một bước.
+
+| Bước | Ca |
+| --- | --- |
+| 1 | – (test riêng `ReviewMappingTest`) |
+| 2 | TC401–TC410 |
+| 3 | TC411–TC418 |
+| 4 | TC419–TC429 |
+| 5 | TC430–TC438 |
+| 6 | – (toàn bộ test cũ xanh) |
+| 7 | TC439–TC441 (thủ công) |
+| 8 | TC442 (thủ công) |
+| 9 | TC443 (thủ công) |
+| 10 | TC444, TC445 (thủ công) |
+
+Ba ca tranh chấp TC410, TC429, TC438 dựng bằng kết nối JDBC riêng giữ khóa dòng và đợi `pg_stat_activity` (⚠2 của ca kiểm thử), như test D90, D93, D94 tuần 6. TC425 (nhánh phòng vệ) và TC430, TC431 (tài khoản có `created_at` ghi sẵn, vì `users.created_at` theo giờ thật) dựng dữ liệu bằng SQL.
+
+## 4. Sau bước 10 – Kiểm tra cả tuần
+
+- `.\mvnw.cmd test` xanh toàn bộ; `npm run build`, `npm run lint` không lỗi.
+- `git diff` của `matching/` so với cuối tuần 6 chỉ có dòng đổi `Rounding` sang `public`; `evaluation/` không đổi.
+- Truy vết ca → test; làm hỏng code để chắc test đỏ (các mục "Tự kiểm").
+- Đối chiếu code với D102–D115; viết `docs/tuan_7/kiem_thu/README.md`.
+- Nội dung báo cáo tuần 7: mục "Điều chỉnh so với báo cáo trước" (Q3, Q4, Q5 khác thiết kế tuần 2; `@DynamicUpdate`); link commit của tuần (nhận xét số 3); trả lời nhận xét số 4 bằng test "vé cũ của người bị khóa nhận 403" ở bước 5; vẽ lại hình h3_1, h4_2, h4_3 (D114).
