@@ -63,15 +63,4 @@ public interface ExchangeSessionRepository extends JpaRepository<ExchangeSession
             ORDER BY s.createdAt DESC, s.id DESC
             """)
     List<SessionRow> findRowsOf(@Param("userId") Long userId, @Param("status") SessionStatus status);
-
-    /**
-     * myReviewed của SessionDetail (D92): reviewerId đã viết đánh giá cho phiên chưa.
-     * Bảng reviews chưa có Entity (tuần 7) nên JPQL không gọi tên được; nativeQuery = true là SQL thật của
-     * PostgreSQL, chạy nguyên văn. Tuần 7 có Entity Review thì chuyển sang ReviewRepository bằng JPQL.
-     */
-    @Query(value = """
-            SELECT EXISTS (
-                SELECT 1 FROM reviews WHERE session_id = :sessionId AND reviewer_id = :reviewerId)
-            """, nativeQuery = true)
-    boolean hasReviewBy(@Param("sessionId") Long sessionId, @Param("reviewerId") Long reviewerId);
 }

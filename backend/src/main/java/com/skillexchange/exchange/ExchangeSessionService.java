@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.skillexchange.common.ConflictException;
 import com.skillexchange.common.ForbiddenException;
 import com.skillexchange.common.NotFoundException;
+import com.skillexchange.review.ReviewRepository;
 
 /**
  * Phiên trao đổi (FR-06, TK 4.7, 5.2). Bước 7: danh sách, chi tiết (D92), bắt đầu, hoàn thành, hủy (D93).
@@ -43,15 +44,18 @@ public class ExchangeSessionService {
     private final ExchangeSessionRepository sessionRepository;
     private final ExchangeRequestRepository requestRepository;
     private final IncidentReportRepository reportRepository;
+    private final ReviewRepository reviewRepository;
     private final Clock clock;
 
     public ExchangeSessionService(ExchangeSessionRepository sessionRepository,
                                   ExchangeRequestRepository requestRepository,
                                   IncidentReportRepository reportRepository,
+                                  ReviewRepository reviewRepository,
                                   Clock clock) {
         this.sessionRepository = sessionRepository;
         this.requestRepository = requestRepository;
         this.reportRepository = reportRepository;
+        this.reviewRepository = reviewRepository;
         this.clock = clock;
     }
 
@@ -200,7 +204,8 @@ public class ExchangeSessionService {
 
     /** Ba giá trị của SessionDetail không nằm trong SessionRow: đọc thật từ DB (Chốt ở bước 7, TC355). */
     private SessionDetail toDetail(SessionRow row, long viewerId) {
-        boolean myReviewed = sessionRepository.hasReviewBy(row.id(), viewerId);
+        // "Đã đánh giá" = có dòng reviews do mình viết (R52); cùng hàm với bước kiểm của gửi đánh giá (D104).
+        boolean myReviewed = reviewRepository.existsBySessionIdAndReviewerId(row.id(), viewerId);
         IncidentReport openReport = reportRepository
                 .findFirstBySessionIdAndStatus(row.id(), ReportStatus.OPEN)
                 .orElse(null);

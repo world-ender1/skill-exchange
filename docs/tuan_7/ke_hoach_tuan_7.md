@@ -60,11 +60,17 @@ Quy ước chung:
 
 ### Bước 1 – Entity `Review`
 
-- **Tạo** trong `review`: Entity `Review`, `ReviewRepository`. **Sửa:** `ExchangeSessionRepository` (câu native `EXISTS` đọc `reviews` đổi sang truy vấn qua `ReviewRepository` hoặc JPQL, như kế hoạch tuần 6 bước 7 đã hẹn).
+- **Tạo** trong `review`: Entity `Review`, `ReviewRepository`. **Sửa:** `ExchangeSessionRepository` (bỏ câu native `hasReviewBy`), `ExchangeSessionService` (`myReviewed` đọc qua `ReviewRepository`), như kế hoạch tuần 6 bước 7 đã hẹn.
 - **Test:** `ReviewMappingTest`: lưu và đọc lại đủ cột; DB vẫn chặn tự đánh giá mình (`reviewer_id <> reviewee_id`), `rating` 0 và 6, trùng (phiên, người viết).
 - **Ca:** không có ca TC (bước chỉ dựng Entity); `ReviewMappingTest` là test riêng của bước.
 - **Chốt ở bước này:** kiểu theo D30: `rating` → `Short`, `created_at` → `Instant`; khóa ngoại dạng `Long` như tuần 6 bước 4 (không có quan hệ LAZY); tạo bằng hàm tĩnh `Review.write(sessionId, reviewerId, revieweeId, rating, comment, createdAt)`, `createdAt` truyền từ `Clock` của service (D103), không dựa vào `DEFAULT now()`.
-- **Tự kiểm:** đổi `rating` sang `Integer` thì app không khởi động (`ddl-auto: validate`); TC355 và test D92 tuần 6 (đọc `myReviewed`) vẫn xanh sau khi đổi câu `EXISTS`.
+  - `myReviewed` của chi tiết phiên và bước kiểm "đã đánh giá" của bước 2 dùng chung một hàm `ReviewRepository.existsBySessionIdAndReviewerId` (Spring Data sinh câu truy vấn từ tên hàm), thay cho câu native `hasReviewBy` của `ExchangeSessionRepository`. Quy tắc "đã đánh giá = có dòng `reviews`" (R52) chỉ nằm một chỗ; `exchange` gọi sang `review` ở đúng hàm này.
+  - Mọi cột của `Review` đặt `updatable = false`: đánh giá không sửa được (R45), Hibernate không bao giờ sinh câu `UPDATE reviews`.
+- **Tự kiểm:** đổi `rating` sang `Integer` thì app không khởi động (`ddl-auto: validate`); TC355 và test D92 tuần 6 (đọc `myReviewed`) vẫn xanh sau khi đổi câu `EXISTS`. Khi làm (`ReviewMappingTest`, 4 test; làm hỏng rồi trả lại):
+  - field `rating` kiểu `Integer` → cả 4 test lỗi khi dựng ứng dụng: "wrong column type encountered in column [rating] in table [reviews]";
+  - `Review.write` ghi `Instant.now()` thay `createdAt` truyền vào → test lưu/đọc lại đỏ (giờ máy thay vì giờ đồng hồ giả);
+  - `myReviewed` luôn `false` → TC355 tuần 6 đỏ: câu `EXISTS` cũ có test đọc thật, nên đổi sang `ReviewRepository` được kiểm.
+  - Phát hiện khi viết test: hai phiên dựng thẳng (không qua `accept`) cùng chiều An → Bình bị chỉ mục `uq_requests_one_pending` chặn, vì yêu cầu vẫn `PENDING`; phiên thứ hai đi chiều ngược lại.
 - **Commit:** `feat(review): add review entity`
 
 ### Bước 2 – Gửi đánh giá `POST /api/sessions/{id}/reviews` (TDD hai lượt; D103, D104)
