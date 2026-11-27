@@ -96,11 +96,21 @@ Quy ước chung:
 
 ### Bước 3 – Đánh giá nhận được `GET /api/users/{id}/reviews` và Reputation thật (D105, D106)
 
-- **Tạo:** `UserReviewController` (hoặc thêm vào `PublicUserController` nếu cùng đường dẫn gốc; chốt khi làm), DTO `UserReviewsResponse`. **Sửa:** `matching/Rounding` đổi sang `public` để `review` dùng chung cách làm tròn với `/api/matches` (không đổi logic; hook chạy lại test lõi).
+- **Tạo** trong `review`: `UserReviewController`, DTO `UserReviewsResponse`, `ReceivedReviewRow`. **Sửa:** `ReviewRepository` (câu đọc đánh giá nhận được), `ReviewService` (thêm hàm đọc), `PublicUserService` (tách hàm "ai được xem" ra dùng chung); `matching/Rounding` đổi sang `public` để `review` dùng chung cách làm tròn với `/api/matches` (không đổi logic; hook chạy lại test lõi).
 - **Ca:** TC411–TC418.
 - **Phải phủ:** 404 cho người không có, không `ACTIVE`, không `STUDENT`; chưa có đánh giá → `ratingAverage: null`, `reviewCount: 0`, `reviews: []`; làm tròn HALF_UP 3 chữ số; thứ tự; đánh giá của người viết đã bị khóa vẫn hiện; không có email, `phone`, `contactInfo`; TC76 vẫn xanh (`GET /api/users/{id}` không đổi); `ratingAverage`, `reviewCount` khớp `/api/matches`; Reputation qua `/api/matches` ghi mong đợi bằng biểu thức (D36).
-- **Chốt ở bước này:** danh sách và tên người viết đọc bằng một câu JOIN (không N+1, skill `jpa-patterns`).
-- **Tự kiểm:** làm tròn kiểu khác (`Math.round` hai chữ số) → ca làm tròn đỏ; bỏ lọc `ACTIVE`/`STUDENT` → ca 404 đỏ.
+- **Chốt ở bước này:**
+  - Danh sách và tên người viết đọc bằng một câu JOIN (không N+1, skill `jpa-patterns`), dạng `SELECT new ReceivedReviewRow(...)` như `RequestRow` tuần 6.
+  - Controller riêng `UserReviewController` trong package `review` (`@RequestMapping("/api/users")`), không thêm vào `PublicUserController`: cùng cách với `SessionReviewController` ở bước 2, và package `user` không phải phụ thuộc `review`.
+  - Quy tắc "ai được người khác xem" (sinh viên `ACTIVE`, ngược lại 404 "Không tìm thấy người dùng") chỉ nằm một chỗ: `PublicUserService.findVisible(id)` dùng chung cho `GET /api/users/{id}` và API này.
+  - `ratingAverage` tính trong Java từ chính danh sách vừa đọc (không thêm câu `AVG`), cùng công thức với `MatchingService` (trung bình số nguyên ra `double`, rồi `Rounding.round3`), để hai API ra đúng một số. `reviews[].rating` là số nguyên như `ReviewResponse`.
+  - TC413, TC417 có phần (b) "dữ liệu mới" tách thành hai test `tc413a_`, `tc413b_` như TC345a–c tuần 6.
+  - TC412 "dựng nối tiếp": An gửi ba yêu cầu giờ hẹn S, S + 3 giờ, S + 6 giờ, mỗi yêu cầu được Bình chấp nhận ngay lúc T0 (yêu cầu trước đã `ACCEPTED` nên không vướng `uq_requests_one_pending`); đồng hồ tới S + 6 giờ rồi đi trọn ba phiên. TX = S + 7 giờ.
+- **Tự kiểm:** làm tròn kiểu khác (`Math.round` hai chữ số) → ca làm tròn đỏ; bỏ lọc `ACTIVE`/`STUDENT` → ca 404 đỏ. Khi làm (`UserReviewsApiTest`, 10 test: TC411, TC412, TC413a, TC413b, TC414–TC416, TC417a, TC417b, TC418; trước khi code: 6 đỏ vì 404 "No static resource" (chưa có endpoint), TC416–TC418 xanh sẵn vì `GET /api/users/{id}` không đổi và Reputation đã đọc đánh giá thật từ tuần 4 (D106); làm hỏng rồi trả lại, cả 4 lần đều đỏ):
+  - `Math.round(x * 100) / 100.0` thay `Rounding.round3` → TC412 (4.33 thay vì 4.333), TC413a (4.67 thay vì 4.667) đỏ;
+  - bỏ `findVisible` → TC414 đỏ (200 thay vì 404 cho người không có, bị khóa, admin);
+  - câu JOIN lọc thêm `reviewer.status = ACTIVE` → TC415 đỏ (5.0 thay vì 3.0: mất đánh giá của An đã bị khóa);
+  - chỉ đảo phần phụ của thứ tự (`id` tăng dần khi cùng `createdAt`) → TC412, TC415 đỏ.
 - **Commit:** `feat(review): add received reviews API`
 
 ### Bước 4 – Admin xử lý báo cáo sự cố (TDD hai lượt; D107, D108)
@@ -185,7 +195,7 @@ Ba ca tranh chấp TC410, TC429, TC438 dựng bằng kết nối JDBC riêng gi�
 ## 4. Sau bước 10 – Kiểm tra cả tuần
 
 - `.\mvnw.cmd test` xanh toàn bộ; `npm run build`, `npm run lint` không lỗi.
-- `git diff` của `matching/` so với cuối tuần 6 chỉ có dòng đổi `Rounding` sang `public`; `evaluation/` không đổi.
+- `git diff` của `matching/` so với cuối tuần 6 chỉ có phần đổi `Rounding` (lớp và hàm `round3`) sang `public`, kèm comment lý do; `evaluation/` không đổi.
 - Truy vết ca → test; làm hỏng code để chắc test đỏ (các mục "Tự kiểm").
 - Đối chiếu code với D102–D115; viết `docs/tuan_7/kiem_thu/README.md`.
 - Nội dung báo cáo tuần 7: mục "Điều chỉnh so với báo cáo trước" (Q3, Q4, Q5 khác thiết kế tuần 2; `@DynamicUpdate`); link commit của tuần (nhận xét số 3); trả lời nhận xét số 4 bằng test "vé cũ của người bị khóa nhận 403" ở bước 5; vẽ lại hình h3_1, h4_2, h4_3 (D114).

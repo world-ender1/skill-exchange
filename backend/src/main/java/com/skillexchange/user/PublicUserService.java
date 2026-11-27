@@ -40,11 +40,7 @@ public class PublicUserService {
 
     @Transactional(readOnly = true)
     public PublicProfileResponse getProfile(long id) {
-        // Không tồn tại, chưa xác thực, bị khóa, admin: cùng một 404, cùng một câu (TK 4.3, TC160).
-        // Trả 403 hay câu khác nhau thì người ngoài dò được "id này có tài khoản nhưng bị khóa".
-        User user = userRepository.findById(id)
-                .filter(PublicUserService::isVisible)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
+        User user = findVisible(id);
 
         List<PublicSkillResponse> teachSkills = teachRepository.findRowsByUserIds(List.of(id)).stream()
                 .map(TeachSkillRow::toResponse)
@@ -87,6 +83,20 @@ public class PublicUserService {
                 .map(user -> new UserSearchResultResponse(user.getId(), user.getFullName(), user.getLearningMode(),
                         teachByUser.getOrDefault(user.getId(), List.of())))
                 .toList();
+    }
+
+    /**
+     * Người mà sinh viên khác được xem: hồ sơ (GET /api/users/{id}) và đánh giá nhận được
+     * (GET /api/users/{id}/reviews, D105). Một hàm cho cả hai để quy tắc và câu báo lỗi không thể lệch nhau.
+     *
+     * Không tồn tại, chưa xác thực, bị khóa, admin: cùng một 404, cùng một câu (TK 4.3, TC160).
+     * Trả 403 hay câu khác nhau thì người ngoài dò được "id này có tài khoản nhưng bị khóa".
+     */
+    @Transactional(readOnly = true)
+    public User findVisible(long id) {
+        return userRepository.findById(id)
+                .filter(PublicUserService::isVisible)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
     }
 
     /** Ai được người khác xem và tìm thấy (TK 4.3): chỉ sinh viên đã xác thực. */

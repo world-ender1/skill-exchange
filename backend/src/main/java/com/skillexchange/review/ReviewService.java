@@ -1,6 +1,7 @@
 package com.skillexchange.review;
 
 import java.time.Clock;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,10 +14,12 @@ import com.skillexchange.exchange.ExchangeRequestRepository;
 import com.skillexchange.exchange.ExchangeSession;
 import com.skillexchange.exchange.ExchangeSessionRepository;
 import com.skillexchange.exchange.SessionStatus;
+import com.skillexchange.user.PublicUserService;
 
 /**
- * Đánh giá sau phiên (FR-07, D104). Bước (1) của D104 (dữ liệu body) đã chạy ở @Valid trước khi vào đây;
- * service kiểm (2)–(5) theo đúng thứ tự: 404 → 403 → 409 phiên chưa xong → 409 đã đánh giá.
+ * Đánh giá sau phiên (FR-07): gửi đánh giá (D104) và đọc đánh giá một người nhận được (D105).
+ * Gửi: bước (1) của D104 (dữ liệu body) đã chạy ở @Valid trước khi vào đây; service kiểm (2)–(5) theo đúng thứ tự:
+ * 404 → 403 → 409 phiên chưa xong → 409 đã đánh giá.
  */
 @Service
 public class ReviewService {
@@ -30,16 +33,30 @@ public class ReviewService {
     private final ExchangeSessionRepository sessionRepository;
     private final ExchangeRequestRepository requestRepository;
     private final ReviewRepository reviewRepository;
+    private final PublicUserService publicUserService;
     private final Clock clock;
 
     public ReviewService(ExchangeSessionRepository sessionRepository,
                          ExchangeRequestRepository requestRepository,
                          ReviewRepository reviewRepository,
+                         PublicUserService publicUserService,
                          Clock clock) {
         this.sessionRepository = sessionRepository;
         this.requestRepository = requestRepository;
         this.reviewRepository = reviewRepository;
+        this.publicUserService = publicUserService;
         this.clock = clock;
+    }
+
+    /**
+     * GET /api/users/{id}/reviews (D105). Quyền của người GỌI (sinh viên ACTIVE) đã kiểm ở filter (D44); ở đây chỉ
+     * kiểm người ĐƯỢC XEM, cùng quy tắc với hồ sơ công khai. Xem của chính mình cũng đi qua đúng đường này.
+     */
+    @Transactional(readOnly = true)
+    public UserReviewsResponse receivedBy(long userId) {
+        publicUserService.findVisible(userId);
+        List<ReceivedReviewRow> rows = reviewRepository.findReceivedRows(userId);
+        return UserReviewsResponse.from(rows);
     }
 
     /**
