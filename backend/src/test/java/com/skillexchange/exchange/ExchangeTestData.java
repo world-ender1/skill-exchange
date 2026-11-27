@@ -34,35 +34,37 @@ import com.skillexchange.user.UserStatus;
  * Dữ liệu mẫu dùng chung của ca kiểm thử tuần 6 (docs/tuan_6/kiem_thu/ca_kiem_thu.md, mục "Dữ liệu mẫu dùng chung")
  * và lời gọi API yêu cầu, cho test từ bước 6 trở đi. CreateRequestApiTest (bước 5) giữ bản riêng vì là test đã duyệt.
  * Lớp thường, không phải bean: mỗi test tự tạo trong @BeforeEach như TestAccounts.
+ * public (như TestAccounts) từ tuần 7: test đánh giá (package review) và quản trị (package admin) dùng chung
+ * dữ liệu mẫu này, vì ca kiểm thử tuần 7 dùng lại An, Bình, Chi... của tuần 6 (kế hoạch tuần 7, bước 2).
  */
-class ExchangeTestData {
+public class ExchangeTestData {
 
-    static final Instant T0 = Instant.parse("2026-11-18T08:00:00Z");
-    static final Instant T1 = T0.plus(Duration.ofHours(1));
+    public static final Instant T0 = Instant.parse("2026-11-18T08:00:00Z");
+    public static final Instant T1 = T0.plus(Duration.ofHours(1));
     /** Giờ đề xuất của R0: 2026-11-20T12:00:00Z = 19:00 giờ Việt Nam. */
-    static final Instant S = Instant.parse("2026-11-20T12:00:00Z");
-    static final String S_VN = "2026-11-20T19:00:00+07:00";
-    static final String MEET = "https://meet.google.com/abc-defg-hij";
+    public static final Instant S = Instant.parse("2026-11-20T12:00:00Z");
+    public static final String S_VN = "2026-11-20T19:00:00+07:00";
+    public static final String MEET = "https://meet.google.com/abc-defg-hij";
 
-    static final String AN = "an@student.example.edu.vn";
-    static final String BINH = "binh@student.example.edu.vn";
-    static final String CHI = "chi@student.example.edu.vn";
-    static final String GIANG = "giang@student.example.edu.vn";
-    static final String DUNG = "dung@student.example.edu.vn";
-    static final String EM = "em@student.example.edu.vn";
-    static final String ADMIN = "qtv@student.example.edu.vn";
+    public static final String AN = "an@student.example.edu.vn";
+    public static final String BINH = "binh@student.example.edu.vn";
+    public static final String CHI = "chi@student.example.edu.vn";
+    public static final String GIANG = "giang@student.example.edu.vn";
+    public static final String DUNG = "dung@student.example.edu.vn";
+    public static final String EM = "em@student.example.edu.vn";
+    public static final String ADMIN = "qtv@student.example.edu.vn";
 
-    static final String INVALID = "Dữ liệu không hợp lệ";
+    public static final String INVALID = "Dữ liệu không hợp lệ";
 
     /** Một sinh viên đã đăng nhập: id, email (để đăng nhập lại) và vé. */
-    record Student(long id, String email, String token) {
+    public record Student(long id, String email, String token) {
     }
 
     private final MockMvc mockMvc;
     private final JdbcTemplate jdbcTemplate;
     private final TestAccounts accounts;
 
-    ExchangeTestData(MockMvc mockMvc, JdbcTemplate jdbcTemplate,
+    public ExchangeTestData(MockMvc mockMvc, JdbcTemplate jdbcTemplate,
                      UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.mockMvc = mockMvc;
         this.jdbcTemplate = jdbcTemplate;
@@ -72,7 +74,7 @@ class ExchangeTestData {
     // ---------- Người dùng (bảng "Người dùng" của ca kiểm thử) ----------
 
     /** An: dạy Tiếng Anh (3); học Java (3), Python (trống); có phone, contactInfo. */
-    Student an() throws Exception {
+    public Student an() throws Exception {
         long id = accounts.activeStudent(AN, "An");
         String token = accounts.login(AN);
         accounts.putProfile(token, "An", null, "0901000001", "Zalo: An");
@@ -82,7 +84,7 @@ class ExchangeTestData {
     }
 
     /** Bình: dạy Kotlin (3); học Tiếng Anh, Figma (trống); không có phone. */
-    Student binh() throws Exception {
+    public Student binh() throws Exception {
         long id = accounts.activeStudent(BINH, "Bình");
         String token = accounts.login(BINH);
         accounts.putProfile(token, "Bình", null, null, "Facebook: Bình");
@@ -92,7 +94,7 @@ class ExchangeTestData {
     }
 
     /** Chi: dạy Java (2); học Kotlin (trống). */
-    Student chi() throws Exception {
+    public Student chi() throws Exception {
         long id = accounts.activeStudent(CHI, "Chi");
         String token = accounts.login(CHI);
         accounts.putTeachSkills(token, accounts.teach("Java", 2));
@@ -101,7 +103,7 @@ class ExchangeTestData {
     }
 
     /** Giang: dạy Java (4), không học gì. */
-    Student giang() throws Exception {
+    public Student giang() throws Exception {
         long id = accounts.activeStudent(GIANG, "Giang");
         String token = accounts.login(GIANG);
         accounts.putTeachSkills(token, accounts.teach("Java", 4));
@@ -109,23 +111,23 @@ class ExchangeTestData {
     }
 
     /** Vé của một tài khoản chưa xác thực (đăng nhập được nhưng không có quyền Active). */
-    String dungToken() throws Exception {
+    public String dungToken() throws Exception {
         accounts.create(DUNG, "Dung", UserStatus.PENDING_VERIFICATION, Role.STUDENT);
         return accounts.login(DUNG);
     }
 
-    String adminToken() throws Exception {
+    public String adminToken() throws Exception {
         accounts.create(ADMIN, "Quản trị viên", UserStatus.ACTIVE, Role.ADMIN);
         return accounts.login(ADMIN);
     }
 
     /** Chỉ tạo tài khoản admin, trả id (ví dụ làm người chốt báo cáo bằng SQL). Không gọi cùng adminToken(). */
-    long adminId() {
+    public long adminId() {
         return accounts.create(ADMIN, "Quản trị viên", UserStatus.ACTIVE, Role.ADMIN);
     }
 
     /** Em: dạy Java (2). Vé cấp lúc Em còn ACTIVE, rồi Em bị khóa bằng SQL: vé đúng chữ ký nhưng filter chặn (D13). */
-    String emTokenThenLocked() throws Exception {
+    public String emTokenThenLocked() throws Exception {
         long id = accounts.activeStudent(EM, "Em");
         String token = accounts.login(EM);
         accounts.putTeachSkills(token, accounts.teach("Java", 2));
@@ -137,18 +139,18 @@ class ExchangeTestData {
      * Đăng nhập lại để lấy vé theo đồng hồ hiện tại. Vé chỉ có hạn 24 giờ và bộ giải mã kiểm hạn bằng cùng đồng hồ
      * giả (D18), nên test vặn đồng hồ quá 24 giờ (ví dụ tới giờ đề xuất S) thì vé cũ thành 401.
      */
-    Student relogin(Student student) throws Exception {
+    public Student relogin(Student student) throws Exception {
         return new Student(student.id(), student.email(), accounts.login(student.email()));
     }
 
-    long skillId(String name) {
+    public long skillId(String name) {
         return accounts.skillId(name);
     }
 
     // ---------- Body tạo yêu cầu ----------
 
     /** Yêu cầu ONE_WAY học skill, giờ S, 90 phút, ONLINE. LinkedHashMap để test bớt hoặc đổi từng khóa. */
-    Map<String, Object> oneWay(long receiverId, String skill) {
+    public Map<String, Object> oneWay(long receiverId, String skill) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("receiverId", receiverId);
         body.put("type", "ONE_WAY");
@@ -162,12 +164,12 @@ class ExchangeTestData {
     }
 
     /** R0: An gửi Bình, ONE_WAY, học Java. */
-    Map<String, Object> r0(long receiverId) {
+    public Map<String, Object> r0(long receiverId) {
         return oneWay(receiverId, "Java");
     }
 
     /** R2 = R0 với TWO_WAY, Bình học Tiếng Anh của An. */
-    Map<String, Object> r2(long receiverId) {
+    public Map<String, Object> r2(long receiverId) {
         Map<String, Object> body = r0(receiverId);
         body.put("type", "TWO_WAY");
         body.put("receiverLearnSkillId", skillId("Tiếng Anh"));
@@ -177,7 +179,7 @@ class ExchangeTestData {
     // ---------- Gọi API ----------
 
     /** POST /api/requests, phải ra 201; trả id yêu cầu. */
-    long create(Student sender, Map<String, Object> body) throws Exception {
+    public long create(Student sender, Map<String, Object> body) throws Exception {
         String response = mockMvc.perform(post("/api/requests")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + sender.token())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -188,44 +190,44 @@ class ExchangeTestData {
     }
 
     /** GET /api/requests + query, ví dụ "?box=sent&status=PENDING". */
-    ResultActions listRequests(String token, String query) throws Exception {
+    public ResultActions listRequests(String token, String query) throws Exception {
         return mockMvc.perform(get("/api/requests" + query)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
     /** GET /api/requests/{id}. id kiểu Object để test truyền được cả "abc". */
-    ResultActions getRequest(String token, Object id) throws Exception {
+    public ResultActions getRequest(String token, Object id) throws Exception {
         return mockMvc.perform(get("/api/requests/" + id)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
-    ResultActions accept(String token, Object id) throws Exception {
+    public ResultActions accept(String token, Object id) throws Exception {
         return postWithoutBody(token, "/api/requests/" + id + "/accept");
     }
 
     /** Từ chối không gửi body (note không bắt buộc, D90). */
-    ResultActions reject(String token, Object id) throws Exception {
+    public ResultActions reject(String token, Object id) throws Exception {
         return postWithoutBody(token, "/api/requests/" + id + "/reject");
     }
 
-    ResultActions reject(String token, Object id, String note) throws Exception {
+    public ResultActions reject(String token, Object id, String note) throws Exception {
         return mockMvc.perform(post("/api/requests/" + id + "/reject")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"note\": " + quote(note) + "}"));
     }
 
-    ResultActions cancel(String token, Object id) throws Exception {
+    public ResultActions cancel(String token, Object id) throws Exception {
         return postWithoutBody(token, "/api/requests/" + id + "/cancel");
     }
 
     /** Lệnh POST không có body và không có Content-Type, như nút bấm của giao diện. */
-    ResultActions postWithoutBody(String token, String path) throws Exception {
+    public ResultActions postWithoutBody(String token, String path) throws Exception {
         return mockMvc.perform(post(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
     /** Lệnh POST với body JSON viết sẵn, ví dụ "{}". */
-    ResultActions postJson(String token, String path, String json) throws Exception {
+    public ResultActions postJson(String token, String path, String json) throws Exception {
         return mockMvc.perform(post(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -235,7 +237,7 @@ class ExchangeTestData {
     // ---------- Gọi API phiên (bước 7) ----------
 
     /** Người nhận chấp nhận yêu cầu, phải ra 200; trả id phiên vừa sinh ra. */
-    long acceptToSession(Student receiver, long requestId) throws Exception {
+    public long acceptToSession(Student receiver, long requestId) throws Exception {
         String response = accept(receiver.token(), requestId)
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -246,40 +248,47 @@ class ExchangeTestData {
      * Một phiên SCHEDULED mới (start_at = S): sender gửi R0 cho receiver ở đồng hồ hiện tại, receiver chấp nhận ngay.
      * Đồng hồ phải còn trước S. Gọi nhiều lần được: R0 trước đã ACCEPTED nên không còn PENDING chặn (D89 bước 8).
      */
-    long session(Student sender, Student receiver) throws Exception {
+    public long session(Student sender, Student receiver) throws Exception {
         return acceptToSession(receiver, create(sender, r0(receiver.id())));
     }
 
     /** GET /api/sessions + query, ví dụ "?status=SCHEDULED" hoặc "". */
-    ResultActions listSessions(String token, String query) throws Exception {
+    public ResultActions listSessions(String token, String query) throws Exception {
         return mockMvc.perform(get("/api/sessions" + query)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
     /** GET /api/sessions/{id}. id kiểu Object để test truyền được cả "abc". */
-    ResultActions getSession(String token, Object id) throws Exception {
+    public ResultActions getSession(String token, Object id) throws Exception {
         return mockMvc.perform(get("/api/sessions/" + id)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
-    ResultActions start(String token, Object id) throws Exception {
+    public ResultActions start(String token, Object id) throws Exception {
         return postWithoutBody(token, "/api/sessions/" + id + "/start");
     }
 
-    ResultActions complete(String token, Object id) throws Exception {
+    public ResultActions complete(String token, Object id) throws Exception {
         return postWithoutBody(token, "/api/sessions/" + id + "/complete");
     }
 
     /** Hủy phiên với body {"reason": ...}. */
-    ResultActions cancelSession(String token, Object id, String reason) throws Exception {
+    public ResultActions cancelSession(String token, Object id, String reason) throws Exception {
         return postJson(token, "/api/sessions/" + id + "/cancel", "{\"reason\": " + quote(reason) + "}");
     }
 
     // ---------- Gọi API báo cáo sự cố (bước 8) ----------
 
     /** POST /api/sessions/{id}/reports với body {"reason": ...}. id kiểu Object để test truyền được cả "abc". */
-    ResultActions report(String token, Object sessionId, String reason) throws Exception {
+    public ResultActions report(String token, Object sessionId, String reason) throws Exception {
         return postJson(token, "/api/sessions/" + sessionId + "/reports", "{\"reason\": " + quote(reason) + "}");
+    }
+
+    // ---------- Gọi API đánh giá (tuần 7) ----------
+
+    /** POST /api/sessions/{id}/reviews với body JSON viết sẵn. id kiểu Object để test truyền được cả "abc". */
+    public ResultActions review(String token, Object sessionId, String json) throws Exception {
+        return postJson(token, "/api/sessions/" + sessionId + "/reviews", json);
     }
 
     // ---------- Đọc DB ----------
@@ -288,7 +297,7 @@ class ExchangeTestData {
      * Những gì "dữ liệu không đổi" (quy ước của ca kiểm thử) phải giữ nguyên: trạng thái, ghi chú, mốc phản hồi,
      * version của yêu cầu và số phiên của nó. So trước và sau một lệnh bị từ chối.
      */
-    Map<String, Object> snapshot(long requestId) {
+    public Map<String, Object> snapshot(long requestId) {
         return jdbcTemplate.queryForMap("""
                 SELECT r.status, r.response_note, r.responded_at, r.version,
                        (SELECT count(*) FROM exchange_sessions s WHERE s.request_id = r.id) AS sessions
@@ -296,17 +305,17 @@ class ExchangeTestData {
                 """, requestId);
     }
 
-    String requestStatus(long requestId) {
+    public String requestStatus(long requestId) {
         return jdbcTemplate.queryForObject("SELECT status FROM exchange_requests WHERE id = ?", String.class, requestId);
     }
 
-    Instant respondedAt(long requestId) {
+    public Instant respondedAt(long requestId) {
         Timestamp value = jdbcTemplate.queryForObject(
                 "SELECT responded_at FROM exchange_requests WHERE id = ?", Timestamp.class, requestId);
         return value == null ? null : value.toInstant();
     }
 
-    int sessionCount(long requestId) {
+    public int sessionCount(long requestId) {
         return jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM exchange_sessions WHERE request_id = ?", Integer.class, requestId);
     }
@@ -315,14 +324,14 @@ class ExchangeTestData {
      * "Dữ liệu không đổi" của một phiên: mọi cột (trạng thái, các mốc thời gian, người bấm, lý do, version) và số
      * báo cáo sự cố của phiên. So trước và sau một lệnh bị từ chối (spec 7.1 nhóm 5).
      */
-    Map<String, Object> sessionSnapshot(long sessionId) {
+    public Map<String, Object> sessionSnapshot(long sessionId) {
         return jdbcTemplate.queryForMap("""
                 SELECT s.*, (SELECT count(*) FROM incident_reports r WHERE r.session_id = s.id) AS reports
                 FROM exchange_sessions s WHERE s.id = ?
                 """, sessionId);
     }
 
-    String sessionStatus(long sessionId) {
+    public String sessionStatus(long sessionId) {
         return jdbcTemplate.queryForObject("SELECT status FROM exchange_sessions WHERE id = ?", String.class, sessionId);
     }
 
@@ -331,7 +340,7 @@ class ExchangeTestData {
      * đã kết thúc mà không phải chờ (code sai: để phần kiểm kết quả báo đỏ). Tối đa 10 giây.
      * Bản dùng chung của hàm cùng tên trong RequestInboxApiTest (test đã duyệt nên giữ bản riêng).
      */
-    void waitUntilSomeoneWaitsForRowLock(Future<?> running) throws InterruptedException {
+    public void waitUntilSomeoneWaitsForRowLock(Future<?> running) throws InterruptedException {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (System.nanoTime() < deadline && !running.isDone()) {
             Integer waiting = jdbcTemplate.queryForObject("""
@@ -347,12 +356,12 @@ class ExchangeTestData {
 
     // ---------- Đọc response ----------
 
-    static String body(ResultActions result) throws Exception {
+    public static String body(ResultActions result) throws Exception {
         return result.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 
     /** Các id của một mảng JSON, theo thứ tự. */
-    static List<Long> ids(String jsonArray) {
+    public static List<Long> ids(String jsonArray) {
         List<Number> raw = JsonPath.read(jsonArray, "$[*].id");
         return raw.stream().map(Number::longValue).toList();
     }
@@ -360,7 +369,7 @@ class ExchangeTestData {
     // ---------- Kiểm response ----------
 
     /** 400 với đúng một lỗi theo trường (D24). */
-    static void expectFieldError(ResultActions result, String field, String message) throws Exception {
+    public static void expectFieldError(ResultActions result, String field, String message) throws Exception {
         result.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value(INVALID))
                 .andExpect(jsonPath("$.errors", hasSize(1)))
@@ -369,7 +378,7 @@ class ExchangeTestData {
     }
 
     /** Lỗi chỉ có detail, không có errors (bảng 2.1). */
-    static void expectDetail(ResultActions result, int status, String detail) throws Exception {
+    public static void expectDetail(ResultActions result, int status, String detail) throws Exception {
         result.andExpect(status().is(status))
                 .andExpect(jsonPath("$.detail").value(detail))
                 .andExpect(jsonPath("$.errors").doesNotExist());
@@ -378,7 +387,7 @@ class ExchangeTestData {
     // ---------- JSON ----------
 
     /** Body JSON từ Map: chỉ có chuỗi, số và null. */
-    static String json(Map<String, Object> body) {
+    public static String json(Map<String, Object> body) {
         return body.entrySet().stream()
                 .map(entry -> quote(entry.getKey()) + ": " + jsonValue(entry.getValue()))
                 .collect(Collectors.joining(", ", "{", "}"));
@@ -391,7 +400,7 @@ class ExchangeTestData {
         return value instanceof String text ? quote(text) : value.toString();
     }
 
-    static String quote(String text) {
+    public static String quote(String text) {
         return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 }

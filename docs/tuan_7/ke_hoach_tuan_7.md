@@ -80,9 +80,18 @@ Quy ước chung:
 - **Phải phủ:** cột `reviews` của bảng 5.3 đủ mọi ô; mỗi dòng "Gửi đánh giá" của bảng 5.1; `rating` `4.5` → 400, `4.0` → lưu 4; `comment` rỗng → `NULL`, dài đúng 1000 được; người được đánh giá là bên kia; `myReviewed` theo người xem; đánh giá được người nay đã bị khóa (Q8); lệnh bị từ chối không đổi dữ liệu; `createdAt` từ `Clock`.
 - **Chốt ở bước này:**
   - `rating` trong DTO là `BigDecimal` (giữ phần lẻ, Q7); kiểm "số nguyên 1–5" bằng Bean Validation (số có phần lẻ khác 0 bị từ chối, `4.0` được), rồi đổi sang `Short` sau khi qua kiểm. Không đổi cấu hình Jackson toàn cục.
-  - Thứ tự kiểm theo D104; thêm test `D104` ghim thứ tự mà TC chưa ghim (ví dụ người ngoài gọi trên phiên chưa `COMPLETED` → 403 trước 409).
+  - Phát hiện khi làm: không dùng `@DecimalMin`, `@DecimalMax`, `@Digits(fraction = 0)` có sẵn, vì `@Digits` từ chối cả `4.0` (`BigDecimal` 4.0 có một chữ số lẻ) và ba annotation cùng sai một giá trị thì trả nhiều lỗi trùng câu. Viết ràng buộc riêng `@StarRating` (annotation + `StarRatingValidator`): `stripTrailingZeros().scale() <= 0` và nằm trong [1, 5]; `null` để `@NotNull` báo "Chưa chọn số sao".
+  - Thứ tự kiểm theo D104 đã được TC407 ghim (400 trước 404, 400 trước 403, 403 trước 409), nên không thêm test `D104` riêng. Thứ tự (4) "chưa COMPLETED" trước (5) "đã đánh giá" không quan sát được qua API (không có đánh giá trên phiên chưa `COMPLETED`), như các cặp tương tự ở tuần 6.
+  - `ExchangeTestData` (thư mục test, package `exchange`) chuyển sang `public` như `TestAccounts`, để test ở `review` (bước 2–3) và `admin` (bước 4–5) dùng chung dữ liệu mẫu An, Bình, Chi... và lời gọi API. Chỉ thêm từ khóa `public` và hàm `review(...)`; hành vi không đổi, test tuần 6 không sửa.
+  - TC408 (không vé 401; admin, tài khoản chưa xác thực, bị khóa 403) xanh sẵn từ lượt TEST vì luật `ACTIVE_STUDENT` của `/api/sessions/**` đã có từ tuần 6.
   - Hai lệnh gửi song song: tranh chấp chắc chắn theo mẫu test D94 tuần 6 (kết nối JDBC riêng chèn đánh giá chưa commit; lệnh của API đứng chờ ở chỉ mục unique; commit) → 409 câu chung của lưới D24, đúng một đánh giá.
-- **Tự kiểm:** bỏ kiểm `COMPLETED` → ca phiên `WAITING_CONFIRMATION` đỏ; lấy người được đánh giá là người gọi → CHECK của DB chặn, ra 409 câu D24 thay vì 201; dùng `Instant.now()` → ca `createdAt` đỏ; bỏ kiểm "đã đánh giá" → vẫn 409 nhưng câu D24, ca so câu riêng đỏ; `rating` kiểu `Integer` → ca `4.5` đỏ (201 với 4 sao).
+- **Tự kiểm:** bỏ kiểm `COMPLETED` → ca phiên `WAITING_CONFIRMATION` đỏ; lấy người được đánh giá là người gọi → CHECK của DB chặn, ra 409 câu D24 thay vì 201; dùng `Instant.now()` → ca `createdAt` đỏ; bỏ kiểm "đã đánh giá" → vẫn 409 nhưng câu D24, ca so câu riêng đỏ; `rating` kiểu `Integer` → ca `4.5` đỏ (201 với 4 sao). Khi làm (`SessionReviewApiTest`, 10 test: TC401–TC410; lượt TEST: 9 đỏ vì 404 chưa có endpoint, TC408 xanh sẵn; làm hỏng rồi trả lại, cả 6 lần đều đỏ):
+  - bỏ kiểm `COMPLETED` → TC405 đỏ (201 thay vì 409);
+  - người được đánh giá = người gọi → TC401, TC402, TC404, TC406, TC409 đỏ (409 lưới D24 vì CHECK `reviewer_id <> reviewee_id`);
+  - `Instant.now()` → TC401 đỏ (`createdAt` là giờ máy);
+  - bỏ kiểm "đã đánh giá" → TC406 đỏ: vẫn 409 nhưng câu chung "Dữ liệu xung đột với dữ liệu đã có" (UNIQUE của DB chặn thay);
+  - kiểm trạng thái phiên trước người tham gia → TC407 đỏ (Chi nhận 409 thay vì 403);
+  - `rating` kiểu `Integer` với `@Min`/`@Max` → TC402 đỏ (`4.5` được nhận thành 4 sao, 201 thay vì 400).
 - **Commit:** `feat(review): add session review API`
 
 ### Bước 3 – Đánh giá nhận được `GET /api/users/{id}/reviews` và Reputation thật (D105, D106)
