@@ -194,9 +194,19 @@ Quy ước chung:
 
 ### Bước 8 – S06: đánh giá nhận được (D111)
 
-- **Sửa:** `UserProfilePage.tsx`, `api/types.ts`.
+- **Sửa:** `UserProfilePage.tsx`, `api/types.ts`, `format.ts` (hàm `formatDate`).
 - **Ca:** TC442 (thủ công).
 - **Chốt ở bước này:** tải song song hồ sơ và đánh giá; số lấy nguyên văn API; tên người viết không có link.
+  - Một `Promise.all` gọi ba API: hồ sơ, đánh giá, `/api/me` (đã có, để ẩn nút "Gửi yêu cầu"). Một trong ba lỗi thì `LoadError` cả trang, hiện `detail` của lỗi đến trước (D111). Hồ sơ không có hoặc bị khóa thì hai API cùng trả 404 "Không tìm thấy người dùng" (D105), nên câu báo không phụ thuộc lỗi nào đến trước.
+  - Phần đầu trang, dưới họ tên, trên dòng "Hình thức học": `ratingAverage` là `null` thì ghi "Chưa có đánh giá" (chữ mờ). Ngược lại ghi "★ {ratingAverage} · {reviewCount} đánh giá": icon `Star` tô `fill-current text-warning` như S05. Số in bằng giá trị số của JavaScript như S05 (D50, NFR-09), không tự thêm hay bớt chữ số: API trả `3.0` thì JSON đọc ra 3 và hiện "3", `4.333` hiện "4.333". Icon và dấu "·" ẩn khỏi trình đọc màn hình, thêm chữ ẩn " sao trung bình," sau số để nghe thành "4.333 sao trung bình, 3 đánh giá".
+  - Thẻ "Đánh giá nhận được" đứng cuối trang, sau "Lịch rảnh", mô tả "Do người cùng tham gia phiên viết sau khi phiên hoàn thành." (cùng kiểu câu "Trình độ do người dùng tự khai báo." của thẻ "Có thể dạy"). Danh sách giữ đúng thứ tự API, không sắp xếp lại. Không có đánh giá thì ghi "Chưa có đánh giá." như "Chưa khai báo." của các thẻ khác.
+  - Mỗi đánh giá: dòng đầu là họ tên người viết (chữ đậm, không link, Q8) và ngày viết; dòng hai là năm sao, sao 1 tới sao `rating` tô như `RatingInput`, cả nhóm có `role="img"` và tên trợ năng "{n} sao" (cùng cách gọi với nút ở `RatingInput`); dòng ba là nhận xét (`whitespace-pre-line`, `break-words`). `comment` là `null` thì không có dòng nhận xét.
+  - Ngày viết: hàm mới `formatDate` trong `format.ts`, dạng "dd/mm/yyyy" theo giờ máy, bằng phần ngày của `formatDateTime`, đặt trong thẻ `<time dateTime>`. Đánh giá viết 01:30 sáng 28/11 giờ Việt Nam (18:30Z ngày 27) hiện "28/11/2026".
+- **Tự kiểm:** `npm run build` (gồm `tsc -b`) và `npm run lint` sạch; gói JavaScript 547 kB (bước 7: 545 kB). `formatDate` chạy bằng Node 24 với `TZ=Asia/Ho_Chi_Minh` (script ở thư mục tạm, gọi thẳng `format.ts`), 7 ca: giữa ngày; 18:30Z ngày 27 ra ngày 28; 16:59Z vẫn ngày 27; ngày, tháng một chữ số có số 0; 17:00Z ngày 31/12 sang năm mới; chuỗi có phần lẻ của giây như `Instant` của Java; `formatDateTime` không đổi. Trước khi code, chạy với `format.ts` của commit trước: 6/6 ca mới đỏ (chưa có hàm). Cùng script chạy với `TZ=UTC` thì đỏ đúng các ca qua nửa đêm giờ Việt Nam, nghĩa là hàm theo giờ máy chứ không theo giờ UTC. Làm hỏng trên bản sao, lượt đối chứng 0 đỏ, cả 3 lần đều đỏ:
+  - đổi sang `getUTCDate`, `getUTCMonth`, `getUTCFullYear` → đỏ ở hai ca qua nửa đêm;
+  - quên `+ 1` của tháng → đỏ 6 ca;
+  - bỏ `pad` → đỏ ở hai ca có ngày, tháng một chữ số.
+  - Phần cần trình duyệt (TC442: so S06 với JSON trong Network, chặn URL `/reviews`, 360 px, chế độ tối, cây trợ năng của dòng điểm và nhóm sao) người dùng tự làm; dữ liệu dựng theo mục "Bước 8" của `hoc_vibe_coding/http/tuan_7.http`.
 - **Commit:** `feat(frontend): show received reviews on public profile`
 
 ### Bước 9 – A02 xử lý báo cáo sự cố (D112)

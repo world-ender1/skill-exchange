@@ -58,6 +58,15 @@ export function formatDateTime(iso: string): string {
   return `${time}, ${day} ${pad(value.getDate())}/${pad(value.getMonth() + 1)}/${value.getFullYear()}`
 }
 
+/**
+ * Ngày theo giờ máy, ví dụ "2026-11-27T18:30:00Z" → "28/11/2026" ở Việt Nam (ngày viết đánh giá ở S06, tuần 7).
+ * Cùng cách ghi với phần ngày của formatDateTime.
+ */
+export function formatDate(iso: string): string {
+  const value = new Date(iso)
+  return `${pad(value.getDate())}/${pad(value.getMonth() + 1)}/${value.getFullYear()}`
+}
+
 function pad(n: number): string {
   return String(n).padStart(2, '0')
 }

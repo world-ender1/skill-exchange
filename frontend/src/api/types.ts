@@ -312,3 +312,23 @@ export type ReviewResponse = {
   comment: string | null
   createdAt: string
 }
+
+/**
+ * Một đánh giá nhận được (phần tử của UserReviewsResponse.reviews, D105). Không có sessionId, email, phone,
+ * contactInfo: người xem S06 là người ngoài phiên (NFR-02).
+ */
+export type UserReviewItem = {
+  id: number
+  rating: number
+  comment: string | null
+  createdAt: string
+  reviewer: { id: number; fullName: string }
+}
+
+/** Response của GET /api/users/{id}/reviews (D105). ratingAverage null khi reviewCount = 0. */
+export type UserReviewsResponse = {
+  ratingAverage: number | null
+  reviewCount: number
+  /** Đã xếp mới nhất lên đầu (createdAt rồi id giảm dần); giao diện giữ nguyên thứ tự. */
+  reviews: UserReviewItem[]
+}
