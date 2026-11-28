@@ -175,7 +175,21 @@ Quy ước chung:
 - **Sửa:** `SessionDetailPage.tsx`, `src/sessionView.ts`, `api/types.ts`, `components/Field.tsx`, `components/InfoLine.tsx`. **Tạo:** component chọn sao (`RatingInput`, dùng `RadioGroup` đã có).
 - **Ca:** TC439–TC441 (thủ công).
 - **Chốt ở bước này:** hộp thoại đánh giá theo cách của hộp thoại lý do tuần 6 (lỗi theo trường ở dưới ô, lỗi khác đóng hộp thoại); phần quyết định hiện nút "Đánh giá" nằm trong `sessionView.ts`, chạy thử bằng Node như tuần 6; sửa bốn điểm nhỏ của D113 ở S09 và `Field`.
-- **Tự kiểm:** chạy `sessionView.ts` bằng Node: nút "Đánh giá" chỉ có khi `COMPLETED` và `myReviewed = false`; làm hỏng (hiện cả khi đã đánh giá) thì đỏ. Phần cần trình duyệt người dùng tự làm.
+  - `RatingInput`: `FieldSet` + `FieldLegend` "Số sao" như hai nhóm radio của S07, lỗi `rating` hiện bằng `FieldError` ngay dưới nhóm sao. Gốc là `RadioGroup` của shadcn/ui (Tab vào nhóm, phím mũi tên đổi sao, Space chọn: Radix lo phần bàn phím). Mỗi sao là `RadioGroupPrimitive.Item` của `radix-ui`, vì `RadioGroupItem` của shadcn/ui luôn vẽ vòng tròn và bỏ qua `children`. Mỗi sao có tên trợ năng "{n} sao"; sao 1 tới sao đã chọn tô `fill-current text-warning` như S05, còn lại viền `text-muted-foreground`; cạnh nhóm ghi "{n}/5" hoặc "Chưa chọn". Không tô thử khi rê chuột.
+  - Giao diện không tự chặn khi chưa chọn sao (⚠3): gửi `rating: null`, câu "Chưa chọn số sao" là của backend. `comment` gửi nguyên văn; backend cắt khoảng trắng, rỗng thì lưu `NULL` (D104).
+  - Hộp thoại: tiêu đề "Đánh giá {tên}"; mô tả "Đánh giá hiện ở hồ sơ của {tên}. Gửi rồi thì không sửa, không xóa được." (R45, D115); ô "Nhận xét" gợi ý "Không bắt buộc, tối đa 1000 ký tự"; nút "Quay lại", "Gửi". `POST .../reviews` trả `ReviewResponse`, không trả phiên, nên gửi xong tải lại phiên như báo cáo sự cố.
+  - Nút "Đánh giá {tên}" (icon `Star`) và dòng "Bạn đã đánh giá phiên này." nằm ở chân thẻ, dưới dòng "Phiên đã hoàn thành.". `sessionActions` thêm ô `review` = `COMPLETED` và `myReviewed = false`.
+  - Hộp kết quả chốt nằm ngay dưới thanh tiến trình (hoặc hộp "Phiên đã hủy"): "Quản trị viên đã chốt phiên: Hoàn thành/Hủy", "Ghi chú: …" (giữ xuống dòng), "Lúc …" (`formatDateTime`). Chữ "Hoàn thành"/"Hủy" lấy từ bảng `RESOLUTION_LABELS` trong `sessionView.ts`. Phiên admin chốt hủy thì ghi chú hiện ở cả hai hộp (hộp "Phiên đã hủy" đọc `cancelReason`), đúng TC440.
+  - Khóa nút trong lúc tải lại (D113): `SessionDetailContent` giữ cờ `reloading`, bật khi một thao tác cần tải lại phiên (lỗi, báo cáo, đánh giá), tắt khi lần đọc `GET` xong (được hay lỗi). Mọi nút, kể cả nút mở hộp thoại, khóa khi `busy` hoặc `reloading`.
+  - Nút "Bắt đầu" chưa tới giờ: `aria-disabled="true"`, giữ `aria-describedby` trỏ tới "Mở lúc …", hàm bấm tự bỏ qua (Enter, Space, chuột không gửi request), trông mờ bằng `aria-disabled:opacity-50`. Lúc `busy`/`reloading` vẫn dùng `disabled` như các nút khác.
+  - Link địa điểm/link thêm chữ ẩn " (mở trong tab mới)" trong `LinkOrText`, nên S08 cũng có.
+  - `Field` hiện gợi ý rồi tới lỗi, `aria-describedby` trỏ cả hai. Áp cho mọi form có `hint` (15 chỗ), không riêng S07.
+- **Tự kiểm:** chạy `sessionView.ts` bằng Node: nút "Đánh giá" chỉ có khi `COMPLETED` và `myReviewed = false`; làm hỏng (hiện cả khi đã đánh giá) thì đỏ. Phần cần trình duyệt người dùng tự làm. Khi làm: `npm run build` (gồm `tsc -b`) và `npm run lint` sạch; gói JavaScript 545 kB (tuần 6: 540 kB, vẫn cảnh báo ngưỡng 500 kB như cũ). `sessionView.ts` chạy bằng Node 24 (script ở thư mục tạm, gọi thẳng file `.ts`), 11 ca: `COMPLETED` chưa đánh giá chỉ có "Đánh giá"; đã đánh giá không có nút; người bấm hoàn thành trước vẫn đánh giá được; `CANCELLED`, `SCHEDULED`, `IN_PROGRESS`, `WAITING_CONFIRMATION` (bốn tổ hợp đã bấm/báo cáo) không có "Đánh giá" và giữ đúng nút của tuần 6; chữ `RESOLUTION_LABELS`. Trước khi code: 11/11 đỏ (chưa có ô `review`, chưa có `RESOLUTION_LABELS`). Làm hỏng trên bản sao rồi chạy, lượt đối chứng 0 đỏ, cả 4 lần đều đỏ đúng ca:
+  - hiện "Đánh giá" cả khi đã đánh giá → đỏ ở ca đã đánh giá;
+  - cho đánh giá cả phiên đã hủy → đỏ ở ca `CANCELLED`;
+  - không cho người bấm hoàn thành trước đánh giá → đỏ ở ca đó;
+  - đảo chữ "Hoàn thành"/"Hủy" → đỏ ở ca `RESOLUTION_LABELS`.
+  - Phần cần trình duyệt (TC439–TC441: bàn phím ở nhóm sao, 360 px, chế độ tối, cây trợ năng của nút "Bắt đầu" và link, khóa nút khi mạng chậm) người dùng tự làm; dữ liệu dựng theo mục "Bước 7" của `hoc_vibe_coding/http/tuan_7.http`.
 - **Commit:** `feat(frontend): add review and resolution to session detail`
 
 ### Bước 8 – S06: đánh giá nhận được (D111)

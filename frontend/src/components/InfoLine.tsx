@@ -22,7 +22,11 @@ export function LinkOrText({ value }: { value: string }) {
   }
   return (
     // noopener: trang được mở không điều khiển ngược được tab này qua window.opener.
+    // Chữ ẩn nằm trong tên trợ năng của link: người dùng trình đọc màn hình biết trước sẽ sang tab mới (D113).
     <a href={value} target="_blank" rel="noopener noreferrer"
-       className="break-all text-primary underline-offset-4 hover:underline">{value}</a>
+       className="break-all text-primary underline-offset-4 hover:underline">
+      {value}
+      <span className="sr-only"> (mở trong tab mới)</span>
+    </a>
   )
 }

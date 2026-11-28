@@ -33,11 +33,16 @@ type ControlProps = {
  * Bản cũ bọc ô nhập trong <label> nên nhãn tự nối với ô. Field của shadcn/ui đặt nhãn cạnh ô, nên phải nối
  * bằng id: useId() sinh id, cloneElement gắn id đó (và aria-invalid, aria-describedby để trình đọc màn hình
  * đọc lỗi khi vào ô) vào ô nhập con. Nhờ vậy các trang vẫn viết <Field label="..."><input .../></Field> như cũ.
+ *
+ * Gợi ý vẫn hiện khi ô có lỗi (D113): gợi ý có thể là thông tin cần lúc sửa lỗi (link tới trang Kỹ năng ở S07,
+ * "Người nhận chỉ thấy sau khi chấp nhận"). Gợi ý đứng trên, lỗi đứng dưới, nên gợi ý không nhảy chỗ khi lỗi hiện ra.
  */
 export function Field({ label, error, hint, className, children }: FieldProps) {
   const generatedId = useId()
-  const message = error ?? hint
-  const messageId = `${generatedId}-message`
+  const hintId = `${generatedId}-hint`
+  const errorId = `${generatedId}-error`
+  // aria-describedby nhận nhiều id cách nhau bằng dấu cách: trình đọc màn hình đọc gợi ý rồi tới lỗi.
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
 
   let controlId = generatedId
   let control = children
@@ -46,7 +51,7 @@ export function Field({ label, error, hint, className, children }: FieldProps) {
     control = cloneElement(children, {
       id: controlId,
       'aria-invalid': error ? true : undefined,
-      'aria-describedby': message ? messageId : undefined,
+      'aria-describedby': describedBy,
     })
   }
 
@@ -54,8 +59,8 @@ export function Field({ label, error, hint, className, children }: FieldProps) {
     <FieldRoot data-invalid={error ? true : undefined} className={className}>
       <FieldLabel htmlFor={controlId}>{label}</FieldLabel>
       {control}
-      {hint && !error && <FieldDescription id={messageId}>{hint}</FieldDescription>}
-      {error && <FieldError id={messageId}>{error}</FieldError>}
+      {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
     </FieldRoot>
   )
 }

@@ -1,8 +1,8 @@
-// Luật hiển thị của S09 Phiên (D93, D94, bảng 2.3 của quyết định tuần 6). Hàm thuần, không đụng React hay API,
+// Luật hiển thị của S09 Phiên (D93, D94, bảng 2.3 của quyết định tuần 6; D111 tuần 7). Hàm thuần, không đụng React hay API,
 // để chạy thử được bằng Node như requestTime.ts. Chỉ import kiểu (import type) nên Node chạy thẳng file .ts này.
 //
 // Mọi thứ ở đây chỉ để giao diện dễ dùng (ẩn nút không bấm được); quyền và luật do backend kiểm lại (spec 6.3).
-import type { OpenReport, SessionItem, SessionStatus } from './api/types'
+import type { OpenReport, ReportResolution, SessionItem, SessionStatus } from './api/types'
 
 export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
   SCHEDULED: 'Đã lên lịch',
@@ -20,6 +20,12 @@ export const SESSION_STATUS_BADGE = {
   COMPLETED: 'success',
   CANCELLED: 'secondary',
 } as const satisfies Record<SessionStatus, string>
+
+/** Chữ của hộp "Quản trị viên đã chốt phiên: …" (D111). */
+export const RESOLUTION_LABELS: Record<ReportResolution, string> = {
+  SESSION_COMPLETED: 'Hoàn thành',
+  SESSION_CANCELLED: 'Hủy',
+}
 
 /** Bốn bước của thanh tiến trình, theo thứ tự của TK 5.2. CANCELLED không nằm trên thanh mà hiện riêng. */
 export const PROGRESS_STEPS: SessionStatus[] = ['SCHEDULED', 'IN_PROGRESS', 'WAITING_CONFIRMATION', 'COMPLETED']
@@ -49,20 +55,24 @@ export type SessionActions = {
   confirm: boolean
   cancel: boolean
   report: boolean
+  review: boolean
 }
 
 type ActionInput = {
   status: SessionStatus
   myCompleted: boolean
+  myReviewed: boolean
   openReport: OpenReport | null
 }
 
 /**
- * Nút nào hiện, theo bảng 2.3. Hai người tham gia làm được như nhau, trừ ô "Xác nhận hoàn thành": người đã bấm
- * hoàn thành thì không xác nhận lại được (D93).
+ * Nút nào hiện, theo bảng 2.3 (tuần 6) và cột reviews của bảng 5.3 (tuần 7). Hai người tham gia làm được như nhau,
+ * trừ ô "Xác nhận hoàn thành": người đã bấm hoàn thành thì không xác nhận lại được (D93).
  */
-export function sessionActions({ status, myCompleted, openReport }: ActionInput): SessionActions {
-  const actions: SessionActions = { start: false, complete: false, confirm: false, cancel: false, report: false }
+export function sessionActions({ status, myCompleted, myReviewed, openReport }: ActionInput): SessionActions {
+  const actions: SessionActions = {
+    start: false, complete: false, confirm: false, cancel: false, report: false, review: false,
+  }
   switch (status) {
     case 'SCHEDULED':
       actions.start = true
@@ -79,7 +89,11 @@ export function sessionActions({ status, myCompleted, openReport }: ActionInput)
         actions.report = true // D94: người đã bấm hoàn thành cũng gửi được báo cáo
       }
       break
-    // COMPLETED, CANCELLED: trạng thái cuối, không có nút (đánh giá ở tuần 7).
+    case 'COMPLETED':
+      // Mỗi người đánh giá một lần (D104); phiên admin chốt hoàn thành cũng đánh giá được (D107).
+      actions.review = !myReviewed
+      break
+    // CANCELLED: trạng thái cuối, không có nút.
   }
   return actions
 }

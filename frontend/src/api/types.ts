@@ -292,3 +292,23 @@ export type ReportResponse = {
   status: 'OPEN'
   createdAt: string
 }
+
+// ---------- Tuần 7: đánh giá (TK 4.8, D104) ----------
+
+/**
+ * Body của POST /api/sessions/{id}/reviews. rating null khi chưa chọn sao: giao diện không tự chặn, backend trả lỗi
+ * rating "Chưa chọn số sao" (⚠3). comment gửi nguyên văn; backend cắt khoảng trắng, rỗng thì lưu NULL.
+ */
+export type CreateReviewBody = {
+  rating: number | null
+  comment: string
+}
+
+/** Response 201 của POST /api/sessions/{id}/reviews (ReviewResponse, mục 5.2): không trả lại phiên. */
+export type ReviewResponse = {
+  id: number
+  sessionId: number
+  rating: number
+  comment: string | null
+  createdAt: string
+}

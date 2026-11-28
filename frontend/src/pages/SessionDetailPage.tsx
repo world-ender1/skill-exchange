@@ -14,6 +14,7 @@ import {
   MonitorSmartphone,
   Phone,
   Play,
+  Star,
   Timer,
   UserRound,
   X,
@@ -37,16 +38,25 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { apiRequest, toError } from '../api/client'
-import type { ReportResponse, SessionDetail, SessionStatus } from '../api/types'
+import type {
+  CreateReviewBody,
+  ReportResponse,
+  ReviewResponse,
+  SessionDetail,
+  SessionResolution,
+  SessionStatus,
+} from '../api/types'
 import { Field } from '../components/Field'
 import { InfoLine, LinkOrText } from '../components/InfoLine'
 import { LoadError } from '../components/LoadError'
 import { Notice } from '../components/Notice'
 import { PageSkeleton } from '../components/PageSkeleton'
+import { RatingInput } from '../components/RatingInput'
 import { TextLink } from '../components/TextLink'
 import { formatDateTime, formatMode } from '../format'
 import {
   PROGRESS_STEPS,
+  RESOLUTION_LABELS,
   SESSION_STATUS_BADGE,
   SESSION_STATUS_LABELS,
   canStartAt,
@@ -61,7 +71,7 @@ type Feedback = { kind: 'success' | 'error'; text: string }
 
 /**
  * Báo kết quả một thao tác lên trang. updated: SessionDetail mới do API trả (start, complete, cancel; D93), có thì
- * vẽ luôn; không có (báo cáo, hoặc lỗi) thì tải lại phiên.
+ * vẽ luôn; không có (báo cáo, đánh giá, hoặc lỗi) thì tải lại phiên.
  */
 type OnFinished = (feedback: Feedback, updated?: SessionDetail) => void
 
@@ -79,6 +89,9 @@ function SessionDetailContent({ id }: { id: string }) {
   const [session, setSession] = useState<SessionDetail | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  // Đang tải lại sau một thao tác: phiên cũ vẫn hiện nhưng mọi nút bị khóa (D113). Nút của phiên cũ có thể không còn
+  // đúng (bên kia vừa đổi trạng thái), bấm lúc này chỉ nhận thêm một 409.
+  const [reloading, setReloading] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
 
   useEffect(() => {
@@ -88,10 +101,14 @@ function SessionDetailContent({ id }: { id: string }) {
         if (!cancelled) {
           setSession(data)
           setLoadError(null)
+          setReloading(false)
         }
       })
       .catch((e: unknown) => {
-        if (!cancelled) setLoadError(toError(e).message)
+        if (!cancelled) {
+          setLoadError(toError(e).message)
+          setReloading(false)
+        }
       })
     return () => {
       cancelled = true
@@ -103,6 +120,7 @@ function SessionDetailContent({ id }: { id: string }) {
     if (updated) {
       setSession(updated) // D93: response đã là phiên mới, không cần gọi lại GET
     } else {
+      setReloading(true)
       setReloadKey((k) => k + 1) // phiên cũ vẫn hiện tới khi có bản mới, trang không nháy
     }
   }
@@ -113,7 +131,7 @@ function SessionDetailContent({ id }: { id: string }) {
   } else if (!session) {
     content = <PageSkeleton label="Đang tải phiên" />
   } else {
-    content = <SessionPanel session={session} onFinished={finish} />
+    content = <SessionPanel session={session} reloading={reloading} onFinished={finish} />
   }
 
   return (
@@ -130,8 +148,17 @@ function SessionDetailContent({ id }: { id: string }) {
 
 // ---------- Nội dung phiên ----------
 
-function SessionPanel({ session, onFinished }: { session: SessionDetail; onFinished: OnFinished }) {
+type SessionPanelProps = {
+  session: SessionDetail
+  /** Trang đang tải lại phiên sau một thao tác: khóa mọi nút (D113). */
+  reloading: boolean
+  onFinished: OnFinished
+}
+
+function SessionPanel({ session, reloading, onFinished }: SessionPanelProps) {
   const [busy, setBusy] = useState(false)
+  // Một cờ cho mọi nút: đang gửi một thao tác, hoặc đang chờ phiên mới sau thao tác đó.
+  const locked = busy || reloading
   // Giờ hiện tại để khóa/mở nút "Bắt đầu". Đọc đồng hồ lúc vẽ thì mỗi lần vẽ ra một giá trị khác (luật purity),
   // nên giữ trong state và cập nhật mỗi 30 giây: để trang mở thì nút tự mở khi tới mốc, không cần F5.
   const [now, setNow] = useState(() => new Date())
@@ -148,10 +175,15 @@ function SessionPanel({ session, onFinished }: { session: SessionDetail; onFinis
   const actions = sessionActions(session)
   const startOpen = canStartAt(session.startAt, now)
   const hasButtons = actions.start || actions.complete || actions.confirm || actions.cancel || actions.report
+    || actions.review
   const guide = guideText(session)
 
   /** Bắt đầu, Hoàn thành, Xác nhận hoàn thành: POST không có body, bấm là gửi ngay. */
   async function post(action: 'start' | 'complete') {
+    // "Bắt đầu" chưa tới giờ chỉ có aria-disabled (Tab vẫn tới được), nên Enter, Space, chuột vẫn gọi vào đây.
+    if (action === 'start' && !startOpen) {
+      return
+    }
     setBusy(true)
     try {
       const updated = await apiRequest<SessionDetail>(`/api/sessions/${session.id}/${action}`, { method: 'POST' })
@@ -195,6 +227,7 @@ function SessionPanel({ session, onFinished }: { session: SessionDetail; onFinis
 
       <CardContent className="flex flex-col gap-5">
         {session.status === 'CANCELLED' ? <CancelledBox session={session} /> : <SessionProgress status={session.status} />}
+        {session.resolution && <ResolutionBox resolution={session.resolution} />}
 
         <div className="flex flex-col gap-2">
           <InfoLine icon={<UserRound />} label="Học cùng">
@@ -246,8 +279,12 @@ function SessionPanel({ session, onFinished }: { session: SessionDetail; onFinis
             <div className="flex flex-wrap items-center gap-2">
               {actions.start && (
                 <>
-                  <Button size="sm" onClick={() => post('start')} disabled={busy || !startOpen}
-                          aria-describedby={startOpen ? undefined : startHintId}>
+                  {/* Chưa tới giờ: aria-disabled thay cho disabled (D113). Nút disabled bị Tab bỏ qua, nên người dùng
+                      bàn phím không bao giờ nghe được câu "Mở lúc …" mà aria-describedby nối vào. */}
+                  <Button size="sm" onClick={() => post('start')} disabled={locked}
+                          aria-disabled={startOpen ? undefined : true}
+                          aria-describedby={startOpen ? undefined : startHintId}
+                          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
                     <BusyIcon busy={busy} icon={<Play aria-hidden="true" />} />
                     Bắt đầu
                   </Button>
@@ -259,20 +296,20 @@ function SessionPanel({ session, onFinished }: { session: SessionDetail; onFinis
                 </>
               )}
               {actions.complete && (
-                <Button size="sm" onClick={() => post('complete')} disabled={busy}>
+                <Button size="sm" onClick={() => post('complete')} disabled={locked}>
                   <BusyIcon busy={busy} icon={<Check aria-hidden="true" />} />
                   Hoàn thành
                 </Button>
               )}
               {actions.confirm && (
-                <Button size="sm" onClick={() => post('complete')} disabled={busy}>
+                <Button size="sm" onClick={() => post('complete')} disabled={locked}>
                   <BusyIcon busy={busy} icon={<CheckCheck aria-hidden="true" />} />
                   Xác nhận hoàn thành
                 </Button>
               )}
               {actions.cancel && (
                 <ReasonDialog
-                  triggerIcon={<X aria-hidden="true" />} triggerLabel="Hủy phiên" disabled={busy}
+                  triggerIcon={<X aria-hidden="true" />} triggerLabel="Hủy phiên" disabled={locked}
                   title="Hủy phiên"
                   description={session.status === 'IN_PROGRESS'
                     ? 'Phiên đã bắt đầu: hủy lúc này được tính vào tỉ lệ hoàn thành của cả hai bên.'
@@ -282,15 +319,22 @@ function SessionPanel({ session, onFinished }: { session: SessionDetail; onFinis
               )}
               {actions.report && (
                 <ReasonDialog
-                  triggerIcon={<Flag aria-hidden="true" />} triggerLabel="Báo cáo sự cố" disabled={busy}
+                  triggerIcon={<Flag aria-hidden="true" />} triggerLabel="Báo cáo sự cố" disabled={locked}
                   title="Báo cáo sự cố"
                   description={`Dùng khi bạn và ${partner.fullName} không thống nhất buổi học đã diễn ra. `
                     + 'Chỉ quản trị viên đọc lý do và chốt phiên.'}
                   submitLabel="Gửi báo cáo" submitVariant="default" successText="Đã gửi báo cáo sự cố."
                   send={sendReport} onFinished={onFinished} />
               )}
+              {actions.review && (
+                <ReviewDialog sessionId={session.id} partnerName={partner.fullName} disabled={locked}
+                              onFinished={onFinished} />
+              )}
             </div>
           )}
+
+          {/* SessionDetail chỉ cho biết đã đánh giá hay chưa, không có nội dung đã viết (D111). */}
+          {session.myReviewed && <p className="text-sm text-muted-foreground">Bạn đã đánh giá phiên này.</p>}
         </CardFooter>
       )}
     </Card>
@@ -391,6 +435,23 @@ function CancelledBox({ session }: { session: SessionDetail }) {
   )
 }
 
+/**
+ * Kết quả admin chốt báo cáo RESOLVED mới nhất (D107, D111). Admin chốt hủy thì ghi chú cũng là lý do hủy, nên hiện
+ * ở cả hộp này và hộp "Phiên đã hủy" (TC440).
+ */
+function ResolutionBox({ resolution }: { resolution: SessionResolution }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm break-words">
+      <p className="font-medium">Quản trị viên đã chốt phiên: {RESOLUTION_LABELS[resolution.result]}</p>
+      {resolution.adminNote && (
+        // pre-line: giữ xuống dòng admin đã gõ, vẫn tự ngắt dòng dài.
+        <p className="whitespace-pre-line"><span className="font-medium">Ghi chú:</span> {resolution.adminNote}</p>
+      )}
+      <p>Lúc {formatDateTime(resolution.resolvedAt)}</p>
+    </div>
+  )
+}
+
 // ---------- Hộp thoại nhập lý do (hủy phiên, báo cáo sự cố) ----------
 
 type ReasonDialogProps = {
@@ -474,6 +535,99 @@ function ReasonForm({ title, description, submitLabel, submitVariant, successTex
         <Button type="submit" variant={submitVariant} disabled={sending}>
           {sending && <Loader2 className="animate-spin" aria-hidden="true" />}
           {submitLabel}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+// ---------- Hộp thoại đánh giá (D111) ----------
+
+type ReviewDialogProps = {
+  sessionId: number
+  partnerName: string
+  disabled: boolean
+  onFinished: OnFinished
+}
+
+/** Cùng cách với ReasonDialog: DialogContent chỉ vẽ khi mở, nên mỗi lần mở là một form trống mới. */
+function ReviewDialog({ sessionId, partnerName, disabled, onFinished }: ReviewDialogProps) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" disabled={disabled}>
+          <Star aria-hidden="true" />
+          Đánh giá {partnerName}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <ReviewForm sessionId={sessionId} partnerName={partnerName} onFinished={(feedback) => {
+          setOpen(false)
+          onFinished(feedback) // reviews trả đánh giá vừa tạo, không trả phiên: trang tải lại để thấy myReviewed mới
+        }} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+type ReviewFormProps = Omit<ReviewDialogProps, 'disabled'>
+
+/**
+ * Số sao bắt buộc nhưng do backend kiểm (⚠3): gửi khi chưa chọn thì lỗi rating "Chưa chọn số sao" hiện dưới nhóm
+ * sao, hộp thoại vẫn mở. Lỗi khác (409 đã đánh giá, phiên không còn hoàn thành...) thì đóng hộp thoại và báo ở đầu
+ * trang, như ReasonForm.
+ */
+function ReviewForm({ sessionId, partnerName, onFinished }: ReviewFormProps) {
+  const [rating, setRating] = useState<number | null>(null)
+  const [comment, setComment] = useState('')
+  const [sending, setSending] = useState(false)
+  const [ratingError, setRatingError] = useState<string | undefined>()
+  const [commentError, setCommentError] = useState<string | undefined>()
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setSending(true)
+    setRatingError(undefined)
+    setCommentError(undefined)
+    try {
+      const body: CreateReviewBody = { rating, comment }
+      await apiRequest<ReviewResponse>(`/api/sessions/${sessionId}/reviews`, { method: 'POST', body })
+      onFinished({ kind: 'success', text: 'Đã gửi đánh giá.' })
+    } catch (e) {
+      const error = toError(e)
+      const { rating: ratingMessage, comment: commentMessage } = error.fieldErrors
+      if (ratingMessage || commentMessage) {
+        // Bean Validation trả mọi lỗi theo trường cùng lúc (D104): hiện đủ cả hai ô nếu có.
+        setRatingError(ratingMessage)
+        setCommentError(commentMessage)
+        setSending(false)
+      } else {
+        onFinished({ kind: 'error', text: error.message })
+      }
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <DialogHeader>
+        <DialogTitle>Đánh giá {partnerName}</DialogTitle>
+        {/* R45, D115: đánh giá không sửa, không xóa được, nên nói trước khi gửi. */}
+        <DialogDescription>
+          Đánh giá hiện ở hồ sơ của {partnerName}. Gửi rồi thì không sửa, không xóa được.
+        </DialogDescription>
+      </DialogHeader>
+      <RatingInput value={rating} onChange={setRating} error={ratingError} disabled={sending} />
+      <Field label="Nhận xét" error={commentError} hint="Không bắt buộc, tối đa 1000 ký tự">
+        <Textarea rows={4} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
+      </Field>
+      <DialogFooter>
+        <DialogClose asChild>
+          <Button type="button" variant="outline" disabled={sending}>Quay lại</Button>
+        </DialogClose>
+        <Button type="submit" disabled={sending}>
+          {sending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          Gửi
         </Button>
       </DialogFooter>
     </form>
