@@ -22,7 +22,7 @@ Repo: https://github.com/world-ender1/skill-exchange
 | Giao diện sinh viên: S09 có nút đánh giá và hộp kết quả quản trị viên chốt, kèm sửa 4 điểm nhỏ về trợ năng và trạng thái nút còn lại từ tuần 6; S06 hiện đánh giá nhận được | [39f3255](https://github.com/world-ender1/skill-exchange/commit/39f3255), [c17b45a](https://github.com/world-ender1/skill-exchange/commit/c17b45a) |
 | Giao diện quản trị: A02 Báo cáo sự cố (danh sách, chi tiết, chốt phiên); A03 Tài khoản (tìm, lọc, khóa / mở khóa có hỏi xác nhận) | [389b65c](https://github.com/world-ender1/skill-exchange/commit/389b65c), [8327674](https://github.com/world-ender1/skill-exchange/commit/8327674) |
 | Kiểm tra cả tuần: 557/557 test đạt, truy vết ca → test, đối chiếu code với quyết định, sửa 2 chỗ tài liệu; báo cáo kiểm thử tuần 7 | [358dd9d](https://github.com/world-ender1/skill-exchange/commit/358dd9d), [872ea75](https://github.com/world-ender1/skill-exchange/commit/872ea75) |
-| Báo cáo tuần 7 | *(điền mã commit sau khi commit)* |
+| Báo cáo tuần 7 | [6ed10c8](https://github.com/world-ender1/skill-exchange/commit/6ed10c8) |
 
 ## 2. Kết quả chính
 
