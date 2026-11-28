@@ -5,6 +5,8 @@ import { RequireAdmin } from './auth/RequireAdmin'
 import { RequireAuth } from './auth/RequireAuth'
 import { RequireStudent } from './auth/RequireStudent'
 import { Layout } from './components/Layout'
+import { AdminReportDetailPage } from './pages/AdminReportDetailPage'
+import { AdminReportsPage } from './pages/AdminReportsPage'
 import { AdminSkillsPage } from './pages/AdminSkillsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MatchesPage } from './pages/MatchesPage'
@@ -18,7 +20,10 @@ import { SkillsPage } from './pages/SkillsPage'
 import { UserProfilePage } from './pages/UserProfilePage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
-/** Bản đồ đường dẫn → màn hình (kế hoạch tuần 3 bước 10, tuần 4 bước 10, tuần 5 bước 10, tuần 6 bước 9–11). */
+/**
+ * Bản đồ đường dẫn → màn hình (kế hoạch tuần 3 bước 10, tuần 4 bước 10, tuần 5 bước 10, tuần 6 bước 9–11,
+ * tuần 7 bước 9).
+ */
 export default function App() {
   return (
     <BrowserRouter>
@@ -47,6 +52,9 @@ export default function App() {
 
             <Route element={<RequireAdmin />}>
               <Route path="/admin/skills" element={<AdminSkillsPage />} />
+              {/* A02 (D112): hàng đợi và trang chi tiết riêng, vì chi tiết không vừa hộp thoại ở 360 px. */}
+              <Route path="/admin/reports" element={<AdminReportsPage />} />
+              <Route path="/admin/reports/:id" element={<AdminReportDetailPage />} />
             </Route>
 
             {/* "/", đường dẫn lạ (kể cả /admin/<chưa có>) và ngay sau đăng nhập: về trang chính theo vai trò. */}

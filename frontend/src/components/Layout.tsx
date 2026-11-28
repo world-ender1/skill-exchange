@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, CalendarCheck, Inbox, LogOut, Search, Sparkles, Tags, User } from 'lucide-react'
+import { BookOpen, CalendarCheck, Flag, Inbox, LogOut, Search, Sparkles, Tags, User } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 
@@ -36,8 +36,10 @@ const STUDENT_NAV: NavItem[] = [
   { to: '/requests', label: 'Yêu cầu', icon: Inbox },
   { to: '/sessions', label: 'Phiên', icon: CalendarCheck },
 ]
+/** D112: ba mục theo thứ tự Danh mục kỹ năng, Báo cáo sự cố, Tài khoản (mục cuối thêm ở bước 10). */
 const ADMIN_NAV: NavItem[] = [
   { to: '/admin/skills', label: 'Danh mục kỹ năng', icon: Tags },
+  { to: '/admin/reports', label: 'Báo cáo sự cố', icon: Flag },
 ]
 
 /**

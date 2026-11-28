@@ -52,6 +52,8 @@ import { LoadError } from '../components/LoadError'
 import { Notice } from '../components/Notice'
 import { PageSkeleton } from '../components/PageSkeleton'
 import { RatingInput } from '../components/RatingInput'
+import { ReasonDialog } from '../components/ReasonDialog'
+import type { Feedback } from '../components/ReasonDialog'
 import { TextLink } from '../components/TextLink'
 import { formatDateTime, formatMode } from '../format'
 import {
@@ -65,9 +67,6 @@ import {
   startOpensAt,
   viewerSkills,
 } from '../sessionView'
-
-/** Kết quả của một lần bấm nút, hiện ở đầu trang. */
-type Feedback = { kind: 'success' | 'error'; text: string }
 
 /**
  * Báo kết quả một thao tác lên trang. updated: SessionDetail mới do API trả (start, complete, cancel; D93), có thì
@@ -314,6 +313,7 @@ function SessionPanel({ session, reloading, onFinished }: SessionPanelProps) {
                   description={session.status === 'IN_PROGRESS'
                     ? 'Phiên đã bắt đầu: hủy lúc này được tính vào tỉ lệ hoàn thành của cả hai bên.'
                     : 'Phiên chưa bắt đầu: hủy lúc này không tính vào tỉ lệ hoàn thành.'}
+                  fieldLabel="Lý do" fieldName="reason"
                   submitLabel="Hủy phiên" submitVariant="destructive" successText="Đã hủy phiên."
                   send={cancelSession} onFinished={onFinished} />
               )}
@@ -323,6 +323,7 @@ function SessionPanel({ session, reloading, onFinished }: SessionPanelProps) {
                   title="Báo cáo sự cố"
                   description={`Dùng khi bạn và ${partner.fullName} không thống nhất buổi học đã diễn ra. `
                     + 'Chỉ quản trị viên đọc lý do và chốt phiên.'}
+                  fieldLabel="Lý do" fieldName="reason"
                   submitLabel="Gửi báo cáo" submitVariant="default" successText="Đã gửi báo cáo sự cố."
                   send={sendReport} onFinished={onFinished} />
               )}
@@ -449,95 +450,6 @@ function ResolutionBox({ resolution }: { resolution: SessionResolution }) {
       )}
       <p>Lúc {formatDateTime(resolution.resolvedAt)}</p>
     </div>
-  )
-}
-
-// ---------- Hộp thoại nhập lý do (hủy phiên, báo cáo sự cố) ----------
-
-type ReasonDialogProps = {
-  triggerIcon: ReactNode
-  triggerLabel: string
-  disabled: boolean
-  title: string
-  description: string
-  submitLabel: string
-  /** Hủy phiên là thao tác không quay lại được nên tô đỏ; gửi báo cáo thì không. */
-  submitVariant: 'destructive' | 'default'
-  successText: string
-  /** Gửi lý do lên API; trả SessionDetail mới nếu API trả phiên (cancel), null nếu không (reports). */
-  send: (reason: string) => Promise<SessionDetail | null>
-  onFinished: OnFinished
-}
-
-function ReasonDialog({ triggerIcon, triggerLabel, disabled, onFinished, ...formProps }: ReasonDialogProps) {
-  const [open, setOpen] = useState(false)
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" disabled={disabled}>
-          {triggerIcon}
-          {triggerLabel}
-        </Button>
-      </DialogTrigger>
-      {/* DialogContent chỉ được vẽ khi mở, nên mỗi lần mở là một form trống mới (như hộp thoại từ chối của S08). */}
-      <DialogContent>
-        <ReasonForm {...formProps} onFinished={(feedback, updated) => {
-          setOpen(false)
-          onFinished(feedback, updated)
-        }} />
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-type ReasonFormProps = Omit<ReasonDialogProps, 'triggerIcon' | 'triggerLabel' | 'disabled'>
-
-/**
- * Lý do bắt buộc (D88) nhưng do backend kiểm: gửi rỗng thì lỗi reason "Chưa nhập lý do" hiện dưới ô, hộp thoại vẫn
- * mở. Lỗi khác (409 bên kia vừa đổi trạng thái...) thì đóng hộp thoại và báo ở đầu trang như các nút khác.
- */
-function ReasonForm({ title, description, submitLabel, submitVariant, successText, send, onFinished }: ReasonFormProps) {
-  const [reason, setReason] = useState('')
-  const [sending, setSending] = useState(false)
-  const [reasonError, setReasonError] = useState<string | undefined>()
-
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    setSending(true)
-    setReasonError(undefined)
-    try {
-      const updated = await send(reason)
-      onFinished({ kind: 'success', text: successText }, updated ?? undefined)
-    } catch (e) {
-      const error = toError(e)
-      if (error.fieldErrors.reason) {
-        setReasonError(error.fieldErrors.reason)
-        setSending(false)
-      } else {
-        onFinished({ kind: 'error', text: error.message })
-      }
-    }
-  }
-
-  return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
-      <Field label="Lý do" error={reasonError} hint="Bắt buộc, tối đa 1000 ký tự">
-        <Textarea rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
-      </Field>
-      <DialogFooter>
-        <DialogClose asChild>
-          <Button type="button" variant="outline" disabled={sending}>Quay lại</Button>
-        </DialogClose>
-        <Button type="submit" variant={submitVariant} disabled={sending}>
-          {sending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          {submitLabel}
-        </Button>
-      </DialogFooter>
-    </form>
   )
 }
 

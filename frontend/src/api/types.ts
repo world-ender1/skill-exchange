@@ -332,3 +332,75 @@ export type UserReviewsResponse = {
   /** Đã xếp mới nhất lên đầu (createdAt rồi id giảm dần); giao diện giữ nguyên thứ tự. */
   reviews: UserReviewItem[]
 }
+
+// ---------- Tuần 7: admin xử lý báo cáo sự cố (TK 4.9, D107, D108) ----------
+
+export type ReportStatus = 'OPEN' | 'RESOLVED'
+
+/** Phiên bị báo cáo, bản rút gọn trong hàng đợi: không có liên hệ, địa điểm/link (NFR-02, D108). */
+export type AdminReportSessionSummary = {
+  id: number
+  status: SessionStatus
+  type: RequestType
+  startAt: string
+  sender: PersonRef
+  receiver: PersonRef
+}
+
+/**
+ * Một phần tử của GET /api/admin/reports (AdminReportItem, mục 5.2). resolution, adminNote, resolvedAt là null khi
+ * báo cáo còn OPEN (CHECK của DB).
+ */
+export type AdminReportItem = {
+  id: number
+  status: ReportStatus
+  reason: string
+  createdAt: string
+  reporter: PersonRef
+  session: AdminReportSessionSummary
+  resolution: ReportResolution | null
+  adminNote: string | null
+  resolvedAt: string | null
+}
+
+/** Người tham gia phiên kèm liên hệ hiện tại trong hồ sơ; chưa khai thì null (D108). */
+export type AdminReportParticipant = PersonRef & {
+  phone: string | null
+  contactInfo: string | null
+}
+
+/**
+ * Phiên đầy đủ trong chi tiết báo cáo. firstCompletedBy, cancelledBy là mã người dùng thô (khớp sender.id,
+ * receiver.id, hoặc mã admin khi admin chốt hủy), không đổi sang ME/PARTNER như SessionDetail.
+ */
+export type AdminReportSession = Omit<AdminReportSessionSummary, 'sender' | 'receiver'> & {
+  requestId: number
+  sender: AdminReportParticipant
+  receiver: AdminReportParticipant
+  senderLearnSkill: SkillRef
+  receiverLearnSkill: SkillRef | null
+  durationMinutes: number
+  mode: MeetingMode
+  locationOrLink: string | null
+  startedAt: string | null
+  firstCompletedBy: number | null
+  completedAt: string | null
+  cancelledBy: number | null
+  cancelReason: string | null
+  cancelledAt: string | null
+}
+
+/**
+ * GET /api/admin/reports/{id}, cũng là response của POST .../resolve (AdminReportDetail, mục 5.2): các khóa của
+ * AdminReportItem (session đầy đủ hơn) cộng resolvedBy (admin đã chốt, null khi OPEN).
+ */
+export type AdminReportDetail = Omit<AdminReportItem, 'session'> & {
+  session: AdminReportSession
+  resolvedBy: PersonRef | null
+}
+
+/** Body của POST /api/admin/reports/{id}/resolve (D107). note gửi nguyên văn; backend cắt khoảng trắng rồi kiểm. */
+export type ResolveReportBody = {
+  resolution: ReportResolution
+  note: string
+}
