@@ -170,7 +170,7 @@ Bước 1 (Entity `Review`) không có ca TC: test riêng `ReviewMappingTest` c�
 
 - FR-12, FR-13, FR-23 (tuần 8 nếu kịp); đo end-to-end `GET /api/matches` (tuần 8, D61); deploy (R47).
 - FR-14 (lịch sử trao đổi): coi như đã đáp ứng bằng bộ lọc trạng thái của S08, S09 (D102); dùng lại ca tuần 6 TC359–TC361, không thêm ca.
-- Các điểm nhỏ dời sang tuần 8 (D113): S04, S07, S08, A01, `PageSkeleton`, Ctrl+B của `Sidebar`, `Badge`, biến `--chart-*`, nút "Close" của `DialogFooter`.
+- Các điểm nhỏ dời sang tuần 8 (D113): S04, S07, S08, A01, `PageSkeleton`, Ctrl+B của `Sidebar`, `Badge`, biến `--chart-*`, nút "Close" của `DialogFooter`; hàng đợi `GET /api/admin/reports` không đọc liên hệ và địa điểm/link (phát hiện ở bước 6).
 - Các hành vi D113 ghi thành quy tắc mà không sửa code (`status=` rỗng, độ dài UTF-16, thời điểm dạng epoch, ô số nguyên vượt `int` hoặc nhận số thực, chuỗi số): không thêm ca, riêng `status=` rỗng có trong TC419, TC430.
 - Hình h3_1, h4_2, h4_3 của báo cáo (D114): vẽ lại khi viết báo cáo tuần 7.
 - Thứ tự hai lỗi 409 của lệnh chốt (báo cáo không `OPEN` trước phiên không `WAITING_CONFIRMATION`): qua API và qua SQL hợp lệ đều không dựng được báo cáo `RESOLVED` mà phiên còn `WAITING_CONFIRMATION` (CHECK không chặn nhưng mọi đường ghi đều đổi hai bảng cùng lúc), nên không có ca riêng; TC424 và TC425 kiểm từng lỗi.
