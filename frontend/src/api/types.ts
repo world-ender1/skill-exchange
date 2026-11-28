@@ -404,3 +404,19 @@ export type ResolveReportBody = {
   resolution: ReportResolution
   note: string
 }
+
+// ---------- Tuần 7: quản lý tài khoản (TK 4.9, D109, D110) ----------
+
+/**
+ * Một phần tử của GET /api/admin/users, cũng là response của POST .../lock, .../unlock (AdminUserItem, mục 5.2).
+ * Chỉ tài khoản sinh viên. Có email trường nhưng không có phone, contactInfo (D110).
+ */
+export type AdminUserItem = {
+  id: number
+  email: string
+  fullName: string
+  status: UserStatus
+  /** null khi chưa xác thực email: mở khóa sẽ về PENDING_VERIFICATION (R06). */
+  emailVerifiedAt: string | null
+  createdAt: string
+}
