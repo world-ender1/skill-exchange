@@ -84,6 +84,9 @@ public class AdminReportService {
         switch (resolution) {
             case SESSION_COMPLETED -> session.completeByAdmin(now);
             case SESSION_CANCELLED -> session.cancelByAdmin(adminId, note, now);
+            // Như cancel của ExchangeSessionService (D113): kết quả mới chưa xử lý thì báo cáo không được thành
+            // RESOLVED trong khi phiên giữ nguyên.
+            default -> throw new IllegalStateException("Chốt báo cáo chưa xử lý kết quả " + resolution);
         }
         report.resolve(resolution, note, adminId, now);
 

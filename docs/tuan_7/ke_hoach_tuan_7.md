@@ -158,8 +158,16 @@ Quy ước chung:
 
 ### Bước 6 – Điểm nhỏ backend còn từ tuần 6 (D113)
 
-- **Sửa:** `GlobalExceptionHandler` (bắt `OptimisticLockingFailureException`), `ExchangeSessionService` (`switch` của `cancel` có nhánh `default` ném lỗi), `ExchangeSessionRepository` (`findRowsOf` không đọc `phone`, `contact_info`; sửa chú thích về câu cập nhật `version`).
+- **Sửa:** `GlobalExceptionHandler` (bắt `OptimisticLockingFailureException`), `ExchangeSessionService` (`switch` của `cancel` có nhánh `default` ném lỗi), `ExchangeSessionRepository` (`findRowsOf` không đọc `phone`, `contact_info`, `location_or_link`; sửa chú thích về câu cập nhật `version`), `AdminReportService` (`switch (resolution)` có nhánh `default`).
 - **Ca:** không có ca mới; toàn bộ test tuần 3–7 xanh là đủ.
+- **Chốt ở bước này:**
+  - Nhánh `default` của `cancel` ném `IllegalStateException`: trạng thái chưa được xử lý là lỗi lập trình, không phải lỗi người dùng, nên ra 500 qua bộ bắt cuối của `GlobalExceptionHandler` (stack trace vào log). Không dùng `ConflictException` vì trạng thái mới chưa có câu báo lỗi ở bảng 2.1 tuần 6. Cùng lý do, `switch (resolution)` của `AdminReportService.resolve` (bước 4, cùng mẫu: thêm một `ReportResolution` mới thì báo cáo thành `RESOLVED` mà phiên không đổi) cũng có nhánh `default` như vậy.
+  - `findRowsOf` có phần SELECT riêng, dùng chung phần FROM/JOIN với `findRowById`; các cột riêng tư được thay bằng `CAST(NULL AS String)`: `phone`, `contact_info` của hai người, và cả `location_or_link` (`SessionItem` cũng không trả, NFR-02; cùng lý do với hai cột kia nên gộp vào D113). Vẫn một dạng `SessionRow`, không thêm record; `SessionItem.from` không đọc các ô này.
+  - Chú thích của `findByIdIncrementingVersion` ghi câu SQL thật xem bằng log `org.hibernate.SQL`, không ghi theo trí nhớ.
+- **Tự kiểm.** Khi làm (557 test xanh, `git diff --stat -- backend/src/test` rỗng):
+  - log SQL của TC339, TC351 trước khi sửa: câu ép tăng thật là `update exchange_sessions set version=? where id=? and version=?` (Hibernate tự tính giá trị mới); câu danh sách đọc `u1_0.phone, u1_0.contact_info, u2_0.phone, u2_0.contact_info, es1_0.location_or_link`. Sau khi sửa: năm vị trí đó là `cast(null as varchar)`; câu chi tiết (TC340) vẫn đọc đủ;
+  - bỏ `@ExceptionHandler` của khóa lạc quan → 6 test đỏ, đều 500 thay vì 409: `d90_staleAcceptIsRejectedByVersion`, TC334, `d93_staleCompleteIsRejectedByVersion`, TC349, `d94_reportRacingConfirmationIsRejectedByVersion`, TC429;
+  - không test nào phân biệt bắt lớp cha với lớp con (mọi đường hiện có đều ném lớp con, code cũ chính là đột biến này và vẫn xanh); câu danh sách đọc lại liên hệ cũng không test nào bắt (`SessionItem` không có ô để trả ra), chỉ log SQL thấy; nhánh `default` không gọi được qua API khi enum chưa có giá trị mới. Ba điểm này là phòng xa, kiểm bằng đọc code.
 - **Commit:** `fix(exchange): address week-6 review notes`
 
 ### Bước 7 – S09: đánh giá và kết quả xử lý (D111, D113)

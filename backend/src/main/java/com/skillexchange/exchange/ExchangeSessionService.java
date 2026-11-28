@@ -135,6 +135,9 @@ public class ExchangeSessionService {
             case SCHEDULED, IN_PROGRESS -> session.cancel(viewerId, reason, clock.instant());
             case WAITING_CONFIRMATION -> throw new ConflictException(CANNOT_CANCEL_WAITING);
             case COMPLETED, CANCELLED -> throw new ConflictException(ENDED);
+            // switch câu lệnh trên enum không bị trình biên dịch bắt phải đủ nhánh: thiếu default thì thêm trạng thái
+            // mới sẽ rơi qua switch, trả 200 mà phiên không đổi. Đây là lỗi lập trình nên ra 500 (D113).
+            default -> throw new IllegalStateException("Hủy phiên chưa xử lý trạng thái " + session.getStatus());
         }
         return flushAndRead(session, viewerId);
     }

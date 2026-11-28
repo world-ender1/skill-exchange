@@ -6,6 +6,7 @@ import java.time.Instant;
  * Một phiên kèm loại yêu cầu, hai người (cả liên hệ) và tên kỹ năng, đọc bằng MỘT câu JPQL
  * (ExchangeSessionRepository.findRowById). Dữ liệu thô, chưa theo người xem: SessionItem.from và
  * SessionDetail.from mới quyết người xem thấy gì (D92), như RequestRow của bước 6.
+ * Dòng của danh sách (findRowsOf) không đọc liên hệ và địa điểm/link: năm ô đó luôn null (D113).
  *
  * public và dùng kiểu bọc như RequestRow: Hibernate gọi constructor này từ "SELECT new ...", và LEFT JOIN hay
  * cột chưa có giá trị đưa null vào (receiverLearnSkill khi ONE_WAY, startedAt khi chưa bắt đầu...).

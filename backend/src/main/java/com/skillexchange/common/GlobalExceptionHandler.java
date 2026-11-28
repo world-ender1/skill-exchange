@@ -7,13 +7,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -192,9 +192,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * Khóa lạc quan (@Version, TK 5.1, D90): hai người cùng đổi một dòng, người ghi sau thấy version đã khác nên
      * câu UPDATE ... WHERE version = ? không khớp dòng nào. Lỗi nổ ra lúc Hibernate ghi xuống DB (flush hoặc
      * commit), không phải ở dòng code đổi trạng thái, nên service không tự bắt mà để tới đây.
+     *
+     * Bắt lớp cha OptimisticLockingFailureException (D113): Spring đổi lỗi của Hibernate thành lớp con
+     * ObjectOptimisticLockingFailureException, nhưng đường khác (câu UPDATE tự viết, thư viện khác) có thể ném thẳng
+     * lớp cha. Mọi loại "người khác vừa ghi trước" đều ra cùng một 409.
      */
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    ResponseEntity<ProblemDetail> handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> handleOptimisticLock(OptimisticLockingFailureException ex) {
         return problem(HttpStatus.CONFLICT, "Dữ liệu vừa được thay đổi, hãy tải lại");
     }
 
