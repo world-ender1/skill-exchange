@@ -51,7 +51,9 @@ Bổ sung 2026-11-27 (rà soát R53, quyết định tuần 7 D114): trước đ
 
 ## Kết quả
 
-**73/73 PASS** (lần chạy đầu 2026-10-24, PostgreSQL 17). Chạy lại 2026-10-29 sau khi sửa truy vấn CompletionRate (C05, C06) và 2026-11-08 ở tuần 4 (lược đồ không đổi, vẫn chỉ có `V1__init.sql` và `V2__seed_skills.sql`): vẫn 73/73, `ket_qua.txt` giống hệt từng dòng. Chạy lại 2026-11-18 sau khi sửa A19–A23 theo quyết định tuần 6: phiên 2 chuyển sang `WAITING_CONFIRMATION` trước khi bị báo cáo (D94), yêu cầu 2 có `responded_at` (D90). Vẫn 73/73; ngoài nhãn của A19, A20, A22, A23 (và độ rộng cột nhãn), mọi kết quả giống lần trước. Chạy lại 2026-11-27 (PostgreSQL 17.11) sau khi thêm 21 ca theo rà soát R53 (quyết định tuần 7, D114): **94/94 PASS**; 73 ca cũ cho kết quả giống hệt lần trước, chỉ khác số thứ tự dòng và độ rộng cột nhãn. Lược đồ không đổi.
+**94/94 PASS** (lần chạy gần nhất 2026-11-27, PostgreSQL 17.11; 73 ca ban đầu cộng 21 ca thêm theo rà soát R53).
+
+Lịch sử các lần chạy: 73 ca ban đầu đạt **73/73** từ 2026-10-24 (PostgreSQL 17), sau khi sửa ràng buộc mà ca B42 bắt được (đoạn dưới). Chạy lại 2026-10-29 sau khi sửa truy vấn CompletionRate (C05, C06) và 2026-11-08 ở tuần 4 (lược đồ không đổi, vẫn chỉ có `V1__init.sql` và `V2__seed_skills.sql`): vẫn 73/73, `ket_qua.txt` giống hệt từng dòng. Chạy lại 2026-11-18 sau khi sửa A19–A23 theo quyết định tuần 6: phiên 2 chuyển sang `WAITING_CONFIRMATION` trước khi bị báo cáo (D94), yêu cầu 2 có `responded_at` (D90). Vẫn 73/73; ngoài nhãn của A19, A20, A22, A23 (và độ rộng cột nhãn), mọi kết quả giống lần trước. Chạy lại 2026-11-27 (PostgreSQL 17.11) sau khi thêm 21 ca theo rà soát R53 (quyết định tuần 7, D114): **94/94 PASS**; 73 ca cũ cho kết quả giống hệt lần trước, chỉ khác số thứ tự dòng và độ rộng cột nhãn. Lược đồ không đổi.
 
 Lần chạy đầu có **1 ca FAIL (B42)**: báo cáo sự cố đang `OPEN` nhưng vẫn ghi được `resolution`. Nguyên nhân là ràng buộc viết dạng `(status = 'RESOLVED') = (đủ 3 cột)`: khi chỉ điền 1 trong 3 cột thì hai vế cùng sai nên vẫn "bằng nhau". Đã sửa thành hai ràng buộc riêng: `RESOLVED` ⇒ đủ 3 cột; `OPEN` ⇒ cả 3 cột trống. Đây là ví dụ kiểm thử bắt được lỗi mà đọc bằng mắt khó thấy.
 
