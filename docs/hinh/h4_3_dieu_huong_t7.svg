@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1037" viewBox="0 0 1040 1037">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<polyline points="175,74 175,104" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="175,166 175,196" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="175,258 175,288" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="175,350 175,380" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="175,442 175,463 280,463 280,472" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="490,442 490,463 380,463 380,472" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="330,534 330,564" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="330,626 330,656" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="330,718 330,748" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="290,810 290,831 175,831 175,840" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="370,810 370,831 490,831 490,840" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="295.4,49 830,49 830,104" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="830,166 830,228.2" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="945,141 1009.2,141 1009.2,877 957,877" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="605,877 703,877" fill="none" stroke="#000000" stroke-width="1.6" stroke-dasharray="8 6"/>
+<polyline points="830,902 830,950.4" fill="none" stroke="#000000" stroke-width="1.6"/>
+<rect x="54.6" y="24" width="240.8" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="60" y="116" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="60" y="208" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="60" y="300" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="60" y="392" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="375" y="392" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="215" y="484" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="215" y="576" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="215" y="668" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="215" y="760" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="60" y="852" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="375" y="852" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="715" y="116" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="715" y="240.2" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="715" y="852" width="230" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<rect x="684.8" y="962.4" width="290.4" height="50" rx="3" ry="3" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<polygon points="175,116 169,102 181,102" fill="#000000"/>
+<polygon points="175,208 169,194 181,194" fill="#000000"/>
+<polygon points="175,300 169,286 181,286" fill="#000000"/>
+<polygon points="175,392 169,378 181,378" fill="#000000"/>
+<polygon points="280,484 274,470 286,470" fill="#000000"/>
+<polygon points="380,484 374,470 386,470" fill="#000000"/>
+<polygon points="330,576 324,562 336,562" fill="#000000"/>
+<polygon points="330,668 324,654 336,654" fill="#000000"/>
+<polygon points="330,760 324,746 336,746" fill="#000000"/>
+<polygon points="175,852 169,838 181,838" fill="#000000"/>
+<polygon points="490,852 484,838 496,838" fill="#000000"/>
+<polygon points="830,116 824,102 836,102" fill="#000000"/>
+<polygon points="830,240.2 824,226.2 836,226.2" fill="#000000"/>
+<polygon points="945,877 959,871 959,883" fill="#000000"/>
+<polygon points="715,877 701,883 701,871" fill="#000000"/>
+<polygon points="830,962.4 824,948.4 836,948.4" fill="#000000"/>
+<text x="175" y="55.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S01 Đăng ký / Đăng nhập</text>
+<text x="175" y="147.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S02 Xác thực email</text>
+<text x="175" y="239.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S03 Hồ sơ của tôi</text>
+<text x="175" y="331.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S04 Kỹ năng của tôi</text>
+<text x="175" y="423.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S05 Gợi ý ghép cặp</text>
+<text x="490" y="423.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S10 Tìm kiếm</text>
+<text x="330" y="515.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S06 Hồ sơ người khác</text>
+<text x="330" y="607.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S07 Gửi yêu cầu</text>
+<text x="330" y="699.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S08 Hộp yêu cầu</text>
+<text x="330" y="791.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">S09 Phiên của tôi</text>
+<text x="175" y="883.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">Đánh giá</text>
+<text x="490" y="883.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">Báo cáo sự cố</text>
+<text x="830" y="147.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">A01 Danh mục kỹ năng</text>
+<text x="830" y="271.7" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">A03 Quản lý tài khoản</text>
+<text x="830" y="883.5" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">A02 Danh sách báo cáo</text>
+<text x="830" y="993.9" font-family="Times New Roman" font-size="19" text-anchor="middle" fill="#000000">A02 Chi tiết báo cáo, chốt phiên</text>
+<text x="184" y="100.8" font-family="Times New Roman" font-size="17" text-anchor="start" fill="#000000">Sinh viên</text>
+<text x="339" y="744.8" font-family="Times New Roman" font-size="17" text-anchor="start" fill="#000000">Chấp nhận</text>
+<rect x="189.1" y="819.2" width="86.8" height="23.5" fill="#FFFFFF"/>
+<text x="232.5" y="836.5" font-family="Times New Roman" font-size="17" text-anchor="middle" fill="#000000">Hoàn thành</text>
+<rect x="395.1" y="819.2" width="69.9" height="23.5" fill="#FFFFFF"/>
+<text x="430" y="836.5" font-family="Times New Roman" font-size="17" text-anchor="middle" fill="#000000">Bất đồng</text>
+<rect x="533.9" y="37.2" width="97.7" height="23.5" fill="#FFFFFF"/>
+<text x="582.7" y="54.5" font-family="Times New Roman" font-size="17" text-anchor="middle" fill="#000000">Quản trị viên</text>
+<text x="839" y="208.9" font-family="Times New Roman" font-size="17" text-anchor="start" fill="#000000">Menu</text>
+<rect x="985.4" y="497.2" width="47.7" height="23.5" fill="#FFFFFF"/>
+<text x="1009.2" y="514.5" font-family="Times New Roman" font-size="17" text-anchor="middle" fill="#000000">Menu</text>
+<rect x="623.8" y="849.2" width="72.5" height="23.5" fill="#FFFFFF"/>
+<text x="660" y="866.5" font-family="Times New Roman" font-size="17" text-anchor="middle" fill="#000000">chờ xử lý</text>
+<text x="839" y="938" font-family="Times New Roman" font-size="17" text-anchor="start" fill="#000000">Xem</text>
+</svg>

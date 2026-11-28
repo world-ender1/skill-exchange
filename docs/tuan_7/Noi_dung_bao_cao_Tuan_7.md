@@ -17,8 +17,6 @@ Phần chữ điền vào báo cáo (các đoạn trích dẫn và các bảng) 
 | Chạy 7 ca thủ công TC439–TC445 trên trình duyệt; điền cột "Kết quả" của TC443, TC444 ở Bảng 6.10 | 6.2 |
 | Chụp 4 ảnh: S09 hộp thoại đánh giá, S06 có đánh giá, A02 chi tiết báo cáo, A03 ở 360 px (tên file gợi ý ở mục 5.3 bên dưới) | Hình 5.16–5.19 |
 | Dựng Hình 6.6 từ `docs/tuan_7/kiem_thu/ket_qua.txt`, cùng cách Hình 6.5 (trích dòng kết quả của từng lớp, tô vàng 5 lớp tuần 7) | Hình 6.6 |
-| Vẽ lại ba hình: use case (thêm "Khóa / mở khóa tài khoản"), ERD (thêm ba khóa ngoại `first_completed_by`, `cancelled_by`, `resolved_by`), luồng điều hướng (thêm A02, A03 vào luồng quản trị viên) | Hình 3.1, 4.2, 4.6 (`h3_1`, `h4_2`, `h4_3`) |
-| Push 15 commit của tuần 7 lên GitHub, để link ở Bảng 5.3 mở được | 5.2 |
 
 ## Bảng đối chiếu: phần nào của tuần 7 điền vào mục nào của mẫu
 
@@ -71,7 +69,11 @@ Hình không đổi số: Hình 6.6 mới nằm sau Hình 6.5, mục 6.3 không 
 
 > - *Quản trị viên:* Quản lý danh mục kỹ năng, Cấu hình kỹ năng liên quan, Xử lý báo cáo sự cố (chốt phiên), Khóa / mở khóa tài khoản.
 
-Hình 3.1 vẽ lại, thêm use case "Khóa / mở khóa tài khoản" cho quản trị viên (còn chờ).
+Hình 3.1 vẽ lại, thêm use case "Khóa / mở khóa tài khoản" cho quản trị viên; các use case khác giữ nguyên:
+
+![](../hinh/h3_1_use_case_t7.png)
+
+*Hình 3.1: Sơ đồ use case tổng quát*
 
 ## 3.3 – Bảng 3.2, thay dòng NFR-02
 
@@ -140,7 +142,11 @@ Thêm câu ngay sau Bảng 3.9:
 
 ## 4.2 – Hình 4.2
 
-Vẽ lại: thêm ba khóa ngoại tới `users` (`first_completed_by`, `cancelled_by` ở `exchange_sessions`; `resolved_by` ở `incident_reports`). Bảng 4.3–4.7 không đổi.
+Vẽ lại: thêm ba khóa ngoại tới `users` (`first_completed_by`, `cancelled_by` ở `exchange_sessions`; `resolved_by` ở `incident_reports`), và quan hệ `users` – `exchange_sessions` ("bấm hoàn thành trước / hủy") mà hai khóa ngoại đầu tạo ra. Bảng 4.3–4.7 không đổi.
+
+![](../hinh/h4_2_erd_t7.png)
+
+*Hình 4.2: Sơ đồ thực thể – quan hệ*
 
 ## 4.4 – Bảng 4.12, thay dòng 409
 
@@ -175,7 +181,11 @@ Thay đoạn ngay sau Bảng 4.13:
 | A02 | Xử lý báo cáo sự cố (/admin/reports, /admin/reports/:id) | Danh sách lọc Chờ xử lý / Đã xử lý / Tất cả; trang chi tiết có lý do, người báo cáo, phiên kèm liên hệ hai bên; hai nút "Chốt hoàn thành", "Chốt hủy phiên" mở hộp thoại nhập ghi chú, ghi rõ hệ quả |
 | A03 | Quản lý tài khoản (/admin/users) | Tìm theo họ tên hoặc email, lọc trạng thái; bảng (dạng thẻ dưới 640 px) gồm họ tên, email, trạng thái, ngày tạo; nút "Khóa" / "Mở khóa" có hộp thoại xác nhận ghi hệ quả |
 
-Hình 4.6 vẽ lại, thêm A02, A03 vào luồng của quản trị viên (còn chờ).
+Hình 4.6 vẽ lại, thêm luồng của quản trị viên: đăng nhập xong vào thẳng A01; từ menu sang A03 và danh sách báo cáo của A02; báo cáo sự cố của sinh viên vào hàng đợi A02 (nét đứt); từ danh sách mở trang chi tiết để chốt phiên. Luồng của sinh viên giữ nguyên.
+
+![](../hinh/h4_3_dieu_huong_t7.png)
+
+*Hình 4.6: Luồng điều hướng giữa các màn hình*
 
 ## 4.4 – đoạn "Điều hướng theo vai trò", thay hai câu
 

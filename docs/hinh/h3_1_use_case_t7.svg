@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="707" height="1066" viewBox="0 0 707 1066">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<polyline points="100,86 100,124" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="76,98 124,98" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="80,154 100,124 120,154" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,106 288,106" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="100,460 100,498" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="76,472 124,472" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="80,528 100,498 120,528" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 294,200.4" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 293,257.7" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 291.7,314.6" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 290.1,370.8" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 288.7,425.9" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 288,480" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 288.7,534.1" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 290.1,589.2" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 291.7,645.4" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 293,702.3" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,480 294,759.6" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="100,913 100,951" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="76,925 124,925" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="80,981 100,951 120,981" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,933 288.8,872.3" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,933 288,939.5" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="132,933 288.8,993.7" fill="none" stroke="#000000" stroke-width="1.6"/>
+<rect x="250" y="20" width="436.8" height="1026" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="106" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="190" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="248" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="306" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="364" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="422" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="480" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="538" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="596" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="654" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="712" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="770" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="868" rx="168.4" ry="38" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="940" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<ellipse cx="468.4" cy="998" rx="168.4" ry="24" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<circle cx="100" cy="72" r="14" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<polygon points="300,106 286,112 286,100" fill="#000000"/>
+<circle cx="100" cy="446" r="14" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<polygon points="300,190 298.2,205.1 287.8,199.1" fill="#000000"/>
+<polygon points="300,248 296.6,262.9 286.9,255.8" fill="#000000"/>
+<polygon points="300,306 294.6,320.2 286,311.9" fill="#000000"/>
+<polygon points="300,364 291.9,376.9 285.1,367" fill="#000000"/>
+<polygon points="300,422 288.7,432.2 284.8,420.9" fill="#000000"/>
+<polygon points="300,480 286,486 286,474" fill="#000000"/>
+<polygon points="300,538 284.8,539.1 288.7,527.8" fill="#000000"/>
+<polygon points="300,596 285.1,593 291.9,583.1" fill="#000000"/>
+<polygon points="300,654 286,648.1 294.6,639.8" fill="#000000"/>
+<polygon points="300,712 286.9,704.2 296.6,697.1" fill="#000000"/>
+<polygon points="300,770 287.8,760.9 298.2,754.9" fill="#000000"/>
+<circle cx="100" cy="899" r="14" fill="#EEEEEE" stroke="#000000" stroke-width="1.6"/>
+<polygon points="300,868 289.1,878.6 284.8,867.5" fill="#000000"/>
+<polygon points="300,940 285.8,945.4 286.3,933.4" fill="#000000"/>
+<polygon points="300,998 284.8,998.5 289.1,987.4" fill="#000000"/>
+<text x="468.4" y="54" font-family="Times New Roman" font-size="22" font-weight="bold" text-anchor="middle" fill="#000000">Skill Exchange</text>
+<text x="468.4" y="112.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Đăng ký / Đăng nhập</text>
+<text x="468.4" y="196.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Xác thực email trường</text>
+<text x="468.4" y="254.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Cập nhật hồ sơ, lịch rảnh</text>
+<text x="468.4" y="312.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Khai báo kỹ năng</text>
+<text x="468.4" y="370.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Tìm kiếm</text>
+<text x="468.4" y="428.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Xem gợi ý Top-k</text>
+<text x="468.4" y="486.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Gửi / Hủy yêu cầu</text>
+<text x="468.4" y="544.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Chấp nhận / Từ chối yêu cầu</text>
+<text x="468.4" y="602.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Xem thông tin liên hệ</text>
+<text x="468.4" y="660.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Xác nhận hoàn thành / Hủy phiên</text>
+<text x="468.4" y="718.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Đánh giá</text>
+<text x="468.4" y="776.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Báo cáo sự cố</text>
+<text x="468.4" y="862.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Quản lý danh mục và</text>
+<text x="468.4" y="886.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">kỹ năng liên quan</text>
+<text x="468.4" y="946.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Xử lý báo cáo sự cố</text>
+<text x="468.4" y="1004.8" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Khóa / mở khóa tài khoản</text>
+<text x="100" y="180" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Khách</text>
+<text x="100" y="554" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Sinh viên</text>
+<text x="100" y="1007" font-family="Times New Roman" font-size="20" text-anchor="middle" fill="#000000">Quản trị viên</text>
+</svg>

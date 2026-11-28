@@ -94,7 +94,7 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 
 ## 6. Kế hoạch tuần 8
 
-- Chạy 7 ca thủ công của tuần 7 trên trình duyệt (S06, S09, A02, A03, menu quản trị) và chụp ảnh cho báo cáo chính. Vẽ lại sơ đồ use case, sơ đồ thực thể – quan hệ và luồng điều hướng.
+- Chạy 7 ca thủ công của tuần 7 trên trình duyệt (S06, S09, A02, A03, menu quản trị) và chụp ảnh cho báo cáo chính.
 - Kiểm thử tích hợp và bảo mật: kiểm ma trận phân quyền (Bảng 3.9) bằng các tài khoản có vai trò, trạng thái khác nhau.
 - Đo thời gian end-to-end của API gợi ý với 1.000 hồ sơ trong CSDL (NFR-03).
 - Sửa các điểm nhỏ đã dời (S04, S07, S08, A01, hàng đợi báo cáo không đọc liên hệ).
