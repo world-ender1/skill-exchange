@@ -32,6 +32,7 @@ import zipfile
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")  # sys.exit("...") in thông báo lỗi ra stderr
 
 ROOT = Path(__file__).resolve().parents[2]
 MAC_DINH_NGUON = ROOT / "docs/tuan_7/Noi_dung_bao_cao_rut_gon.md"
