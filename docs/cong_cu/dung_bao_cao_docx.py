@@ -448,7 +448,10 @@ def dung(nguon, khuon, ra, bo_viet_tat):
                 so_trang = moi
             else:
                 hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than.tieu_de, so_trang)
-        shutil.copyfile(ban_nhap, ra)
+        try:
+            shutil.copyfile(ban_nhap, ra)
+        except PermissionError:
+            sys.exit(f"Không ghi được {ra}: file đang mở trong Word / WPS. Đóng file rồi chạy lại, hoặc dùng --ra.")
 
     print(f"Đã ghi {ra}")
     if tong:
