@@ -24,7 +24,7 @@ Repo: https://github.com/world-ender1/skill-exchange
 | Kiểm tra cả tuần: 557/557 test đạt, truy vết ca → test, đối chiếu code với quyết định, sửa 2 chỗ tài liệu; báo cáo kiểm thử tuần 7 | [358dd9d](https://github.com/world-ender1/skill-exchange/commit/358dd9d), [872ea75](https://github.com/world-ender1/skill-exchange/commit/872ea75) |
 | Báo cáo tuần 7 | [6ed10c8](https://github.com/world-ender1/skill-exchange/commit/6ed10c8) |
 | Vẽ lại sơ đồ use case, sơ đồ thực thể – quan hệ và luồng điều hướng cho báo cáo chính | [66b4025](https://github.com/world-ender1/skill-exchange/commit/66b4025) |
-| Chạy 7 ca thủ công trên trình duyệt, chụp ảnh cho báo cáo chính. Sửa lỗi ô nhập nhiều dòng làm hộp thoại tràn ra ngoài màn hình (tìm ra khi chạy thủ công) | *(chưa commit)* |
+| Chạy 7 ca thủ công trên trình duyệt, chụp ảnh cho báo cáo chính. Sửa lỗi ô nhập nhiều dòng làm hộp thoại tràn ra ngoài màn hình (tìm ra khi chạy thủ công) | [db416f1](https://github.com/world-ender1/skill-exchange/commit/db416f1), [c6ae410](https://github.com/world-ender1/skill-exchange/commit/c6ae410) |
 
 ## 2. Kết quả chính
 
