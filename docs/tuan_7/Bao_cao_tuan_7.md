@@ -23,6 +23,8 @@ Repo: https://github.com/world-ender1/skill-exchange
 | Giao diện quản trị: A02 Báo cáo sự cố (danh sách, chi tiết, chốt phiên); A03 Tài khoản (tìm, lọc, khóa / mở khóa có hỏi xác nhận) | [389b65c](https://github.com/world-ender1/skill-exchange/commit/389b65c), [8327674](https://github.com/world-ender1/skill-exchange/commit/8327674) |
 | Kiểm tra cả tuần: 557/557 test đạt, truy vết ca → test, đối chiếu code với quyết định, sửa 2 chỗ tài liệu; báo cáo kiểm thử tuần 7 | [358dd9d](https://github.com/world-ender1/skill-exchange/commit/358dd9d), [872ea75](https://github.com/world-ender1/skill-exchange/commit/872ea75) |
 | Báo cáo tuần 7 | [6ed10c8](https://github.com/world-ender1/skill-exchange/commit/6ed10c8) |
+| Vẽ lại sơ đồ use case, sơ đồ thực thể – quan hệ và luồng điều hướng cho báo cáo chính | [66b4025](https://github.com/world-ender1/skill-exchange/commit/66b4025) |
+| Chạy 7 ca thủ công trên trình duyệt, chụp ảnh cho báo cáo chính. Sửa lỗi ô nhập nhiều dòng làm hộp thoại tràn ra ngoài màn hình (tìm ra khi chạy thủ công) | *(chưa commit)* |
 
 ## 2. Kết quả chính
 
@@ -44,7 +46,7 @@ Repo: https://github.com/world-ender1/skill-exchange
   - đánh giá nhận được chỉ có tên người viết, không có email, số điện thoại, liên hệ (TC412);
   - hàng đợi báo cáo và danh sách tài khoản không có liên hệ; chỉ chi tiết một báo cáo mới có liên hệ của hai bên;
   - quản trị viên gọi API phiên vẫn nhận 403 (TC426).
-- **Giao diện:** build và lint không lỗi; 38 ca kiểm bằng Node cho luật hiển thị của S06, S09, A02, A03. **Bảy ca thủ công trên trình duyệt (TC439–TC445) chưa chạy.**
+- **Giao diện:** build và lint không lỗi; 38 ca kiểm bằng Node cho luật hiển thị của S06, S09, A02, A03. Bảy ca thủ công (TC439–TC445) đều đạt, chạy trên trình duyệt Chrome do script điều khiển (63 lượt kiểm). Lượt chạy đầu tìm ra một lỗi: ô nhập nhiều dòng nở theo nội dung, nên chuỗi dài làm hộp thoại tràn ra ngoài màn hình. Đã sửa rồi chạy lại cả 7 ca.
 
 ## 3. Trạng thái chức năng bắt buộc
 
@@ -56,9 +58,9 @@ Repo: https://github.com/world-ender1/skill-exchange
 | FR-04 | Matching, xếp hạng, giải thích điểm | **Đã làm** (Reputation dùng tỉ lệ hoàn thành phiên từ tuần 6 và điểm đánh giá thật từ tuần 7) |
 | FR-05 | Yêu cầu trao đổi kèm lịch đề xuất | **Đã làm** (tuần 6) |
 | FR-06 | Phiên trao đổi, xác nhận hoàn thành từ hai phía | **Đã làm** (tuần 6) |
-| FR-07 | Đánh giá | **Đã làm** (tuần 7; giao diện chờ kiểm thủ công) |
-| FR-08 | Quản trị kỹ năng, khóa tài khoản | **Đã làm** (danh mục kỹ năng A01 ở tuần 5; khóa / mở khóa A03 ở tuần 7, giao diện chờ kiểm thủ công) |
-| FR-09 | Báo cáo sự cố | **Đã làm** (gửi báo cáo ở tuần 6; quản trị viên xử lý A02 ở tuần 7, giao diện chờ kiểm thủ công) |
+| FR-07 | Đánh giá | **Đã làm** (tuần 7) |
+| FR-08 | Quản trị kỹ năng, khóa tài khoản | **Đã làm** (danh mục kỹ năng A01 ở tuần 5; khóa / mở khóa A03 ở tuần 7) |
+| FR-09 | Báo cáo sự cố | **Đã làm** (gửi báo cáo ở tuần 6; quản trị viên xử lý A02 ở tuần 7) |
 | FR-10 | Tìm kiếm, hồ sơ công khai | **Đã làm** (S06 hiện đánh giá từ tuần 7) |
 | FR-11 | Thực nghiệm đánh giá thuật toán | **Đã làm** (đo end-to-end NFR-03 ở tuần 8; tổng hợp lại ở tuần 9) |
 | FR-14 (Nên có) | Lịch sử trao đổi | **Đáp ứng** bằng bộ lọc trạng thái ở S08, S09 (xem lại yêu cầu và phiên đã kết thúc), không thêm API hay màn hình |
@@ -90,11 +92,11 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 - **Một lần làm hỏng code không tách riêng được.** Bỏ khóa lạc quan thì toàn bộ luồng phiên của tuần 6 hỏng ngay từ bước dựng dữ liệu. Phải thay bằng cách làm hỏng khác: ghi báo cáo trong một transaction riêng. Lúc đó API vẫn trả đúng mã 409, chỉ câu kiểm dữ liệu trong CSDL ở cuối test mới phát hiện báo cáo đã bị ghi đè.
 - **Dữ liệu test theo thứ tự thời gian.** Thời điểm tạo tài khoản lấy theo giờ thật chứ không theo đồng hồ giả của test. Vì vậy các test về thứ tự danh sách tài khoản phải chèn tài khoản bằng SQL, ghi rõ thời điểm tạo.
 - **Component giao diện không hợp nhu cầu.** Nút chọn của bộ shadcn/ui luôn vẽ hình tròn, không vẽ được ngôi sao, nên phải dùng component gốc của Radix. Hộp thoại mở bằng code (không có nút mở) thì khi đóng, tiêu điểm bàn phím rơi về đầu trang. Vì vậy mỗi nút "Khóa" / "Mở khóa" có hộp thoại riêng.
+- **Phép kiểm tự động bỏ sót lỗi giao diện.** Script kiểm thủ công đo khung ngoài của hộp thoại thấy vẫn nằm trong màn hình nên báo đạt, trong khi nội dung bên trong đã tràn ra ngoài khi ô nhập chứa một URL dài. Phải xem ảnh chụp mới thấy. Sửa xong chiều ngang lại lộ ra chiều dọc: 1000 ký tự làm hộp thoại cao quá màn hình, mất nút "Gửi".
 - **Tài liệu viết rộng hơn code.** Lúc đối chiếu cuối tuần mới thấy một câu "mọi lỗi đều hiện thông báo rồi tải lại", trong khi chính ca kiểm thử của tuần đòi lỗi theo ô hiện ngay dưới ô. Đã sửa câu chữ.
 
 ## 6. Kế hoạch tuần 8
 
-- Chạy 7 ca thủ công của tuần 7 trên trình duyệt (S06, S09, A02, A03, menu quản trị) và chụp ảnh cho báo cáo chính.
 - Kiểm thử tích hợp và bảo mật: kiểm ma trận phân quyền (Bảng 3.9) bằng các tài khoản có vai trò, trạng thái khác nhau.
 - Đo thời gian end-to-end của API gợi ý với 1.000 hồ sơ trong CSDL (NFR-03).
 - Sửa các điểm nhỏ đã dời (S04, S07, S08, A01, hàng đợi báo cáo không đọc liên hệ).

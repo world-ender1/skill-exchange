@@ -9,7 +9,7 @@ Mục đích: chứng minh code tuần 7 làm đúng 45 ca kiểm thử viết t
 | `ca_kiem_thu.md` | 45 ca viết từ tài liệu trước khi code (TC401–TC445) |
 | `backend/src/test/java/com/skillexchange/review/*Test.java`, `.../admin/AdminReportApiTest.java`, `.../admin/AdminUserApiTest.java` | Test tự động. Mỗi test có `@DisplayName("TCxxx ...")` hoặc `"Dxxx ..."`, riêng `ReviewMappingTest` là test của bước 1 |
 | `ket_qua.txt` | Trích kết quả lần chạy gần nhất (`Tests run`, `FAIL`, `ERROR`) |
-| `anh/` | Chưa có: ảnh chụp các ca thủ công thêm vào khi chạy TC439–TC445 (tên file bắt đầu bằng mã ca) |
+| `anh/` | 14 ảnh chụp các ca thủ công TC439–TC445 (tên file bắt đầu bằng mã ca) |
 
 ## Cách chạy lại
 
@@ -37,14 +37,14 @@ Trong `ket_qua.txt` có 4 dòng `Error starting ApplicationContext`. Đó là c�
 | B. Đánh giá nhận được, Reputation | 8 (TC411–TC418) | Tích hợp | `UserReviewsApiTest` |
 | C. Admin xử lý báo cáo sự cố | 11 (TC419–TC429) | Tích hợp | `AdminReportApiTest` |
 | D. Khóa, mở khóa, danh sách tài khoản | 9 (TC430–TC438) | Tích hợp | `AdminUserApiTest` |
-| E. Giao diện S09, S06, A02, A03, menu admin | 7 (TC439–TC445) | Thủ công | Trình duyệt (chưa chạy, xem "Kiểm thủ công") |
+| E. Giao diện S09, S06, A02, A03, menu admin | 7 (TC439–TC445) | Thủ công | Chrome headless điều khiển bằng script (xem "Kiểm thủ công") |
 
 | Loại test | Số lượng (thêm ở tuần 7) | Cách làm |
 | --- | --- | --- |
 | Test tích hợp (`@SpringBootTest` + MockMvc) | 50 test trong 4 lớp | Gọi 8 API của tuần 7 trên DB `skillexchange_test` (D39), giả giờ bằng `MutableClock`. Dữ liệu dựng qua API như service tạo. Chỉ dựng bằng SQL những gì API chưa có hoặc không thể có: khóa tài khoản ở bước 3, vì API khóa có từ bước 5; báo cáo `OPEN` trên phiên không chờ xác nhận ở TC425; tài khoản có `created_at` ghi sẵn ở TC430, TC431 (⚠4) |
 | Test ánh xạ Entity | 4 test trong `ReviewMappingTest` | Lưu và đọc lại `Review`; DB vẫn chặn tự đánh giá mình, `rating` 0 và 6, đánh giá trùng (phiên, người viết) |
 | Kiểm bằng Node (không trình duyệt) | 38 ca trên 4 file TypeScript thuần | `sessionView.ts` (bước 7, 11 ca), `formatDate` trong `format.ts` (bước 8, 7 ca, `TZ=Asia/Ho_Chi_Minh`), `reportView.ts` (bước 9, 9 ca), `accountView.ts` (bước 10, 11 ca). Chạy thẳng file `.ts` bằng Node 24 |
-| Kiểm thủ công | 7 ca | TC439–TC445: chưa chạy |
+| Kiểm thủ công | 7 ca | TC439–TC445: Chrome headless qua DevTools Protocol, 63 lượt kiểm (2026-11-29) |
 
 Bước 2, 4, 5 viết theo TDD hai lượt. Lượt TEST viết test, chạy thấy đỏ đúng lý do (404 vì chưa có endpoint; TC438a đỏ vì lỗi ghi đè có thật trước khi thêm `@DynamicUpdate`), người học đọc từng ô của bảng 5.3. Lượt CODE viết code cho xanh, không sửa test. Các test xanh sẵn ngay từ lượt TEST đều có lý do đã ghi ở kế hoạch: TC408, TC426, TC435 (luật filter có từ trước), TC416–TC418 (hồ sơ công khai không đổi; Reputation đã đọc đánh giá thật từ tuần 4, D106).
 
@@ -87,7 +87,9 @@ Nhận xét số 4 của giảng viên ("vé cũ của người bị khóa") đ�
 - 6 test `evaluation` thêm ở `10ecc31` (thực nghiệm bổ sung theo nhận xét tuần 5, commit sau lần chạy báo cáo tuần 6);
 - 54 test của tuần 7: 50 tích hợp, 4 ánh xạ Entity.
 
-Frontend: `npm run build` và `npm run lint` không lỗi (2026-11-28). Build có một cảnh báo: gói JavaScript chính 564 kB (gzip 172 kB), lớn hơn ngưỡng 500 kB Vite đặt sẵn. Tuần 6 là 540 kB.
+Frontend: `npm run build` và `npm run lint` không lỗi (2026-11-28; chạy lại 2026-11-29 sau khi sửa lỗi ô nhập nhiều dòng). Build có một cảnh báo: gói JavaScript chính 564 kB (gzip 172 kB), lớn hơn ngưỡng 500 kB Vite đặt sẵn. Tuần 6 là 540 kB.
+
+Kiểm thủ công: **7/7 ca, 63/63 lượt kiểm đạt** (2026-11-29), sau khi sửa một lỗi giao diện mà chính lượt chạy đầu tìm ra (xem "Kiểm thủ công").
 
 Các điều kiện của cả tuần (kế hoạch tuần 7, mục 4), kiểm 2026-11-28:
 
@@ -100,6 +102,7 @@ Các điều kiện của cả tuần (kế hoạch tuần 7, mục 4), kiểm 2
 | Không thêm migration | Vẫn chỉ có `V1__init.sql`, `V2__seed_skills.sql` (Q2: không thêm CHECK `admin_note`; D109: không thêm cột `version` cho `users`) |
 | Test đã duyệt không bị sửa | Như trên: chỉ `ExchangeTestData` đổi theo kế hoạch bước 2 |
 | Truy vết ca → test | Đủ 38/38 ca tích hợp |
+| 7 ca thủ công | 7/7 (2026-11-29), sau khi sửa ô nhập nhiều dòng tràn hộp thoại |
 | Làm hỏng code thì test đỏ | Backend 23/23 lần (1 lần không tách riêng được, xem bảng); frontend 14/15 lần (lần còn lại là đột biến tương đương) |
 | Đối chiếu code với D102–D115 | Code khớp; 2 chỗ tài liệu sửa ở `358dd9d` (xem bên dưới) |
 
@@ -165,10 +168,10 @@ Frontend (bước 7–10): làm hỏng trên bản chép của file `.ts` trong 
 | 1 | Đổi `rating` sang `Integer` thì app không khởi động; TC355, test D92 tuần 6 vẫn xanh sau khi đổi câu `EXISTS` | Đạt (bảng trên) |
 | 2–5 | Làm hỏng code | Xem bảng trên |
 | 6 | Log SQL của TC339, TC351 trước và sau khi sửa; toàn bộ test xanh | Đạt: câu danh sách có `cast(null as varchar)` ở 5 vị trí, câu chi tiết (TC340) vẫn đọc đủ; 557 test xanh, `git diff --stat -- backend/src/test` rỗng |
-| 7 | `sessionView.ts` chạy bằng Node; phần cần trình duyệt người dùng tự làm | Node: 11/11 ca, 4/4 lần làm hỏng đỏ. Trình duyệt (TC439–TC441): chưa chạy |
-| 8 | `formatDate` chạy bằng Node; phần cần trình duyệt người dùng tự làm | Node: 7/7 ca, 3/3 lần làm hỏng đỏ; chạy với `TZ=UTC` thì đỏ đúng các ca qua nửa đêm. Trình duyệt (TC442): chưa chạy |
-| 9 | `reportView.ts` chạy bằng Node; S09 sau khi chuyển `ReasonDialog` ra file chung | Node: 9/9 ca, 4/4 lần làm hỏng đỏ. Diff của S09 chỉ có import và hai tham số `fieldLabel`, `fieldName`, chữ không đổi. Trình duyệt (TC443): chưa chạy |
-| 10 | `accountView.ts` chạy bằng Node | Node: 11/11 ca, 3/4 lần làm hỏng đỏ, lần còn lại là đột biến tương đương. Trình duyệt (TC444, TC445): chưa chạy |
+| 7 | `sessionView.ts` chạy bằng Node; phần cần trình duyệt người dùng tự làm | Node: 11/11 ca, 4/4 lần làm hỏng đỏ. Trình duyệt (TC439–TC441): đạt sau khi sửa ô nhập nhiều dòng (2026-11-29, mục "Kiểm thủ công") |
+| 8 | `formatDate` chạy bằng Node; phần cần trình duyệt người dùng tự làm | Node: 7/7 ca, 3/3 lần làm hỏng đỏ; chạy với `TZ=UTC` thì đỏ đúng các ca qua nửa đêm. Trình duyệt (TC442): đạt (2026-11-29) |
+| 9 | `reportView.ts` chạy bằng Node; S09 sau khi chuyển `ReasonDialog` ra file chung | Node: 9/9 ca, 4/4 lần làm hỏng đỏ. Diff của S09 chỉ có import và hai tham số `fieldLabel`, `fieldName`, chữ không đổi. Trình duyệt (TC443): đạt (2026-11-29) |
+| 10 | `accountView.ts` chạy bằng Node | Node: 11/11 ca, 3/4 lần làm hỏng đỏ, lần còn lại là đột biến tương đương. Trình duyệt (TC444, TC445): đạt (2026-11-29) |
 
 ## Đối chiếu code với quyết định (D102–D115)
 
@@ -188,8 +191,8 @@ Frontend (bước 7–10): làm hỏng trên bản chép của file `.ts` trong 
 | D111 | S09: nút và hộp thoại đánh giá, "Bạn đã đánh giá phiên này.", hộp "Quản trị viên đã chốt phiên". S06: `Promise.all` ba API, "Chưa có đánh giá", tên người viết không có link | Khớp |
 | D112 | Menu admin 3 mục theo thứ tự; A02 danh sách và chi tiết; A03; chuyển hướng theo D76 | Code khớp; **câu chữ của D112 đã sửa** (dòng dưới) |
 | D113 | Backend: bắt `OptimisticLockingFailureException`; nhánh `default` ở `cancel` và `resolve`; `findRowsOf` dùng `CAST(NULL AS String)`. Frontend S09: cờ `reloading`, `aria-disabled`, chữ ẩn "(mở trong tab mới)", `Field` hiện gợi ý cùng lỗi | Khớp; phần dời sang tuần 8 đúng như đã chốt |
-| D114 | Spec 6.3 (R52, R44, R45); TK 3.1 `NO ACTION`; ERD có 3 khóa ngoại; TK 4.10 có 3 dòng quyền admin; TK 6.1 có A03; bộ kiểm thử ràng buộc 94 ca | Khớp; **hình h3_1, h4_2, h4_3 chưa vẽ lại** (để khi viết báo cáo, như D114 đã định) |
-| D115 | Code không có cột lý do khóa, không gửi thư, tối đa 50 dòng | Khớp; **các hạn chế chưa đưa vào báo cáo** |
+| D114 | Spec 6.3 (R52, R44, R45); TK 3.1 `NO ACTION`; ERD có 3 khóa ngoại; TK 4.10 có 3 dòng quyền admin; TK 6.1 có A03; bộ kiểm thử ràng buộc 94 ca | Khớp; hình h3_1, h4_2, h4_3 vẽ lại khi viết báo cáo, như D114 đã định (`66b4025`) |
+| D115 | Code không có cột lý do khóa, không gửi thư, tối đa 50 dòng | Khớp; các hạn chế đã đưa vào báo cáo (mục 7.2 của `Noi_dung_bao_cao_Tuan_7.md`) |
 
 | Kết quả | Chỗ lệch | Xử lý |
 | --- | --- | --- |
@@ -217,22 +220,37 @@ Frontend (bước 7–10): làm hỏng trên bản chép của file `.ts` trong 
 
 ## Kiểm thủ công
 
-**Chưa chạy** (2026-11-28). Bảy ca dưới đây cần trình duyệt, người học tự làm. Dữ liệu dựng theo các mục "Bước 7" tới "Bước 10" của `hoc_vibe_coding/http/tuan_7.http`. Chạy xong thì ghi kết quả vào bảng và chụp ảnh vào `anh/`.
+TC439–TC445 chạy ngày 2026-11-29 bằng Chrome 158 headless điều khiển qua DevTools Protocol, cùng cách tuần 6 (script viết riêng, không nằm trong repo): **63 lượt kiểm, đạt 63**.
+- **Môi trường:** DB tạm `skillexchange_w7m` tạo bằng `createdb` và xóa sau khi xong, để tài khoản thử không vào DB dev. Mỗi người dùng một browser context riêng.
+- **Thao tác:** bấm chuột và gõ phím đi qua sự kiện thật của Chrome (`Input.dispatchMouseEvent`, `Input.dispatchKeyEvent`, `Input.insertText`).
+- **Dữ liệu:** dựng qua API như người dùng thật. An, Bình, Chi đã xác thực email; Dung chưa xác thực. Bảy phiên ở các trạng thái từng ca cần; ba báo cáo, trong đó hai báo cáo admin chốt qua API, một báo cáo gửi từ S09 ở TC441. Mã xác thực lấy từ thư trong Mailpit.
+- **Giả lập:** mạng chậm bằng `Network.emulateNetworkConditions` (trễ 1,5 giây); chặn `/reviews` bằng `Fetch.failRequest`; tên và mô tả trợ năng đọc từ cây Accessibility của Chrome.
+- **Chưa làm:** chưa bấm thử bằng tay trên trình duyệt thật; chưa thử với trình đọc màn hình thật.
 
-| Ca | Kiểm gì (tóm tắt từ `ca_kiem_thu.md`) | Kết quả |
+Lượt chạy đầu tìm ra **1 lỗi thật** ở TC439. Các chỗ trượt khác là lỗi của script (bộ chọn menu, chữ ẩn `sr-only` lẫn vào dòng điểm, chữ của nút xác nhận) và đã sửa trong script.
+
+| Lỗi | Thấy bằng cách nào | Sửa |
 | --- | --- | --- |
-| TC439 – S09 đánh giá | Nhóm sao chọn được hoàn toàn bằng bàn phím, sao màu `warning`; gửi khi chưa chọn sao thì "Chưa chọn số sao" dưới nhóm sao, hộp thoại vẫn mở; gửi hợp lệ thì "Đã gửi đánh giá.", nút biến mất, có "Bạn đã đánh giá phiên này."; Bình vẫn thấy "Đánh giá An"; nhận xét không quá 1000 ký tự; 360 px, chế độ tối | Chưa chạy |
-| TC440 – S09 kết quả chốt | (a) Chốt hủy: hộp "Quản trị viên đã chốt phiên: Hủy" kèm ghi chú, thời điểm; hộp "Phiên đã hủy" ghi người hủy là Quản trị viên; không có nút nào. (b) Chốt hoàn thành: hộp "… Hoàn thành" kèm ghi chú, thời điểm; có nút "Đánh giá An" | Chưa chạy |
-| TC441 – điểm nhỏ D113 | Mạng chậm: trong lúc tải lại mọi nút bị khóa, không có request thứ hai. "Bắt đầu" chưa tới giờ: Tab tới được, `aria-disabled="true"`, đọc được "Mở lúc …", Enter không gửi request. Link địa điểm có chữ báo mở tab mới. S07: ô địa điểm/link trống thì hiện cả lỗi lẫn gợi ý | Chưa chạy |
-| TC442 – S06 | "★ {điểm} · {số} đánh giá" khớp JSON; "Chưa có đánh giá"; tên người viết không có link; chặn `/reviews` thì `LoadError` cả trang | Chưa chạy |
-| TC443 – A02 | Bộ lọc mặc định "Chờ xử lý"; chi tiết có liên hệ cả hai người; ghi chú trống thì lỗi dưới ô; hai tab: tab 2 nhận 409 rồi tải lại; 360 px, chế độ tối | Chưa chạy |
-| TC444 – A03 | Tìm theo email và tên; hủy hộp thoại thì không có request; khóa Chi thì Chi nhận 403 ở thao tác kế tiếp; mở khóa Dung về "Chưa xác thực"; 55 tài khoản thì hiện 50 dòng và câu nhắc; 360 px dạng thẻ | Chưa chạy |
-| TC445 – menu, chuyển hướng | Admin có đúng 3 mục theo thứ tự; admin gõ trang sinh viên thì về `/admin/skills`; sinh viên gõ trang admin thì về `/profile` | Chưa chạy |
+| `Textarea` của shadcn/ui có `field-sizing-content` (ô nở theo nội dung). **Chiều ngang:** một chuỗi dài không dấu cách đẩy cả hộp thoại rộng ra. Một URL 110 ký tự làm nội dung hộp thoại đánh giá tràn 392 px sang phải ở 360 px và 253 px ở 1280 px: câu mô tả, ô nhập, nút "Gửi" bị cắt. Ô "Giới thiệu" ở S03 cũng tràn nhưng bị thẻ che. **Chiều dọc:** sửa xong chiều ngang mới lộ ra. 1000 ký tự ở 360 px làm ô cao khoảng 34 dòng. Hộp thoại không tự cuộn nên cao quá màn hình, mất tiêu đề và nút "Gửi". Lỗi có từ tuần 6 ở mọi ô nhập nhiều dòng, nhưng chưa ca nào thử nội dung dài | Ảnh `tc439_s09_360_toi_hop_thoai.png`. Phép kiểm của script lúc đó chỉ đo khung ngoài hộp thoại (16–344 px), nên vẫn báo đạt | `src/index.css` thêm quy tắc `[data-slot="textarea"]` gồm `max-h-48 wrap-anywhere`: chuỗi dài được ngắt giữa chữ; quá khoảng 8 dòng thì cuộn trong ô. Quy tắc áp cho cả 6 chỗ dùng `Textarea` trong code: S03 (2 ô), S07, S08, `ReasonDialog` (hộp thoại lý do của S09, ghi chú của A02), hộp thoại đánh giá. Không sửa `components/ui/textarea.tsx`, theo kế hoạch tuần 6 bước 10 (không sửa tay component shadcn/ui ngoài 3 ngoại lệ đã ghi). Script thêm hai phép đo: phần tràn bên trong hộp thoại, và mép trên, mép dưới so với màn hình. Đo lại: URL 110 ký tự không còn tràn ở 360 px và 1280 px; ô ở S03 nằm trong 328 px; với 1000 ký tự ở 360 px, hộp thoại nằm trong khoảng 116–664 px của khung cao 780 px |
+
+Bảng dưới là lượt chạy trên code đã sửa.
+
+| Ca | Kết quả |
+| --- | --- |
+| TC439 – S09 đánh giá | Đạt.<br>- An mở phiên P (đã hoàn thành): có nút "Đánh giá Trần Thị Bình". Hộp thoại báo trước "Gửi rồi thì không sửa, không xóa được".<br>- Gửi khi chưa chọn sao: "Chưa chọn số sao" nối với nhóm sao bằng `aria-describedby`, hộp thoại vẫn mở.<br>- Chỉ dùng bàn phím: Tab 1 lần tới "1 sao", Space rồi 3 lần mũi tên phải thì chọn đúng "4 sao", chữ "4/5". Sao 1–4 màu `warning`, sao 5 không.<br>- Gửi nhận xét 2 dòng (Enter giữa hai dòng): hiện "Đã gửi đánh giá.", nút biến mất, có "Bạn đã đánh giá phiên này.". API lưu 4 sao và đúng 2 dòng.<br>- Bình vẫn thấy "Đánh giá Nguyễn Văn An".<br>- Dán 1005 ký tự: ô chỉ nhận 1000.<br>- 360 px, chế độ tối, ô chứa 1000 ký tự không dấu cách: hộp thoại nằm trong khung, không tràn. Tương phản tiêu đề 17.04:1, sao đã chọn 10.35:1.<br>Ảnh `tc439_s09_da_danh_gia.png`, `tc439_s09_360_toi_hop_thoai.png` |
+| TC440 – S09 kết quả chốt | Đạt.<br>- (a) An mở W1 (admin chốt hủy với ghi chú "Buổi học không diễn ra"): hộp "Quản trị viên đã chốt phiên: Hủy", "Ghi chú: Buổi học không diễn ra", "Lúc …" đúng `resolvedAt` theo giờ máy. Hộp "Phiên đã hủy" ghi "Quản trị viên đã hủy lúc …", lý do là ghi chú. Không có nút nào.<br>- (b) Bình mở W2 (chốt hoàn thành): hộp "… Hoàn thành" kèm ghi chú và thời điểm; có nút "Đánh giá Nguyễn Văn An".<br>Ảnh `tc440a_s09_chot_huy.png`, `tc440b_s09_chot_hoan_thanh.png` |
+| TC441 – điểm nhỏ D113 | Đạt.<br>- Mạng chậm, bấm "Hoàn thành": trong lúc chờ, "Hoàn thành" và "Hủy phiên" đều khóa; bấm thêm không mở hộp thoại; đúng 1 request `complete`.<br>- Gửi báo cáo sự cố (API không trả phiên nên trang tải lại): trong lúc tải lại, nút "Báo cáo sự cố" khóa; đúng 1 request báo cáo.<br>- Phiên hẹn sau 1 ngày: Tab 11 lần tới "Bắt đầu"; nút có `aria-disabled="true"`, không có `disabled`. Cây trợ năng: tên "Bắt đầu", mô tả "Mở lúc …" (giờ hẹn trừ 15 phút), `disabled: true`. Enter và Space không gửi request.<br>- Link địa điểm có tên trợ năng "https://meet.google.com/… (mở trong tab mới)".<br>- S07 để trống địa điểm/link: dưới ô có cả gợi ý "Người nhận chỉ thấy sau khi chấp nhận" lẫn lỗi "Chưa nhập địa điểm hoặc link".<br>Ảnh `tc441_s07_loi_va_goi_y.png` |
+| TC442 – S06 | Đạt.<br>- Bình có 3 đánh giá: 4 sao kèm nhận xét 2 dòng từ An (gửi qua S09 ở TC439), 4 sao không nhận xét từ Chi, 5 sao từ An.<br>- S06 hiện "★ 4.333 · 3 đánh giá", đúng chuỗi `ratingAverage` của `GET /api/users/{Bình}/reviews`. Danh sách đúng thứ tự API.<br>- Mỗi dòng có hình "n sao" (`role="img"`), ngày `dd/MM/yyyy` khớp `createdAt`, tên người viết không có link. Nhận xét 2 dòng giữ xuống dòng (`white-space: pre-line`).<br>- S06 Chi: "Chưa có đánh giá".<br>- Chặn `/reviews`: cả trang là `LoadError` "Không kết nối được máy chủ…" kèm "Thử lại", không còn phần hồ sơ. Bỏ chặn rồi bấm "Thử lại" thì trang tải đủ.<br>- 360 px: `scrollWidth` 360.<br>Ảnh `tc442_s06_chan_reviews.png`, `tc442_s06_360.png` |
+| TC443 – A02 | Đạt.<br>- Danh sách mặc định "Chờ xử lý", chỉ có B1. Thẻ có mã báo cáo, mã phiên, hai người, người báo cáo, lúc gửi, lý do, `Badge` "Chờ xử lý"; không có liên hệ hay địa điểm/link.<br>- Lọc "Đã xử lý": 2 báo cáo; "Tất cả": 3.<br>- Chi tiết: đủ điện thoại và liên hệ khác của cả hai người, kỹ năng, giờ, thời lượng, hình thức, link, lúc bắt đầu, "Bấm hoàn thành trước: Nguyễn Văn An".<br>- Hộp thoại chốt hủy ghi rõ phiên được "tính vào tỉ lệ hoàn thành của cả hai bên". Ghi chú trống: "Chưa nhập ghi chú" dưới ô (gợi ý vẫn hiện), hộp thoại vẫn mở.<br>- Chốt xong: hiện "Đã chốt hủy phiên."; khung kết quả có "Đã chốt phiên: Hủy", ghi chú, "Người chốt: Quản trị viên", thời điểm; hai nút chốt biến mất.<br>- Hai tab cùng mở một báo cáo khác: tab 1 chốt hoàn thành; tab 2 chốt hủy thì nhận 409, hiện "Báo cáo đã được xử lý" rồi tải lại, thấy ghi chú của tab 1.<br>- 360 px, chế độ tối (cả chi tiết và danh sách): không cuộn ngang, tương phản tiêu đề 17.04:1.<br>Ảnh `tc443_a02_da_chot.png`, `tc443_a02_tab2_409.png`, `tc443_a02_360_toi.png`, `tc443_a02_danh_sach_360_toi.png` |
+| TC444 – A03 | Đạt.<br>- Không có dòng nào của tài khoản admin.<br>- Tìm "chi.le" (một phần email) và "Minh Chi" (một phần họ tên) đều ra đúng Chi. Lọc "Đã khóa" khi chưa khóa ai: danh sách trống.<br>- Bấm "Khóa Lê Minh Chi" rồi "Quay lại": không có request `lock`, Chi vẫn "Đang hoạt động", tiêu điểm về đúng nút vừa bấm.<br>- Xác nhận "Khóa tài khoản": `Badge` "Đã khóa", nút đổi thành "Mở khóa Lê Minh Chi".<br>- Chi đang đăng nhập (context khác) bấm "Yêu cầu": `GET /api/requests` nhận 403, trang hiện "Tài khoản đã bị khóa" kèm "Thử lại".<br>- Mở khóa Chi: hộp thoại báo trước "Tài khoản về Đang hoạt động"; xong thì thành "Đang hoạt động".<br>- Khóa rồi mở khóa Dung (chưa xác thực): hộp thoại báo trước "Chưa xác thực"; xong thì thành "Chưa xác thực".<br>- Thêm 51 tài khoản cho đủ 55 sinh viên: hiện 50 dòng và câu "Chỉ hiện 50 tài khoản mới nhất, hãy tìm để thu hẹp.".<br>- 360 px: bảng ẩn, 50 thẻ, không cuộn ngang; chế độ tối đạt.<br>Ảnh `tc444_a03_1280.png`, `tc444_chi_bi_khoa.png`, `tc444_a03_360_toi.png` |
+| TC445 – menu, chuyển hướng | Đạt.<br>- Admin đăng nhập trên S01 thì vào `/admin/skills`. Menu đúng 3 mục theo thứ tự, icon `lucide-tags`, `lucide-flag`, `lucide-users`. Gõ `/sessions/1` hay `/users/1` đều về `/admin/skills`.<br>- Sinh viên đăng nhập: menu "Hồ sơ, Kỹ năng, Gợi ý, Tìm kiếm, Yêu cầu, Phiên", như tuần 6. Gõ `/admin/reports`, `/admin/reports/1`, `/admin/users` đều về `/profile` |
+
+Hình 5.16–5.19 của báo cáo chính chụp trong cùng lượt chạy, lưu ở `docs/hinh/h5_16_s09_danh_gia.png` … `h5_19_a03_360.png`, độ phân giải 1,5×. Riêng Hình 5.19 chụp 2× và ghép hai khung 360 px cạnh nhau: danh sách dạng thẻ và hộp thoại xác nhận khóa. Lý do: lớp phủ của hộp thoại làm mờ các thẻ phía sau, chụp chung một khung thì không đọc được danh sách. Hình 6.6 vẽ lại từ `ket_qua.txt`, cùng cách Hình 6.5 của tuần 6.
 
 ## Giới hạn
 
-- **Bảy ca thủ công TC439–TC445 chưa chạy.** Giao diện tuần 7 mới được kiểm bằng `tsc`, lint và 38 ca Node, chưa chạy thật trên trình duyệt.
-- **Frontend chưa có test tự động.** Script Node chạy từ thư mục tạm, không lưu trong repo; kiểu TypeScript vẫn là lưới an toàn chính.
+- **Bảy ca thủ công chạy bằng Chrome headless do script điều khiển**, chưa bấm tay trên trình duyệt thật. Trợ năng mới kiểm qua cây Accessibility của Chrome, chưa thử với trình đọc màn hình thật.
+- **Frontend chưa có test tự động.** Script Node và script kiểm thủ công chạy từ thư mục tạm, không lưu trong repo; kiểu TypeScript vẫn là lưới an toàn chính.
 - Bảng "Làm hỏng code" được chạy rải rác trong lúc làm từng bước, chưa chạy lại cả bảng một lượt trên worktree riêng như tuần 6.
 - Đột biến "bỏ `@Version`" không tách riêng được: cả luồng phiên tuần 6 dựa vào nó, nên tuần 7 thay bằng đột biến "ghi báo cáo trong transaction riêng".
 - Đối chiếu D102–D115 là một lượt do chính phiên đã viết code, chưa có review độc lập.

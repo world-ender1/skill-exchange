@@ -6,17 +6,9 @@
 - spec tuần 1 (FR-08, NFR-02, mục 6.2, 6.3, đã sửa ngược ở bước 0 của tuần 7);
 - thiết kế tuần 2 (mục 3.6, 4.3, 4.7–4.10, 6.1, 6.2).
 
-Số liệu kiểm thử lấy từ lần chạy ngày 28/11/2026 ở commit `8327674` (backend không đổi từ `e807b06`). Số bảng và số hình nối tiếp bản báo cáo sau tuần 6 (`docs/tuan_6/Update báo cáo tuần 6.docx`).
+Số liệu kiểm thử lấy từ lần chạy ngày 28/11/2026 ở commit `8327674` (backend không đổi từ `e807b06`). Bảy ca thủ công chạy ngày 29/11/2026, trên code đã sửa lỗi ô nhập nhiều dòng mà lượt chạy đầu tìm ra. Số bảng và số hình nối tiếp bản báo cáo sau tuần 6 (`docs/tuan_6/Update báo cáo tuần 6.docx`).
 
 Phần chữ điền vào báo cáo (các đoạn trích dẫn và các bảng) không dùng mã quyết định, mã rà soát hay số mục của tài liệu nội bộ, theo nhận xét báo cáo tuần 5. Chỉ dùng các mã đã định nghĩa trong báo cáo: FR/NFR, G, S/A, TC. Mã D, R chỉ xuất hiện trong các ghi chú làm việc của file này.
-
-## Còn chờ trước khi đưa vào báo cáo
-
-| Việc | Chỗ trong báo cáo |
-| --- | --- |
-| Chạy 7 ca thủ công TC439–TC445 trên trình duyệt; điền cột "Kết quả" của TC443, TC444 ở Bảng 6.10 | 6.2 |
-| Chụp 4 ảnh: S09 hộp thoại đánh giá, S06 có đánh giá, A02 chi tiết báo cáo, A03 ở 360 px (tên file gợi ý ở mục 5.3 bên dưới) | Hình 5.16–5.19 |
-| Dựng Hình 6.6 từ `docs/tuan_7/kiem_thu/ket_qua.txt`, cùng cách Hình 6.5 (trích dòng kết quả của từng lớp, tô vàng 5 lớp tuần 7) | Hình 6.6 |
 
 ## Bảng đối chiếu: phần nào của tuần 7 điền vào mục nào của mẫu
 
@@ -34,8 +26,8 @@ Phần chữ điền vào báo cáo (các đoạn trích dẫn và các bảng) 
 | Bộ kiểm thử lược đồ 94 ca (D114, R53) | 6.1, 6.2 | Sửa ý đầu của 6.1 và câu đầu của 6.2 |
 | `kiem_thu/README.md` | 6.1, 6.2 | Thêm ý tuần 7; Bảng 6.10, 6.11 mới, Hình 6.6; **dời số 14 bảng của mục 6.3** |
 | Điều chỉnh so với báo cáo trước | Báo cáo tuần 7 (`Bao_cao_tuan_7.md`, mục 4) | Báo cáo chính sửa thẳng ở các mục trên |
-| Hạn chế (D115), Reputation đủ dữ liệu, điểm nhỏ đã sửa | 7.2 | Thay 4 ý, thêm 5 ý |
-| Bài học trong tuần | 7.4 | Thêm 4 ý |
+| Hạn chế (D115), Reputation đủ dữ liệu, điểm nhỏ đã sửa, kiểm thủ công tuần 7 | 7.2 | Thay 5 ý, thêm 5 ý |
+| Bài học trong tuần | 7.4 | Thêm 5 ý |
 
 **Đổi số bảng ở Chương 6.** Hai bảng mới của tuần 7 nằm cuối mục 6.2, trước mục 6.3. Vì vậy 14 bảng của mục 6.3 dời số: 6.10 → 6.12, 6.11 → 6.13, …, 6.23 → 6.25 (mỗi bảng cộng 2). Nên đổi từ số lớn về số nhỏ (6.23 trước, 6.10 sau), để một số vừa đổi không bị đổi thêm lần nữa. Phải sửa cả mọi chỗ nhắc tới các bảng này:
 - **Mục 4.3:** đoạn "Độ phức tạp" (Bảng 6.23); đoạn "Lý do chọn mẫu số của ScheduleFit" (Bảng 6.11, 6.22); đoạn "Giá trị thật và giá trị tự khai" (Bảng 6.10).
@@ -302,7 +294,7 @@ Thêm sau Hình 5.15 (trước mục 5.4):
   - gửi khi chưa chọn sao thì câu lỗi của backend hiện dưới nhóm sao, hộp thoại vẫn mở;
   - phiên do quản trị viên chốt có hộp "Quản trị viên đã chốt phiên: Hoàn thành / Hủy", kèm ghi chú và thời điểm.
 
-  Tuần này cũng sửa các điểm nhỏ còn lại từ tuần 6: mọi nút bị khóa trong lúc tải lại phiên; nút "Bắt đầu" chưa tới giờ vẫn Tab tới được để trình đọc màn hình đọc được giờ mở; link địa điểm báo "mở trong tab mới"; gợi ý dưới ô vẫn hiện khi ô báo lỗi.
+  Tuần này cũng sửa các điểm nhỏ còn lại từ tuần 6: mọi nút bị khóa trong lúc tải lại phiên; nút "Bắt đầu" chưa tới giờ vẫn Tab tới được để trình đọc màn hình đọc được giờ mở; link địa điểm báo "mở trong tab mới"; gợi ý dưới ô vẫn hiện khi ô báo lỗi. Kiểm thử thủ công còn tìm ra một lỗi có từ tuần 6 ở mọi ô nhập nhiều dòng: ô nở theo nội dung, nên một chuỗi dài không dấu cách đẩy hộp thoại rộng ra ngoài màn hình, còn 1000 ký tự làm hộp thoại cao quá màn hình, mất nút "Gửi". Đã sửa bằng một quy tắc giao diện chung: chuỗi dài được ngắt giữa chữ, quá khoảng 8 dòng thì cuộn trong ô.
 - **S06 (Hình 5.17):**
   - tải song song hồ sơ và đánh giá;
   - điểm in nguyên văn số API trả về, ví dụ "★ 4.333 · 3 đánh giá";
@@ -320,19 +312,19 @@ Thêm sau Hình 5.15 (trước mục 5.4):
 
 ![](../hinh/h5_16_s09_danh_gia.png)
 
-*Hình 5.16: Màn hình S09 – Hộp thoại đánh giá bên kia sau khi phiên hoàn thành* (chờ ảnh)
+*Hình 5.16: Màn hình S09 – Hộp thoại đánh giá bên kia sau khi phiên hoàn thành*
 
 ![](../hinh/h5_17_s06_danh_gia.png)
 
-*Hình 5.17: Màn hình S06 – Hồ sơ công khai có điểm trung bình và đánh giá nhận được* (chờ ảnh)
+*Hình 5.17: Màn hình S06 – Hồ sơ công khai có điểm trung bình và đánh giá nhận được*
 
 ![](../hinh/h5_18_a02.png)
 
-*Hình 5.18: Màn hình A02 – Chi tiết báo cáo sự cố: lý do, phiên kèm liên hệ hai bên, hai nút chốt phiên* (chờ ảnh)
+*Hình 5.18: Màn hình A02 – Chi tiết báo cáo sự cố: lý do, phiên kèm liên hệ hai bên, hai nút chốt phiên*
 
 ![](../hinh/h5_19_a03_360.png)
 
-*Hình 5.19: A03 trên màn hình rộng 360 px – danh sách tài khoản dạng thẻ, hộp thoại xác nhận khóa* (chờ ảnh)
+*Hình 5.19: A03 trên màn hình rộng 360 px – danh sách tài khoản dạng thẻ, hộp thoại xác nhận khóa*
 
 ---
 
@@ -357,7 +349,7 @@ Thêm sau các ý của tuần 6:
 > - **Luật hiển thị của giao diện:** 38 ca kiểm bằng Node cho các hàm thuần của S06, S09, A02, A03.
 > - **Kiểm tra chất lượng bộ test:** cố ý làm hỏng code 23 lần ở backend và 15 lần ở frontend.
 > - **Đối chiếu code với tài liệu:** một lượt đối chiếu code với từng quyết định triển khai của tuần 7.
-> - **Thủ công:** 7 ca trên trình duyệt: bàn phím ở nhóm sao, hai tab cùng chốt báo cáo, người bị khóa nhận 403 ở thao tác kế tiếp, màn hình rộng 360 px, chế độ tối.
+> - **Thủ công:** 7 ca, chạy trên trình duyệt Chrome do script điều khiển: bàn phím ở nhóm sao, hai tab cùng chốt báo cáo, người bị khóa nhận 403 ở thao tác kế tiếp, màn hình rộng 360 px, chế độ tối.
 
 ## 6.2. Kết quả kiểm thử (sửa câu đầu, bổ sung tuần 7)
 
@@ -372,7 +364,7 @@ Kiểm thử tuần 7: backend đạt **557/557 test** (chạy ngày 28/11/2026)
 - 6 test của lượt thực nghiệm bổ sung;
 - 54 test thêm ở tuần 7: 50 tích hợp, 4 kiểm ánh xạ Entity với bảng.
 
-Cả 38/38 ca tích hợp đều có test. Bảy ca thủ công *(điền sau khi chạy)*. Lõi matching không đổi logic so với cuối tuần 6, chỉ mở phạm vi truy cập của hàm làm tròn. Không thêm migration; không test cũ nào bị sửa.
+Cả 38/38 ca tích hợp đều có test. Bảy ca thủ công đều đạt (63 lượt kiểm, chạy ngày 29/11/2026). Lượt chạy đầu tìm ra một lỗi giao diện ở ô nhập nhiều dòng (mục 5.3); sửa xong thì chạy lại cả 7 ca. Lõi matching không đổi logic so với cuối tuần 6, chỉ mở phạm vi truy cập của hàm làm tròn. Không thêm migration; không test cũ nào bị sửa.
 
 *Bảng 6.10: Một số ca kiểm thử tiêu biểu tuần 7*
 
@@ -392,8 +384,8 @@ Cả 38/38 ca tích hợp đều có test. Bảy ca thủ công *(điền sau kh
 | TC432 | FR-08, NFR-01 | Khóa Bình khi Bình đang có token; Bình dùng token cũ; đăng nhập lại | Token cũ: 403 ngay ở request kế tiếp; đăng nhập đúng mật khẩu 403, sai mật khẩu 401 | Đạt |
 | TC433 | FR-08 | Khóa rồi mở khóa Dung (chưa xác thực email) và Bình (đã xác thực) | Dung về Chưa xác thực; Bình về Đang hoạt động, token cũ dùng lại được | Đạt |
 | TC438 | FR-08 | Khóa Bình đúng lúc Bình lưu hồ sơ (tranh chấp chắc chắn) | Lưu hồ sơ 200; tài khoản vẫn bị khóa, phần giới thiệu mới vẫn được lưu | Đạt |
-| TC443 | FR-09, NFR-08 | A02 trên trình duyệt: lọc, mở chi tiết, gửi ghi chú trống, chốt hủy, hai tab, 360 px, chế độ tối | Lỗi ghi chú dưới ô; chốt xong hiện kết quả và hai nút biến mất; tab 2 hiện lỗi 409 rồi tải lại | *(chưa chạy)* |
-| TC444 | FR-08, NFR-08 | A03: tìm theo email và tên, hủy hộp thoại, khóa Chi đang đăng nhập, mở khóa, 55 tài khoản, 360 px | Hủy hộp thoại không gửi request; Chi nhận 403 ở thao tác kế tiếp; 55 tài khoản hiện 50 dòng kèm câu nhắc; không cuộn ngang | *(chưa chạy)* |
+| TC443 | FR-09, NFR-08 | A02 trên trình duyệt: lọc, mở chi tiết, gửi ghi chú trống, chốt hủy, hai tab, 360 px, chế độ tối | Lỗi ghi chú dưới ô; chốt xong hiện kết quả và hai nút biến mất; tab 2 hiện lỗi 409 rồi tải lại | Đạt |
+| TC444 | FR-08, NFR-08 | A03: tìm theo email và tên, hủy hộp thoại, khóa Chi đang đăng nhập, mở khóa, 55 tài khoản, 360 px | Hủy hộp thoại không gửi request; Chi nhận 403 ở thao tác kế tiếp; 55 tài khoản hiện 50 dòng kèm câu nhắc; không cuộn ngang | Đạt |
 
 *Bảng 6.11: Làm hỏng code để kiểm tra bộ test (38 lần; bảng đủ ở báo cáo kiểm thử tuần 7 trong kho mã)*
 
@@ -425,7 +417,7 @@ Hình 6.6 là kết quả chạy toàn bộ kiểm thử backend ngày 28/11/202
 
 ![](../hinh/h6_6_test_tuan_7.png)
 
-*Hình 6.6: Kết quả chạy kiểm thử backend tuần 7 (trích phần kết quả của lệnh mvnw test)* (chờ ảnh)
+*Hình 6.6: Kết quả chạy kiểm thử backend tuần 7 (trích phần kết quả của lệnh mvnw test)*
 
 ---
 
@@ -445,6 +437,10 @@ Thay ý "Gói JavaScript sau khi thêm thư viện giao diện là 540 kB…":
 
 > - Gói JavaScript là 564 kB (172 kB khi nén) sau tuần 7, vượt ngưỡng cảnh báo 500 kB của Vite; chưa tách code theo trang.
 
+Thay ý "Giao diện chưa có test tự động; luật hiển thị S07–S09 kiểm bằng Node…":
+
+> - Giao diện chưa có test tự động; luật hiển thị của S06–S09, A02, A03 kiểm bằng Node, giao diện kiểm bằng trình duyệt do script điều khiển, chưa bấm tay và chưa thử với trình đọc màn hình thật.
+
 Thay ý "Vài điểm nhỏ về trợ năng và trạng thái giao diện review tìm ra…":
 
 > - Vài điểm nhỏ về trợ năng và trạng thái giao diện ở S04, S07, S08, A01 và một số component dùng chung chưa sửa, dời sang tuần 8; danh sách ở báo cáo kiểm thử tuần 7 trong kho mã, mục "Giới hạn". Các điểm ở S09 đã sửa ở tuần 7.
@@ -462,4 +458,5 @@ Thêm:
 > - Thư viện có thể "sửa giùm" dữ liệu sai mà không báo, như ô số nguyên nhận 4.5 thành 4. Trước khi chốt một quy tắc kiểm dữ liệu, nên chạy thử hành vi thật của thư viện.
 > - Hai thao tác đổi hai cột khác nhau của cùng một dòng vẫn có thể ghi đè nhau. Muốn thấy phải đọc câu SQL thật mà công cụ ánh xạ CSDL sinh ra, không chỉ đọc code Java.
 > - Khi một lần làm hỏng code không tách riêng được, nên thay bằng một cách làm hỏng khác phá đúng điều cần bảo vệ. Ở đây cách làm hỏng thay thế cho thấy test phải kiểm cả dữ liệu trong CSDL, không chỉ mã HTTP.
+> - Kiểm giao diện bằng script chỉ thấy đúng những gì script đo. Hộp thoại tràn nội dung vẫn "đạt" vì phép kiểm chỉ đo khung ngoài; xem ảnh chụp mới thấy lỗi. Sau mỗi lượt chạy nên xem lại ảnh của từng ca, rồi thêm phép đo cho chỗ vừa lộ ra.
 > - Đối chiếu cuối tuần vẫn tìm ra một câu tài liệu dùng chữ "mọi" rộng hơn cách làm thật, đúng loại câu mà bài học tuần 6 đã cảnh báo. Nên rà riêng các câu khẳng định tuyệt đối ngay lúc viết quyết định.
