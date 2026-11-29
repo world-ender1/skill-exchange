@@ -158,4 +158,11 @@
   h3 {
     @apply text-lg font-semibold;
   }
+  /* Textarea của shadcn/ui có field-sizing-content (ô nở theo nội dung), nên phải chặn cả hai chiều (TC439):
+     - chuỗi dài không dấu cách (URL) được ngắt giữa chữ, không đẩy hộp thoại, thẻ rộng ra ngoài màn hình;
+     - quá khoảng 8 dòng thì cuộn trong ô: hộp thoại không tự cuộn, cao quá màn hình là mất nút "Gửi".
+     Đặt ở đây chứ không sửa src/components/ui/textarea.tsx (kế hoạch tuần 6: không sửa tay component shadcn/ui). */
+  [data-slot="textarea"] {
+    @apply max-h-48 wrap-anywhere;
+  }
 }
