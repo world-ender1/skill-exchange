@@ -19,14 +19,14 @@ Quy ước chung:
 - Backend: test tích hợp kế thừa `IntegrationTestBase`, giả giờ bằng `MutableClock`; mỗi test có `@DisplayName("TCxxx ...")`.
 - Sau mỗi bước backend: `.\mvnw.cmd test` xanh toàn bộ. `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` rỗng (`09913ee` là commit cuối trước tuần 8). Không đổi logic của `matching/` và `evaluation/`.
 - Sau mỗi bước frontend: `npm run build`, `npm run lint` không lỗi; xem ở 360 px và ở chế độ tối.
-- Không commit `.env`, App Password của Gmail, khóa SSH.
+- Không commit `.env`, `.env.prod`, App Password của Gmail, khóa SSH.
 
 ## 1. Việc làm trước (không phải code, tự làm)
 
 | Trước bước | Việc |
 | --- | --- |
 | 0 (ngày 04/12) | Đăng ký Azure for Students bằng email trường. Có thể phải chờ duyệt hoặc nộp giấy tờ chứng minh là sinh viên |
-| 1 | Tạo một tài khoản Gmail riêng cho dự án, bật xác minh 2 bước, tạo App Password. Chỉ ghi vào `.env`, không vào repo |
+| 1 | Tạo một tài khoản Gmail riêng cho dự án, bật xác minh 2 bước, tạo App Password. Chỉ ghi vào `.env.prod`, không vào repo |
 | 2 | Biết đuôi email trường thật. Nhờ 1–2 bạn có email trường để thử đăng ký thật. Kiểm tra `ssh` chạy được (Windows 11 có sẵn) |
 | 3 | Tự điền bảng phân quyền (endpoint × 6 loại người gọi) ra giấy, theo quyết định tuần 7 bảng 5.3, tuần 6 mục 2.3 và spec 6.3, rồi mới xem ca |
 | 6 | Cài Firefox (Edge có sẵn) |
@@ -96,8 +96,8 @@ Quy ước chung:
   - `app.allowed-email-domains` đọc từ `ALLOWED_EMAIL_DOMAINS` (danh sách cách nhau bởi dấu phẩy), mặc định giữ `student.example.edu.vn`.
   - Cập nhật `.env.example`: thêm các biến mới kèm chú thích.
 - **Chốt ở bước này** (trước khi code; D120, D121):
-  - giá trị `-XX:MaxRAMPercentage`, sau khi đo bộ nhớ backend dùng trên máy dev;
-  - cách giữ hai bộ biến trên máy dev: Mailpit cho `spring-boot:run`, Gmail cho bản prod chạy thử.
+  - **Hai bộ biến (⚠6, người dùng duyệt 2026-12-04):** bản prod luôn đọc file `.env.prod` ở thư mục gốc, trên máy dev cũng như máy chủ. Mỗi service của `docker-compose.prod.yml` khai `env_file: .env.prod`; file compose không dùng `${...}`, nên `.env` của máy dev không bao giờ lọt vào bản prod, và thiếu `.env.prod` thì compose báo lỗi ngay. `.env` giữ nguyên cho `spring-boot:run` và compose dev. `.gitignore` chặn `.env.*`, trừ `.env.example`, vì dòng `.env` cũ không chặn `.env.prod`.
+  - **Bộ nhớ backend** (đo 2026-12-04 trên bản prod ở máy dev, sau 20 lần đăng nhập và 300 lệnh GET): container `backend` có `mem_limit: 512m`, JVM chạy với `-XX:MaxRAMPercentage=60`, nên heap tối đa là 308 MB. Đo được: backend 323 MiB / 512 MiB, db 61 MiB, web 22 MiB; cộng lại khoảng 410 MiB, vừa máy 1 GiB có swap 2 GB. Phải có `mem_limit`: không có nó thì phần trăm tính trên RAM cả máy, nên heap đổi theo máy (máy dev: 25% mặc định của 7.6 GB là 1.952 MB), không tái lập được. 60% chứ không 75%: phần ngoài heap (metaspace, code cache, luồng) của Spring Boot cần khoảng 150–200 MB.
 - **Test:** toàn bộ `.\mvnw.cmd test` vẫn xanh mà không đặt biến mới nào, chứng tỏ giá trị mặc định giữ đúng hành vi cũ.
 - **Tự kiểm (trên máy dev):**
   1. Tắt backend dev và `docker compose down` (để cổng 8080, 5432 trống), rồi `docker compose -f docker-compose.prod.yml up --build`, mở `http://localhost`.
@@ -118,7 +118,7 @@ Quy ước chung:
   - tường lửa (NSG) chỉ mở cổng 22, 80, 443.
 - **Trên máy ảo:**
   1. Thêm swap 2 GB, cài Docker, clone repo.
-  2. Tạo `.env` thật: `JWT_SECRET` sinh mới, `ADMIN_PASSWORD` mạnh, App Password của Gmail, `FRONTEND_URL=https://<tên miền>`, `SITE_ADDRESS`, `ALLOWED_EMAIL_DOMAINS` có đuôi email trường thật.
+  2. Tạo `.env.prod` thật: `JWT_SECRET` sinh mới, `ADMIN_PASSWORD` mạnh, App Password của Gmail, `FRONTEND_URL=https://<tên miền>`, `SITE_ADDRESS`, `ALLOWED_EMAIL_DOMAINS` có đuôi email trường thật.
   3. Chạy `docker compose -f docker-compose.prod.yml up -d --build`. Nếu build trên máy ảo bị hết RAM thì build image trên máy dev rồi chuyển sang bằng `docker save`, `ssh`, `docker load`.
 - **Dự phòng (Q1):** đến hết 06/12 mà Azure chưa duyệt thì chạy bản prod trên laptop, rồi chạy `cloudflared tunnel --url http://localhost:80`. Địa chỉ đổi mỗi lần chạy, nên mỗi lần phải sửa `FRONTEND_URL` theo.
 - **Ca (nhóm E, smoke test thủ công; TC524–TC530):**

@@ -1,0 +1,5 @@
+# Không gửi vào Docker khi build (D120): thư viện đã cài và bản build cũ của máy dev.
+# Image tự chạy npm ci và npm run build trên Linux.
+node_modules/
+dist/
+.vscode/

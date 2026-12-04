@@ -1,0 +1,60 @@
+# Bản prod (quyết định tuần 8, D120–D122): DB, backend Spring, Caddy (trang React + chuyển /api).
+#   Chạy:    docker compose -f docker-compose.prod.yml up -d --build
+#   Dừng:    docker compose -f docker-compose.prod.yml down        (dữ liệu còn trong volume)
+#   Xem log: docker compose -f docker-compose.prod.yml logs -f backend
+#
+# Mọi biến đọc từ .env.prod ở thư mục gốc (chép từ .env.example, KHÔNG commit). File này cố ý không dùng ${...}:
+# compose tự đọc file .env của máy dev để thay ${...}, mà bản prod không được dùng giá trị của máy dev.
+# Thiếu .env.prod thì compose báo lỗi ngay, không chạy với cấu hình sai.
+
+# Tên project riêng: chạy thử trên máy dev không đụng container và volume của docker-compose.yml
+# (hai file cùng thư mục nên mặc định cùng tên project).
+name: skillexchange-prod
+
+services:
+  db:
+    image: postgres:17
+    env_file: .env.prod       # POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
+    # Không có "ports": 5432 chỉ mở trong mạng nội bộ của compose, từ ngoài máy không vào được.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ để compose giữ nguyên dấu $, shell trong container tự thay bằng biến của nó.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file: .env.prod
+    environment:
+      # Ghi đè giá trị trong .env.prod: trong compose, DB là service "db", cổng 5432 của mạng nội bộ.
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    # Giới hạn bộ nhớ của container; heap của JVM là 60% con số này (Dockerfile của backend).
+    mem_limit: 512m
+    depends_on:
+      db:
+        condition: service_healthy   # chờ DB nhận kết nối rồi mới chạy Flyway
+    # Không có "ports": chỉ Caddy gọi được backend, qua mạng nội bộ.
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    env_file: .env.prod       # SITE_ADDRESS
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data       # chứng chỉ HTTPS: giữ lại để không phải xin lại mỗi lần khởi động
+      - caddy_config:/config
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

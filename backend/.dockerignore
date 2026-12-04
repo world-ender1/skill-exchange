@@ -1,0 +1,7 @@
+# Không gửi vào Docker khi build (D120): file build cũ của máy dev và file của IDE.
+# Image tự build lại file jar từ mã nguồn.
+target/
+.idea/
+*.iml
+.vscode/
+HELP.md

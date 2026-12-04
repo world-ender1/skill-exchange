@@ -1,0 +1,24 @@
+# Cấu hình Caddy của bản prod (quyết định tuần 8, D120).
+#
+# Địa chỉ trang lấy từ biến SITE_ADDRESS trong .env.prod; không đặt thì là ":80".
+#   - ":80": chỉ HTTP, dùng khi chạy thử trên máy dev (http://localhost).
+#   - Tên miền (ví dụ skillexchange.southeastasia.cloudapp.azure.com): Caddy tự xin và gia hạn chứng chỉ HTTPS,
+#     tự chuyển http:// sang https://.
+{$SITE_ADDRESS::80} {
+	# Nén phản hồi. Caddy không tự nén; gói JavaScript 564 kB chỉ còn khoảng 172 kB khi nén (D128, Q8).
+	encode zstd gzip
+
+	# API: chuyển nguyên request sang backend Spring. "backend" là tên service trong docker-compose.prod.yml.
+	# Trang và API cùng một địa chỉ nên trình duyệt không cần CORS, như proxy của Vite khi dev (D22).
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	# Còn lại là trang React. File có thật (index.html, /assets/...) thì trả file đó; đường dẫn của React Router
+	# như /sessions/1 không phải file nên trả index.html, để bấm F5 hay mở link trong thư không ra 404.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
