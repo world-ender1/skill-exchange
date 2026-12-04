@@ -3,8 +3,9 @@
 *.iml
 .vscode/
 
-# Bí mật: chỉ commit file mẫu
+# Bí mật: chỉ commit file mẫu. ".env.*" chặn cả .env.prod của bản prod (quyết định tuần 8, D121).
 .env
+.env.*
 !.env.example
 
 # Java / Maven

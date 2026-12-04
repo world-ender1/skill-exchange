@@ -9,7 +9,9 @@ spring:
     import: optional:file:../.env[.properties]
 
   datasource:
-    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    # POSTGRES_HOST (D121): máy dev không đặt nên là localhost; docker-compose.prod.yml đặt "db"
+    # (tên service của DB, trong mạng nội bộ của compose).
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
@@ -20,6 +22,7 @@ spring:
     open-in-view: false
 
   # Gửi thư xác thực (D11). Máy dev: Mailpit ở localhost:1025, không cần tài khoản.
+  # Bản prod (D121): Gmail smtp.gmail.com:587, MAIL_USERNAME là địa chỉ Gmail, MAIL_PASSWORD là App Password.
   mail:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
@@ -30,6 +33,9 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+      # Mailpit không cần (mặc định false); Gmail cần cả hai = true (D121).
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
 
 app:
   # Địa chỉ frontend để tạo link xác thực ${FRONTEND_URL}/verify-email?token=... (D5).
@@ -37,12 +43,13 @@ app:
   frontend-url: ${FRONTEND_URL}
 
   mail:
-    from: no-reply@skillexchange.local
+    # Với Gmail, đặt MAIL_FROM trùng địa chỉ tài khoản gửi, nếu không Gmail tự thay bằng địa chỉ đó (D121).
+    from: ${MAIL_FROM:no-reply@skillexchange.local}
 
   # Đuôi email trường được phép đăng ký (D9, G6). So khớp chính xác phần sau dấu @;
-  # tên miền con không tự được nhận. Đổi sang đuôi trường thật khi triển khai.
-  allowed-email-domains:
-    - student.example.edu.vn
+  # tên miền con không tự được nhận. Bản prod đặt ALLOWED_EMAIL_DOMAINS là đuôi trường thật (D121);
+  # nhiều đuôi thì cách nhau bởi dấu phẩy, Spring tự tách thành danh sách.
+  allowed-email-domains: ${ALLOWED_EMAIL_DOMAINS:student.example.edu.vn}
 
   # Tài khoản admin đầu tiên, tạo lúc khởi động nếu chưa có (D4).
   # Thiếu hoặc sai thì ứng dụng dừng lúc khởi động (AdminInitializer báo lỗi, không in mật khẩu).
