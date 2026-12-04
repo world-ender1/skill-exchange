@@ -4,7 +4,7 @@ Lập ngày 2026-11-27. Áp dụng `docs/tuan_7/Quyet_dinh_tuan_7.md`: D102–D1
 
 **Phạm vi** (spec 9, dòng tuần 7): FR-07 (đánh giá sau phiên, Reputation từ dữ liệu thật); FR-09 phần quản trị (A02); FR-08 phần còn lại (khóa/mở khóa tài khoản, A03 theo R41); spec 7.1 nhóm 5 phần đánh giá. FR-14 coi như đã đáp ứng bằng bộ lọc trạng thái của S08, S09 (D102). Đóng đợt 4b của rà soát.
 
-**Không làm tuần này:** FR-12, FR-13, FR-23 (tuần 8 nếu kịp); đo end-to-end `GET /api/matches` (tuần 8, D61); deploy (R47, đợt 5); các điểm nhỏ tuần 6 nằm ngoài file tuần này đụng tới (tuần 8, D113).
+**Không làm tuần này:** FR-12, FR-13, FR-23 (tuần 8 nếu kịp; tuần 8 chốt không làm, quyết định tuần 8, D116); đo end-to-end `GET /api/matches` (tuần 8, D61, D127); deploy (R47, đợt 5; tuần 8, D118–D122); các điểm nhỏ tuần 6 nằm ngoài file tuần này đụng tới (tuần 8, D113).
 
 **Khối lượng:** 8 API, 2 màn hình mới (A02, A03), sửa 2 màn hình (S06, S09). Tuần 6 có 12 API, 3 màn hình cộng việc chuyển giao diện.
 

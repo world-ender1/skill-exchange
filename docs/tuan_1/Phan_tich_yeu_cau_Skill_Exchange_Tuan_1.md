@@ -12,6 +12,8 @@ Dự án cá nhân | Thời gian thực hiện: 9 tuần
 
 *Cập nhật 2026-11-11:* đóng các điểm mở ở 5.5 theo quyết định tuần 5 (D52–D77): nhãn tính trên trình độ và lịch thật, nhãn 2 và nhãn 0 xét từng cặp kỹ năng, "chưa khai báo" giống nhau ở hai lớp dữ liệu (5.1); danh sách của P dùng để đo và ba bộ trọng số khi bỏ thành phần (5.2); Precision@5 nghiêm ngặt, IDCG trên tập lý tưởng, hai bản trung bình, chỉ số bao phủ mới (5.3); bảng tham số sinh dữ liệu, ba mức nhiễu, kiểm định (5.4); ví dụ tính tay nhãn (A.3); ca nhóm 4 (7.1).
 
+*Cập nhật 2026-12-04:* theo quyết định tuần 8 (D116–D132): thêm cột "Cách kiểm tra" cho bảng NFR (7, rà soát R49); khảo sát người dùng thật không làm (5.4); latency end-to-end đo qua HTTP ở tuần 8 (5.3); deploy kéo lên tuần 8, các FR "Nên có" FR-12, FR-13, FR-15, FR-16, FR-23 không làm (9).
+
 ## 1. Bối cảnh và mục tiêu
 
 Sinh viên có thể sở hữu các kỹ năng khác nhau và có nhu cầu học hỏi lẫn nhau, nhưng thường phải tìm người phù hợp thủ công qua bài đăng hoặc mạng xã hội. Skill Exchange cho phép người dùng khai báo kỹ năng có thể hướng dẫn, kỹ năng muốn học, lịch rảnh và hình thức học; hệ thống tạo danh sách ứng viên và xếp hạng mức độ phù hợp.
@@ -258,7 +260,7 @@ Nhãn xét từng cặp kỹ năng, không dùng LevelFit hay thành phần đi�
 - **Lấy trung bình NDCG@5** (D59): báo cáo hai bản. (1) Mọi người dùng đủ điều kiện, theo quy ước $IDCG@5 = 0$ ở trên. (2) Chỉ người có tập lý tưởng chứa ít nhất 2 mức nhãn khác nhau, vì người chỉ có một mức nhãn thì thứ tự nào cũng "lý tưởng" (rà soát R24); ghi số người bị loại; không còn ai thì ghi `NaN`. Chọn cấu hình và kiểm định (5.4) dùng bản (2). Precision@5 (cả bản nghiêm ngặt) và các chỉ số bao phủ lấy trung bình trên mọi người dùng đủ điều kiện.
 - **Recommendation Coverage:** Tỷ lệ người dùng đủ điều kiện có ít nhất một ứng viên hợp lệ sau bước lọc cứng chia cho tổng số người dùng đủ điều kiện tìm kiếm. Người dùng đủ điều kiện: `ACTIVE`, `STUDENT` và có ít nhất một kỹ năng muốn học (D60).
 - **Hai chỉ số bao phủ bổ sung** (D60), vì Coverage dễ bằng 1 với cả B0 và B1 (rà soát R27): tỷ lệ người có ít nhất 5 ứng viên trong danh sách; tỷ lệ người có ít nhất một ứng viên nhãn 2 trong danh sách (cả danh sách, không chỉ 5 đầu).
-- **Thời gian xử lý (Latency):** Thời gian trung bình để tạo và xếp hạng tối đa 5 gợi ý cho một người dùng (tính bằng mili giây). Ghi rõ cấu hình máy kiểm thử và cách đo. Đo trong bộ nhớ ở N = 1.000, có một lượt làm nóng, ghi trung bình và p95, gồm lọc, chấm điểm, xếp hạng (D61). Thời gian end-to-end của `GET /api/matches` trên DB đo ở tuần 8 (NFR-03).
+- **Thời gian xử lý (Latency):** Thời gian trung bình để tạo và xếp hạng tối đa 5 gợi ý cho một người dùng (tính bằng mili giây). Ghi rõ cấu hình máy kiểm thử và cách đo. Đo trong bộ nhớ ở N = 1.000, có một lượt làm nóng, ghi trung bình và p95, gồm lọc, chấm điểm, xếp hạng (D61). Thời gian end-to-end của `GET /api/matches?type=TWO_WAY&limit=5` qua HTTP trên DB 1.000 người đo ở tuần 8, cùng dữ liệu, cách làm nóng và định nghĩa p95 như số đo trong bộ nhớ (NFR-03; quyết định tuần 8, D127).
 
 *(Bỏ hoàn toàn chỉ số "Điểm tương thích trung bình" vì chỉ số này được đo bằng chính hàm tối ưu nên không có ý nghĩa chứng minh khoa học).*
 
@@ -292,7 +294,7 @@ Nhãn xét từng cặp kỹ năng, không dùng LevelFit hay thành phần đi�
 - **So sánh công thức ScheduleFit** (với bộ trọng số mặc định): chia cho min (mặc định, 4.3), Jaccard (chia cho số khung của hợp hai lịch), và số khung trùng có trần $\min(\text{số khung trùng}, 3)/3$. Hai công thức sau được tính lại trong module `evaluation` từ các thành phần điểm của lõi; lõi matching không đổi (D68). Báo cáo thêm Precision@5, NDCG@5 riêng cho nhóm người dùng có lịch tự khai từ 1 đến 3 khung, và tỷ lệ vị trí trong top 5 do ứng viên khai 1–3 khung chiếm, để thấy họ có được lợi không công bằng không (D70).
 - **Chọn cấu hình** (D69): theo NDCG@5 bản (2) của 5.3, trung bình trên seed 1–2, N = 500, nhiễu mặc định; chọn riêng bộ trọng số và công thức ScheduleFit; chênh dưới $10^{-9}$ thì giữ mặc định. Cấu hình đã chọn chỉ là kết quả báo cáo: trọng số và công thức mặc định của hệ thống không đổi trong tuần 5.
 - **Kiểm định** (D62): trên N = 500, nhiễu mặc định, seed 3–5, so P với B1 và với từng phương án bỏ thành phần, theo NDCG@5 và Precision@5 nghiêm ngặt của từng người: khoảng tin cậy 95% bằng bootstrap ghép cặp theo người dùng và p-value bằng kiểm định Wilcoxon theo cặp.
-- **Khảo sát người dùng thật:** Khảo sát 15–20 sinh viên chỉ là phần bổ trợ định tính nếu còn thời gian ở tuần 8–9; không phải điều kiện bắt buộc để hoàn thành MVP.
+- **Khảo sát người dùng thật:** Khảo sát 15–20 sinh viên (FR-16) chỉ là phần bổ trợ định tính, không phải điều kiện bắt buộc để hoàn thành MVP. Không làm, ghi vào phần hạn chế (quyết định tuần 8, D116).
 
 ### 5.5. Các điểm từng mở (đã chốt hết)
 
@@ -420,17 +422,17 @@ Tài khoản bị khóa hoặc chưa xác thực email không xuất hiện tron
 
 ## 7. Yêu cầu phi chức năng và kiểm thử
 
-| Mã | Yêu cầu |
-| --- | --- |
-| NFR-01 Bảo mật | Băm mật khẩu; kiểm tra đăng nhập, quyền sở hữu tài nguyên và quyền truy cập ở backend cho mọi API nhạy cảm, theo ma trận phân quyền ở mục 6.3. |
-| NFR-02 Riêng tư | Email trường chỉ dùng để xác thực danh tính sinh viên, không hiển thị trên hồ sơ công khai. Số điện thoại, liên hệ cá nhân (email cá nhân, mạng xã hội) và địa điểm/link buổi học không công khai; chỉ hiển thị cho hai bên từ khi yêu cầu được chấp nhận, và cho admin khi tra cứu vi phạm (chi tiết báo cáo sự cố, quyết định tuần 7, D108). Người nhập luôn xem lại được thông tin của chính mình: hồ sơ của tôi, địa điểm/link trong yêu cầu mình gửi (D91). |
-| NFR-03 Hiệu năng | Mục tiêu ban đầu: tạo và xếp hạng gợi ý Top-5 ≤ 2 giây trên 1.000 hồ sơ giả lập trong môi trường phát triển; ghi cấu hình máy khi đo. |
-| NFR-04 Tính đúng | Điểm thành phần và tổng điểm thuộc [0,1]; xử lý an toàn dữ liệu thiếu (không chia cho 0, không phát sinh NaN); loại bỏ ứng viên vi phạm điều kiện cứng. |
-| NFR-05 Bảo trì | Tách biệt mô-đun lọc cứng (Filtering) và chấm điểm (Ranking); tập trung cấu hình trọng số để dễ phân tích độ nhạy. |
-| NFR-06 Tái lập thực nghiệm | Dữ liệu giả lập sinh theo quy tắc cố định với random seed; chạy lại cùng seed cho cùng kết quả. |
-| NFR-07 Khả năng triển khai | Người khác dựng được hệ thống từ mã nguồn theo hướng dẫn; CSDL chạy bằng `docker compose up`, cấu hình bí mật lấy từ biến môi trường. |
-| NFR-08 Tương thích nền tảng | Giao diện chạy trên phiên bản mới của Chrome, Edge, Firefox và hiển thị được ở màn hình rộng 360 px. |
-| NFR-09 Khả năng sử dụng | Mỗi gợi ý hiển thị loại đề xuất (hai chiều/một chiều) và lý do phù hợp (kỹ năng khớp, khung giờ trùng, hình thức học). |
+| Mã | Yêu cầu | Cách kiểm tra |
+| --- | --- | --- |
+| NFR-01 Bảo mật | Băm mật khẩu; kiểm tra đăng nhập, quyền sở hữu tài nguyên và quyền truy cập ở backend cho mọi API nhạy cảm, theo ma trận phân quyền ở mục 6.3. | Test tích hợp từng API ở tuần 3–7; tuần 8 quét mọi endpoint với 6 loại người gọi và đối chiếu danh sách endpoint của ứng dụng (D123). |
+| NFR-02 Riêng tư | Email trường chỉ dùng để xác thực danh tính sinh viên, không hiển thị trên hồ sơ công khai. Số điện thoại, liên hệ cá nhân (email cá nhân, mạng xã hội) và địa điểm/link buổi học không công khai; chỉ hiển thị cho hai bên từ khi yêu cầu được chấp nhận, và cho admin khi tra cứu vi phạm (chi tiết báo cáo sự cố, quyết định tuần 7, D108). Người nhập luôn xem lại được thông tin của chính mình: hồ sơ của tôi, địa điểm/link trong yêu cầu mình gửi (D91). | Test tích hợp kiểm các khóa của response ở tuần 3–7; tuần 8 quét giá trị riêng tư trên body JSON thô của mọi API đọc (D124) và kiểm tay trên bản deploy. |
+| NFR-03 Hiệu năng | Mục tiêu ban đầu: tạo và xếp hạng gợi ý Top-5 ≤ 2 giây trên 1.000 hồ sơ giả lập trong môi trường phát triển; ghi cấu hình máy khi đo. | Đo trong bộ nhớ ở tuần 5 (D61) và qua HTTP `GET /api/matches` ở tuần 8 (D127): trung bình và p95 trên 1.000 người; đạt khi p95 không quá 2 giây. |
+| NFR-04 Tính đúng | Điểm thành phần và tổng điểm thuộc [0,1]; xử lý an toàn dữ liệu thiếu (không chia cho 0, không phát sinh NaN); loại bỏ ứng viên vi phạm điều kiện cứng. | Unit test nhóm 1–2 của 7.1, gồm test thuộc tính trên hồ sơ ngẫu nhiên (tuần 4). |
+| NFR-05 Bảo trì | Tách biệt mô-đun lọc cứng (Filtering) và chấm điểm (Ranking); tập trung cấu hình trọng số để dễ phân tích độ nhạy. | Xem xét code: lõi matching là Java thuần, tách lọc cứng, chấm điểm và trọng số thành lớp riêng (quyết định tuần 4, D34). |
+| NFR-06 Tái lập thực nghiệm | Dữ liệu giả lập sinh theo quy tắc cố định với random seed; chạy lại cùng seed cho cùng kết quả. | Unit test cùng seed cho cùng dữ liệu (tuần 5); chạy lại thực nghiệm theo seed (D64). |
+| NFR-07 Khả năng triển khai | Người khác dựng được hệ thống từ mã nguồn theo hướng dẫn; CSDL chạy bằng `docker compose up`, cấu hình bí mật lấy từ biến môi trường. | Dựng lại hệ thống từ repo sạch theo README trên một máy khác (tuần 9); bản deploy ở tuần 8 dựng theo cùng hướng dẫn (D122). |
+| NFR-08 Tương thích nền tảng | Giao diện chạy trên phiên bản mới của Chrome, Edge, Firefox và hiển thị được ở màn hình rộng 360 px. | Kiểm tay 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối, trên bản deploy (tuần 8, D128). |
+| NFR-09 Khả năng sử dụng | Mỗi gợi ý hiển thị loại đề xuất (hai chiều/một chiều) và lý do phù hợp (kỹ năng khớp, khung giờ trùng, hình thức học). | Unit test nội dung lý do phù hợp của lõi matching: kỹ năng khớp, khung giờ trùng (tuần 4); kiểm tay màn hình gợi ý S05 (tuần 6). |
 
 ### 7.1. Danh mục Unit test cốt lõi
 
@@ -503,8 +505,8 @@ Kế hoạch này thống nhất với mục 7 của proposal; proposal ghi ở 
 | 5 | Dữ liệu giả lập có nhãn, baseline B0/B1, đo Precision@5/NDCG@5/Coverage/latency, phân tích độ nhạy (FR-11). Các điểm mở ở mục 5.5 đã chốt ngày 2026-11-11 (quyết định tuần 5). Quản trị danh mục kỹ năng và quan hệ liên quan (FR-08, màn hình A01). |
 | 6 | Yêu cầu trao đổi kèm lịch đề xuất, vòng đời phiên, xác nhận hoàn thành, quyền xem liên hệ và địa điểm/link, gửi báo cáo sự cố (FR-05, FR-06, FR-09 phần người dùng). |
 | 7 | Đánh giá sau phiên và Reputation từ dữ liệu thật (FR-07); admin xử lý báo cáo sự cố (FR-09); khóa/mở khóa tài khoản (FR-08); màn hình A02, A03. Lịch sử trao đổi (FR-14) đáp ứng bằng bộ lọc trạng thái của danh sách yêu cầu và phiên (S08, S09), không làm thêm (quyết định tuần 7, D102). |
-| 8 | Tích hợp, kiểm thử phân quyền/bảo mật, sửa lỗi và đo hiệu năng; khảo sát 15–20 sinh viên nếu còn thời gian. |
-| 9 | Triển khai demo, kiểm thử cuối, tổng hợp kết quả thực nghiệm, hoàn thiện báo cáo và chuẩn bị bảo vệ. |
+| 8 | Tích hợp và kịch bản xuyên tuần; kiểm thử phân quyền và riêng tư trên mọi endpoint (NFR-01, NFR-02); sửa lỗi; đo hiệu năng end-to-end (NFR-03); deploy lên cloud (Azure) và smoke test; kiểm NFR-08 trên ba trình duyệt. Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16), ghi vào phần hạn chế (quyết định tuần 8, D116). |
+| 9 | Kiểm NFR-07 (dựng lại từ repo sạch theo hướng dẫn), kiểm thử cuối, tổng hợp kết quả thực nghiệm, hoàn thiện báo cáo và chuẩn bị bảo vệ; demo trên bản đã deploy ở tuần 8. |
 
 ## 10. Tiêu chí hoàn thành tuần 1
 

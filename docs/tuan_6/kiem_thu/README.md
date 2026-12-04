@@ -225,7 +225,7 @@ Số đo tương phản (TC302) trên code đã sửa, màu đọc bằng `getCo
 - **Frontend chưa có test tự động.** 33 ca kiểm bằng Node và script Chrome headless chạy từ thư mục tạm, không lưu trong repo; kiểu TypeScript vẫn là lưới an toàn chính. Kiểm thủ công chỉ đọc thuộc tính DOM (`role`, `aria-*`, `aria-describedby`), chưa thử bằng trình đọc màn hình thật.
 - "Tắt backend" ở TC307 giả bằng cách cho request thất bại ngay tại trình duyệt, không tắt máy chủ thật (khi tắt thật, proxy của Vite trả lỗi khác, trang vẫn đi vào cùng nhánh lỗi tải). TC357 giả đồng hồ bằng cách thay `Date` của trang.
 - Chế độ dev chạy React `StrictMode`: mỗi effect chạy hai lần nên mỗi lần mở trang có thể có hai request giống nhau; bản build không có.
-- Gói JavaScript 540 kB (gzip 166 kB) vượt ngưỡng cảnh báo 500 kB của Vite; chưa tách code theo trang (xem lại khi deploy, tuần 8).
+- Gói JavaScript 540 kB (gzip 166 kB) vượt ngưỡng cảnh báo 500 kB của Vite; chưa tách code theo trang (xem lại khi deploy, tuần 8). Tuần 8 chốt không tách, ghi thời gian tải trang đầu trên URL thật (quyết định tuần 8, D128).
 - Viền ô nhập ở chế độ tối đạt 3.74:1 so với nền thẻ (cách đo của kế hoạch bước 1) nhưng chỉ 2.66:1 so với nền bên trong ô (`dark:bg-input/30` của shadcn/ui).
 - Hai ca song song (TC334, TC349) không ép được lần nào cũng tranh chấp; ba test D90, D93, D94 tạo tranh chấp chắc chắn bằng kết nối JDBC giữ khóa.
 - Không chặn yêu cầu, phiên chồng giờ (D96, Q6).

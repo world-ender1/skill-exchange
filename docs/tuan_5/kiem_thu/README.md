@@ -184,10 +184,10 @@ TC262–TC264 chạy bằng Chrome headless điều khiển qua DevTools Protoco
 - Frontend chưa có test tự động. A01 kiểm bằng một script chạy một lần, script không lưu trong repo. Ở frontend, kiểu TypeScript là lưới an toàn duy nhất.
 - D71 xét `git status` của `backend/`, nên file bị `.gitignore` không được tính, kể cả `target/classes`. Sửa code, biên dịch, rồi trả mã nguồn về mà không biên dịch lại thì giai đoạn báo cáo vẫn chạy với lớp đã biên dịch từ code đã sửa. Cách chạy của D71 luôn `.\mvnw.cmd -q compile` trước nên tránh được, nhưng chương trình không tự kiểm.
 - Vi phạm `UNIQUE` khi thêm cùng tên đúng một lúc có test nhưng không ép được tranh chấp xảy ra mỗi lần; đổi tên cùng lúc chỉ kiểm bằng đọc code.
-- Hai tình huống đồng thời D74 không bảo đảm (review độc lập; chấp nhận vì chỉ có một admin, xem lại ở tuần 8): "Rust" và "rust" thêm cùng lúc có thể cùng nhận 201, vì `UNIQUE` của DB phân biệt hoa thường và D74 chọn không thêm migration; đổi nhóm một kỹ năng và thêm quan hệ cho nó cùng lúc có thể tạo quan hệ khác nhóm, DB không có ràng buộc chặn.
+- Hai tình huống đồng thời D74 không bảo đảm (review độc lập; chấp nhận vì chỉ có một admin, xem lại ở tuần 8; tuần 8 giữ cả hai là hạn chế, quyết định tuần 8, D130): "Rust" và "rust" thêm cùng lúc có thể cùng nhận 201, vì `UNIQUE` của DB phân biệt hoa thường và D74 chọn không thêm migration; đổi nhóm một kỹ năng và thêm quan hệ cho nó cùng lúc có thể tạo quan hệ khác nhóm, DB không có ràng buộc chặn.
 - Độ dài tên đếm bằng `String.length()` (đơn vị UTF-16): ký tự ngoài BMP như emoji tính là 2, nên 51 emoji đã bị coi là quá 100 ký tự. Giống `fullName` (D16).
 - Tên có ký tự NUL: suy từ cách các thư viện đổi lỗi thì ra 409 "Dữ liệu xung đột" thay vì 400; chưa chạy thử.
-- So tên không phân biệt hoa thường với chữ có dấu dựa vào `LC_CTYPE` của DB (`en_US.utf8` trên máy dev); cần kiểm lại ở môi trường deploy tuần 8 (kế hoạch bước 9).
+- So tên không phân biệt hoa thường với chữ có dấu dựa vào `LC_CTYPE` của DB (`en_US.utf8` trên máy dev); cần kiểm lại ở môi trường deploy tuần 8 (kế hoạch bước 9). Tuần 8 kiểm bằng `SELECT datctype FROM pg_database WHERE datname = current_database()`, vì PostgreSQL 16 trở đi không còn `SHOW lc_ctype` (quyết định tuần 8, D119; ca TC530).
 - Hook `protect-results` so chuỗi trên cả lệnh, nên chặn nhầm cả commit message hay heredoc có tên thư mục kết quả cùng một tên lệnh ghi (gặp hai lần khi review). Cách tránh ghi ở kế hoạch bước 8.
-- Latency đo trong bộ nhớ, một seed, một máy; chưa đo end-to-end `GET /api/matches` trên 1.000 hồ sơ trong DB (tuần 8, D61).
+- Latency đo trong bộ nhớ, một seed, một máy; chưa đo end-to-end `GET /api/matches` trên 1.000 hồ sơ trong DB (tuần 8, D61; cách đo ở quyết định tuần 8, D127).
 - Chưa đo độ phủ mã (coverage).

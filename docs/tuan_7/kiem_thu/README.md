@@ -256,7 +256,7 @@ Hình 5.16–5.19 của báo cáo chính chụp trong cùng lượt chạy, lưu
 - Đối chiếu D102–D115 là một lượt do chính phiên đã viết code, chưa có review độc lập.
 - Ba điểm phòng xa của bước 6 chỉ kiểm bằng đọc code (xem "Làm hỏng code").
 - `users.created_at` theo giờ thật (D18), không theo `Clock`, nên TC430, TC431 phải chèn tài khoản bằng SQL với `created_at` ghi rõ (⚠4).
-- Gói JavaScript 564 kB (gzip 172 kB) vượt ngưỡng cảnh báo 500 kB của Vite; chưa tách code theo trang (xem lại khi deploy, tuần 8).
+- Gói JavaScript 564 kB (gzip 172 kB) vượt ngưỡng cảnh báo 500 kB của Vite; chưa tách code theo trang (xem lại khi deploy, tuần 8). Tuần 8 chốt không tách, ghi thời gian tải trang đầu trên URL thật (quyết định tuần 8, D128).
 - **Hạn chế đã chốt ở D115:**
   - điểm đánh giá là đánh giá đối tác nói chung, kể cả trong phiên một chiều;
   - admin chốt hủy thì phiên được tính vào tỉ lệ hoàn thành của cả hai bên, kể cả người đã bấm hoàn thành;
@@ -264,7 +264,7 @@ Hình 5.16–5.19 của báo cáo chính chụp trong cùng lượt chạy, lưu
   - khóa tài khoản không lưu lý do, không báo cho người bị khóa;
   - danh sách tài khoản tối đa 50 dòng, không phân trang;
   - hai lệnh khóa/mở khóa chạy chồng thì lệnh ghi sau thắng.
-- **Dời sang tuần 8 (D113):**
+- **Dời sang tuần 8 (D113; tuần 8 làm ở D125 và D129 của quyết định tuần 8):**
   - các điểm nhỏ ở S04, S07, S08, A01, `PageSkeleton`, Ctrl+B của `Sidebar`, `whitespace-nowrap` của `Badge`, biến `--chart-*`, nút "Close" của `DialogFooter`;
   - hàng đợi `GET /api/admin/reports` vẫn đọc liên hệ hai người và địa điểm/link dù `AdminReportItem` không trả ra (`ReportRow` dùng chung với chi tiết).
 - Chưa đo độ phủ mã (coverage).

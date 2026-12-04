@@ -414,7 +414,7 @@ Lược đồ trên đã được viết thành `V1__init.sql` và chạy thử 
 
 Chi tiết quy tắc của các API trên (chuẩn hóa email, độ dài mật khẩu, đăng ký lại email chưa xác thực, giới hạn 60 giây, thứ tự kiểm tra khi đăng nhập) nằm ở quyết định tuần 3, D5–D13, D25–D29 và D42.
 
-Quên mật khẩu (FR-23) thuộc mức "Nên có" nên chưa thiết kế API. Bảng `user_tokens` đã có `purpose = RESET_PASSWORD` để làm sau mà không phải đổi lược đồ.
+Quên mật khẩu (FR-23) thuộc mức "Nên có" nên chưa thiết kế API. Bảng `user_tokens` đã có `purpose = RESET_PASSWORD` để làm sau mà không phải đổi lược đồ. Đồ án không làm FR-23, ghi vào phần hạn chế (quyết định tuần 8, D116).
 
 ### 4.3. Hồ sơ và kỹ năng của tôi – `user`
 
@@ -755,7 +755,7 @@ Các nút hiện ra tùy theo trạng thái phiên và vai trò của người x
 
 ## 7. Bảng truy vết yêu cầu
 
-Cột "Kiểm thử" trỏ tới nhóm unit test ở spec mục 7.1 (N1–N5) hoặc file ca kiểm thử của tuần đó. Cột "Tuần" theo spec mục 9 (đã điều chỉnh 2026-10-29). Ô "chưa có" là phần sẽ bổ sung khi chốt tài liệu của tuần tương ứng.
+Cột "Kiểm thử" trỏ tới nhóm unit test ở spec mục 7.1 (N1–N5) hoặc file ca kiểm thử của tuần đó. Cột "Tuần" theo spec mục 9 (đã điều chỉnh 2026-10-29 và 2026-12-04). Dòng ghi "Không làm" là chức năng "Nên có" không làm trong đồ án, ghi vào phần hạn chế (quyết định tuần 8, D116).
 
 | Yêu cầu | Bảng dữ liệu | API | Màn hình | Kiểm thử | Tuần |
 | --- | --- | --- | --- | --- | --- |
@@ -771,19 +771,19 @@ Cột "Kiểm thử" trỏ tới nhóm unit test ở spec mục 7.1 (N1–N5) ho
 | FR-09 Báo cáo sự cố | `incident_reports` | `/sessions/{id}/reports` (tuần 6), `/admin/reports*` (tuần 7) | S09, A02 | N5, `tuan_6/kiem_thu`, `tuan_7/kiem_thu` | 6, 7 |
 | FR-10 Tìm kiếm, hồ sơ công khai | `users`, `user_teach_skills`, `user_learn_skills`, `user_availability` | `/users/search`, `/users/{id}` | S06, S10 | Ca riêng tư viết ở `tuan_4/kiem_thu` (quyết định tuần 4, D31) | 4 |
 | FR-11 Thực nghiệm | Không dùng bảng nghiệp vụ (chạy trong bộ nhớ) | – (module `evaluation`, chạy offline) | – | N4, `tuan_5/kiem_thu` | 5 |
-| FR-12 Lọc theo hình thức học (nên có) | – | Lọc phía giao diện trên kết quả `/matches` | S05 | chưa có | 8 nếu kịp |
-| FR-13, FR-15, FR-16 (nên có) | Chưa thiết kế | – | – | – | 8 nếu kịp |
+| FR-12 Lọc theo hình thức học (nên có) | – | Lọc phía giao diện trên kết quả `/matches` | S05 | – | Không làm (quyết định tuần 8, D116) |
+| FR-13, FR-15, FR-16 (nên có) | Chưa thiết kế | – | – | – | Không làm (quyết định tuần 8, D116) |
 | FR-14 Lịch sử trao đổi (nên có) | `exchange_requests`, `exchange_sessions` | Dùng lại `/requests`, `/sessions` (bộ lọc trạng thái) | S08, S09 | Ca của S08, S09 ở `tuan_6/kiem_thu` | 7 (đáp ứng bằng bộ lọc sẵn có, quyết định tuần 7, D102) |
-| FR-23 Quên mật khẩu (nên có) | `user_tokens` (`RESET_PASSWORD`) | Chưa thiết kế | – | – | 8 nếu kịp |
-| NFR-01 Bảo mật | `password_hash`, `user_tokens.token_hash` | JWT, kiểm tra quyền mọi API | – | `tuan_3/kiem_thu` nhóm C, N5 | 3 trở đi; kiểm thử tổng ở 8 |
-| NFR-02 Riêng tư | `email`, `phone`, `contact_info`, `location_or_link` | Liên hệ chỉ trả về trong `/me`, `/sessions/{id}` và cho admin trong `/admin/reports/{id}` (D108); địa điểm/link trả trong `/sessions/{id}`, `/admin/reports/{id}` và trong `/requests*` cho người gửi, cho người nhận sau `ACCEPTED` (D91); email trường không có trong `/users/{id}`, `/users/{id}/reviews` | S06, S08, S09, A02 | N5 | 4, 6, 7 |
-| NFR-03 Hiệu năng | – | `/matches`, module `evaluation` | – | Đo trong bộ nhớ ở tuần 5 (quyết định tuần 5, D61); end-to-end `/matches` ở tuần 8 (rà soát R30) | 5, 8 |
+| FR-23 Quên mật khẩu (nên có) | `user_tokens` (`RESET_PASSWORD`) | Chưa thiết kế | – | – | Không làm (quyết định tuần 8, D116) |
+| NFR-01 Bảo mật | `password_hash`, `user_tokens.token_hash` | JWT, kiểm tra quyền mọi API | – | `tuan_3/kiem_thu` nhóm C, N5; quét mọi endpoint với mọi loại người gọi ở `tuan_8/kiem_thu` nhóm A (quyết định tuần 8, D123) | 3 trở đi; quét ở 8 |
+| NFR-02 Riêng tư | `email`, `phone`, `contact_info`, `location_or_link` | Liên hệ chỉ trả về trong `/me`, `/sessions/{id}` và cho admin trong `/admin/reports/{id}` (D108); địa điểm/link trả trong `/sessions/{id}`, `/admin/reports/{id}` và trong `/requests*` cho người gửi, cho người nhận sau `ACCEPTED` (D91); email trường không có trong `/users/{id}`, `/users/{id}/reviews` | S06, S08, S09, A02 | N5; quét giá trị riêng tư trên mọi API đọc ở `tuan_8/kiem_thu` nhóm B (quyết định tuần 8, D124) | 4, 6, 7, 8 |
+| NFR-03 Hiệu năng | – | `/matches`, module `evaluation` | – | Đo trong bộ nhớ ở tuần 5 (quyết định tuần 5, D61); end-to-end `GET /api/matches` qua HTTP ở tuần 8 (quyết định tuần 8, D127; rà soát R30) | 5, 8 |
 | NFR-04 Tính đúng | – | Lõi matching | – | N2 | 4 |
 | NFR-05 Bảo trì | – | Tách lọc cứng và chấm điểm, trọng số tập trung | – | Xem xét code | 4 |
 | NFR-06 Tái lập thực nghiệm | – | Module `evaluation` | – | N4, `tuan_5/kiem_thu` (quyết định tuần 5, D64) | 5 |
-| NFR-07 Khả năng triển khai | `docker-compose.yml` | – | – | Dựng lại từ repo theo README | 9 |
-| NFR-08 Tương thích nền tảng | – | – | Mọi màn hình | Kiểm tra thủ công 3 trình duyệt, rộng 360 px | 8 |
-| NFR-09 Khả năng sử dụng | – | Trường lý do trong `/matches` | S05 | chưa có | 4 |
+| NFR-07 Khả năng triển khai | `docker-compose.yml`, `docker-compose.prod.yml` | – | – | Dựng lại từ repo theo README (tuần 9); bản deploy tuần 8 dựng theo cùng hướng dẫn (quyết định tuần 8, D122) | 8, 9 |
+| NFR-08 Tương thích nền tảng | – | – | Mọi màn hình | Kiểm tay trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối: `tuan_8/kiem_thu` nhóm F (quyết định tuần 8, D128) | 8 |
+| NFR-09 Khả năng sử dụng | – | Trường lý do trong `/matches` | S05 | N1–N3 (TC144 ở `tuan_4/kiem_thu`); kiểm tay S05 ở `tuan_6/kiem_thu` | 4, 6 |
 
 ## 8. Giả định thiết kế (đã chốt hết)
 

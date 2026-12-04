@@ -334,7 +334,7 @@ Nhóm này quyết định thực nghiệm có chứng minh được điều gì
 
 - **Đề xuất:** báo cáo 2 số:
   - thời gian thuật toán chạy trong bộ nhớ, cho từng phương án (FR-11);
-  - thời gian end-to-end của `GET /api/matches` trên 1.000 hồ sơ nạp vào DB (NFR-03, tuần 8, cần script seed).
+  - thời gian end-to-end của `GET /api/matches` trên 1.000 hồ sơ nạp vào DB (NFR-03, tuần 8, cần script seed; cách đo ở quyết định tuần 8, D127).
 
 ### R31 🟡 TCKQ:29 đòi p-value, Spec:239 chỉ có 5 seed. Chốt: **Bạn**
 
@@ -500,6 +500,7 @@ Nhóm này quyết định thực nghiệm có chứng minh được điều gì
 
 - **Bằng chứng:** Prop:145 và Prop:159 ghi "Deploy cloud". Spec:449 chỉ ghi "Triển khai demo", dù Spec:437 nói "thống nhất với proposal".
 - **Nếu có deploy:** thêm vào tuần 8: Dockerfile, biến môi trường, SMTP thật (Mailpit chỉ dùng khi dev), `FRONTEND_URL`.
+- **Đã chốt (2026-12-04):** có deploy, kéo lên tuần 8: Azure for Students, một máy ảo B2ats v2 chạy docker compose, gửi thư qua Gmail SMTP; dự phòng là laptop cộng Cloudflare Quick Tunnel (quyết định tuần 8, D118–D122).
 
 ### R48 🟢 Các chức năng "Nên có" (FR-12, 13, 15, 23) không có tuần làm; người dùng không có cách lấy lại mật khẩu. Chốt: Duyệt
 
@@ -594,7 +595,7 @@ Nhóm này quyết định thực nghiệm có chứng minh được điều gì
 | R43 | Mẫu số CompletionRate | Chỉ phiên đã kết thúc |
 | R44 | Đánh giá trong mentoring | Giữ nguyên, ghi vào hạn chế |
 | R46 | Dàn lại tuần 7 | A01 lên tuần 4–5, liên hệ về tuần 6 |
-| R47 | Deploy cloud | Bạn chọn |
+| R47 | Deploy cloud | Bạn chọn: Azure for Students, kéo lên tuần 8 (quyết định tuần 8, D118) |
 
 Các mục còn lại (cột "Chốt: Duyệt") sẽ làm theo đề xuất nếu bạn không phản đối.
 
@@ -617,7 +618,7 @@ Mỗi mục được chốt: sửa tài liệu mới nhất, grep và sửa ngư
 | 3 | Đã sửa 2026-11-11 | R24–R32 và các điểm mở ở Spec 5.5 (N6, C4, T3, T5, T6): tạo `docs/tuan_5/Quyet_dinh_tuan_5.md` (D52–D77); Spec 5.1–5.5, A.2, A.3, 7.1, 9; TK 3.5, 7; TCKQ §3.2; CLAUDE.md. Gợi ý ở §9 được viết từ 2026-10-29, trước quyết định C5 (2026-11-01); khi chốt, người dùng giao tiêu chí "ít ảnh hưởng nhất tới việc đã làm" (`docs/tuan_5/Can_chot_truoc_tuan_5.md`), nên vài mục khác bảng §9: **R24, R26** báo cáo hai bản (cách tính của spec giữ nguyên, thêm bản theo gợi ý; D58, D59); **R28** giữ cấu hình "Ưu tiên uy tín" và ghi rõ nó đo gì (nhánh thứ hai của gợi ý chi tiết; D67); **R31** chọn bootstrap + Wilcoxon + trung bình ± độ lệch chuẩn, giữ nguyên TCKQ:29 (D62); **R27** không sửa Prop:49, vì proposal là tài liệu đã nộp (D77). R25 giữ như gợi ý (D54). R13 (phần trùng tên kỹ năng), R41 (phần API danh mục kỹ năng) và R42 làm ở tuần 5 cùng A01 (D73–D75; TK 4.9, 6.2) |
 | 4a | Đã sửa 2026-11-18 | R33–R39: tạo D86–D96 trong `docs/tuan_6/Quyet_dinh_tuan_6.md` (kèm bảng câu báo lỗi, dạng response, bảng trạng thái × hành động); Spec 6.1–6.4, NFR-02, 7.1; TK 3.3, 3.6, 4.6–4.8, 4.10, 5.1, 5.2, 8 (G2); TC2 A19–A23 (chạy lại: 73/73); CLAUDE.md. Gợi ý ở §9 giữ nguyên, trừ **R35**: không cho người nhận thấy địa điểm/link khi yêu cầu còn `PENDING` (phương án 2 nới NFR-02, thuộc diện ngoại lệ thứ bậc nên hỏi lại; người dùng chọn giữ NFR-02, người gửi xem lại được nội dung mình nhập, D91). **R39:** không thêm CHECK `responded_at` vào DB, vì test tuần 4 `MatchesApiTest` chèn yêu cầu `ACCEPTED` không có cột này (D90) |
 | 4b | Đã sửa 2026-11-27 | R40, R41 (phần tài khoản), R44, R45, R52–R54: tạo D102–D115 trong `docs/tuan_7/Quyet_dinh_tuan_7.md` (kèm câu báo lỗi, dạng response, bảng trạng thái × hành động bổ sung); Spec 6.2, 6.3, NFR-02, 7.1, 9; TK 3.1–3.3, 3.6, 4.3, 4.7–4.10, 5.2, 6.1, 6.2, 7; bộ kiểm thử ràng buộc tuần 2 (R53: thêm 21 ca, chạy lại 94/94); quyết định tuần 5 (D76), tuần 6 (D81, D86, mục 2.3); CLAUDE.md. Hai phần "tùy chọn"/"hoặc" được hỏi riêng (kế hoạch tuần 7, Q2, Q12): **R40** không thêm CHECK `admin_note` (ca A22 chốt báo cáo không có `admin_note`); **R53** thêm ca thay vì sửa câu, và câu tuyên bố của TK 3.6 thu về đúng phạm vi đã phủ (`CHECK`, `UNIQUE`; `NOT NULL` và khóa ngoại kiểm đại diện). Khác gợi ý cũ: **R41** khóa/mở khóa bằng hai endpoint `POST .../lock`, `.../unlock` thay cho body `{status}` (Q5, D109); danh sách tài khoản chỉ gồm sinh viên (D110). Hình h3_1, h4_2, h4_3 vẽ lại khi viết báo cáo tuần 7 |
-| 5 | Chưa sửa | R47 (deploy cloud) chưa có gợi ý, cần người dùng chọn. Phần kỹ năng của R13, R41, R42 đã làm ở đợt 3 |
+| 5 | Đã sửa 2026-12-04 | R47–R50: tạo D116–D132 trong `docs/tuan_8/Quyet_dinh_tuan_8.md` (kèm bảng phân quyền endpoint × người gọi, mục 5.1); Spec 5.3, 5.4, 7 (cột "Cách kiểm tra"), 9; TK 4.2, 7; TCKQ §4; quyết định tuần 4 (D31), tuần 7 (D102, D113); kế hoạch tuần 7; ca, README kiểm thử tuần 5–7; CLAUDE.md. **R47:** người dùng chọn Azure for Students, kéo deploy lên tuần 8 để còn thời gian sửa lỗi môi trường (D118–D122). **R48** khác gợi ý cũ: các FR "Nên có" FR-12, FR-13, FR-15, FR-23 và khảo sát FR-16 không làm, ghi vào phần hạn chế (D116, D132); FR-12 không gắn vào tuần 4 (D31). **R49:** cột "Cách kiểm tra" ở spec 7; E2E làm bằng kịch bản xuyên tuần ở mức API cộng smoke test thủ công, không kiểm giao diện tự động (D126, D122); NFR-08 kiểm trên ba trình duyệt (D128); NFR-07 ở tuần 9. **R50:** giữ 409, ghi vào phần hạn chế (D131, D132). R30: end-to-end đo theo D127. Phần kỹ năng của R13, R41, R42 đã làm ở đợt 3 |
 
 ---
 
