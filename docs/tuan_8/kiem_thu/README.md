@@ -2,7 +2,7 @@
 
 Mục đích: chứng minh hệ thống chạy đúng **khi ghép các tuần lại**, và chạy được ở môi trường thật. Tuần 3–7 kiểm từng chức năng; tuần 8 kiểm theo chiều ngang: mọi endpoint với mọi loại người gọi (NFR-01), mọi API đọc với dữ liệu riêng tư (NFR-02), luồng xuyên tuần từ đăng ký tới đánh giá, thời gian phản hồi qua HTTP (NFR-03), bản deploy và ba trình duyệt (NFR-08). Ca viết trước từ tài liệu: `ca_kiem_thu.md` (TC501–TC542).
 
-File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Các mục còn lại (kết quả, làm hỏng code, đối chiếu D116–D132, kiểm thủ công, giới hạn) điền ở việc kiểm tra cuối tuần (kế hoạch tuần 8, mục 4).
+File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Hai mục "Làm hỏng code" và "Kiểm thủ công" ở cuối file điền dần sau mỗi bước, như tuần 7. Các mục còn lại (kết quả, đối chiếu D116–D132, giới hạn) điền ở việc kiểm tra cuối tuần (kế hoạch tuần 8, mục 4).
 
 ## Các file
 
@@ -107,3 +107,20 @@ Mốc để kiểm "không sửa test cũ": `git diff --diff-filter=M 09913ee HE
 | 5.11 Hồ sơ công khai không có email, số điện thoại, liên hệ | TC76, TC158, TC172, TC412 |
 
 Cả 30 mục đều có ít nhất một ca tự động. Nhóm 5 (trạng thái và quyền) được tuần 8 kiểm thêm theo chiều ngang ở TC501–TC507 (mọi endpoint) và TC513–TC516 (luồng xuyên tuần).
+
+## Làm hỏng code, test phải đỏ
+
+Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code, chạy lớp test liên quan, đọc test đỏ, trả code về nguyên văn (`git checkout` file đó, kiểm `git diff -- backend/src/main` rỗng).
+
+| Bước | Ngày | Làm hỏng | Test đỏ |
+| --- | --- | --- | --- |
+| 3 | 2026-12-05 | `SecurityConfig` bỏ quy tắc `/api/admin/**` → `hasRole("ADMIN")` | TC505: 42/84 lượt (Dung, An, Chi gọi được cả 14 endpoint admin, ví dụ #32 nhận 201 thay 403) |
+| 3 | 2026-12-05 | `AccountStatusFilter` bỏ qua tài khoản `LOCKED` | TC502: 10/60 lượt, đúng cột Em `LOCKED` của cả 10 dòng nhóm User (200 thay 403) |
+| 3 | 2026-12-05 | Thêm `GET /api/ping-lam-hong` vào `SkillController` (endpoint mới chưa có trong bảng 5.1) | TC506: "endpoint có trong ứng dụng mà thiếu trong bảng 5.1: [GET /api/ping-lam-hong]" (thêm ngoài kế hoạch, để chứng minh cơ chế bắt endpoint quên phân quyền) |
+| 3 | 2026-12-05 | Thêm `phone` vào `PublicProfileResponse` | TC508, TC509: "GET /api/users/1 lộ 0911222333" |
+
+## Kiểm thủ công
+
+| Ca | Ngày | Cách chạy | Kết quả |
+| --- | --- | --- | --- |
+| TC512 | 2026-12-05 | `.\mvnw.cmd -q test "-Dtest=AdminReportApiTest#tc419*+tc420*" "-Dlogging.level.org.hibernate.SQL=DEBUG"`, trước và sau khi sửa `IncidentReportRepository` (D125); lọc các câu `select ... from incident_reports ... join users` trong log | **Trước:** câu danh sách (`where (? is null or ir1_0.status=?) order by ...`) đọc `u2_0.phone`, `u2_0.contact_info`, `u3_0.phone`, `u3_0.contact_info`, `es1_0.location_or_link`. **Sau:** câu danh sách có `cast(null as varchar)` ở đúng 5 vị trí đó và không đọc cột nào trong năm cột; câu chi tiết (`where ir1_0.id=?`) vẫn đọc đủ năm cột. TC419, TC420 xanh. **Đạt** |
