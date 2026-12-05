@@ -134,6 +134,8 @@ Quy ước chung:
 
 ### Bước 3 – Quét phân quyền và riêng tư (07/12; NFR-01, NFR-02)
 
+**Trạng thái:** **Xong ngày 2026-12-05.** TC501–TC511 xanh ngay lần chạy đầu (`PermissionMatrixTest` 368 lượt, `PrivacySweepTest` 4); TC512 đạt (log SQL ở README kiểm thử). Bốn lần làm hỏng code đều làm test đỏ, ghi ở README kiểm thử. Cả bộ test xanh: 55 lớp, 931 test (chạy theo nhóm lớp vì máy dev thiếu RAM khi chạy một lượt). Khác kế hoạch: `PermissionWorld` ghi tài khoản và hồ sơ bằng SQL, lấy vé từ `JwtTokenService` thay vì gọi API (dữ liệu giống `ExchangeTestData`; yêu cầu, phiên, báo cáo vẫn dựng qua API), để `PermissionMatrixTest` còn khoảng 80 giây thay vì 166 giây. `CatalogSnapshots` (file mới) mở `CatalogSnapshot` cho package `common`, vì D117 không cho sửa file test cũ.
+
 - **Tạo** trong `backend/src/test/java/com/skillexchange/common/`:
   - `PermissionMatrixTest`: `@ParameterizedTest` chạy trên bảng endpoint × {khách, `PENDING_VERIFICATION`, `LOCKED`, chủ sở hữu, sinh viên khác, `ADMIN`} → mã HTTP mong đợi. Thêm một test đọc mọi endpoint từ `RequestMappingHandlerMapping` của Spring rồi so với bảng: endpoint nào không có trong bảng thì đỏ.
   - `PrivacySweepTest`: dữ liệu mẫu có giá trị dễ nhận ra (số điện thoại, liên hệ, email trường, địa điểm/link). Người thứ ba, và người nhận khi yêu cầu còn `PENDING`, gọi mọi API GET họ được phép gọi. Body JSON thô không được chứa các chuỗi đó. Admin chỉ thấy chúng ở `GET /api/admin/reports/{id}` (D108).
