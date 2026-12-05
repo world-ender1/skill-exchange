@@ -149,6 +149,8 @@ Quy ước chung:
 
 ### Bước 4 – Kịch bản xuyên tuần (08/12)
 
+**Trạng thái:** **Xong ngày 2026-12-05.** `scenario/ScenarioTest`: TC513–TC516 xanh. Lần chạy đầu TC514 đỏ ở bước mở khóa (`PENDING_VERIFICATION` thay `ACTIVE`): code đúng theo R06, nhưng `TestAccounts.activeStudent` không đặt `email_verified_at`. Người dùng chốt ⚠9 của ca: tài khoản `ACTIVE` của dữ liệu mẫu coi như đã xác thực email; TC514 đặt cột này cho An và Bình, assert giữ nguyên. Làm hỏng `MatchingDataRepository` (bỏ đọc `reviews`) → TC513 đỏ, ghi ở README kiểm thử.
+
 - **Tạo** `backend/src/test/java/com/skillexchange/scenario/ScenarioTest`. Mỗi kịch bản là một test dài, dựng dữ liệu qua API, giả giờ bằng `MutableClock`:
 
   | Mã | Kịch bản |

@@ -33,7 +33,7 @@ Khi các nguồn khác nhau, nguồn mới hơn đúng: quyết định tuần 8
 
 ## Dữ liệu mẫu dùng chung
 
-**Người dùng, mốc giờ, yêu cầu, phiên:** như ca kiểm thử tuần 7 (dựng bằng `ExchangeTestData`).
+**Người dùng, mốc giờ, yêu cầu, phiên:** như ca kiểm thử tuần 7 (dựng bằng `ExchangeTestData`). Tài khoản `ACTIVE` của dữ liệu mẫu coi như đã xác thực email: ca nào phụ thuộc `email_verified_at` (như mở khóa, D109, R06) thì đặt cột này cho các tài khoản đó khi dựng dữ liệu, như `AdminUserApiTest` của tuần 7 (⚠9).
 
 | Tên | Dạy (trình độ) | Muốn học (mục tiêu) | Liên hệ |
 | --- | --- | --- | --- |
@@ -193,3 +193,4 @@ Bước 0 (tài liệu) không có ca.
 | ⚠6 | Máy dev cần hai bộ biến (Mailpit cho dev, Gmail cho bản prod chạy thử) | TC523 | Chốt ở Bước 1 (D121), trước khi code bước đó |
 | ⚠7 | Dữ liệu mẫu tuần 7 dùng liên hệ "0901000001", "Zalo: An", dễ trùng với dữ liệu khác khi so chuỗi con | TC508–TC511 | Nhóm B đặt dấu hiệu riêng bằng `PUT /api/me` (bảng "Dấu hiệu riêng tư"), không sửa `ExchangeTestData` (D117) |
 | ⚠8 | Một số dòng của bảng phân quyền đổi danh mục kỹ năng, mà `TRUNCATE users` không xóa danh mục | TC505, TC516 | Test khôi phục danh mục sau khi chạy và kiểm danh mục giống hệt trước (D123) |
+| ⚠9 | Phát hiện ở Bước 4 (2026-12-05), khi TC514 đỏ ở lần chạy đầu. `TestAccounts.activeStudent` chỉ đổi `status` sang `ACTIVE` bằng SQL, `email_verified_at` vẫn NULL, nên mở khóa Bình trả `PENDING_VERIFICATION`. Code đúng theo R06; dữ liệu mẫu lệch thực tế | TC514 | **Người dùng chốt 2026-12-05:** tài khoản `ACTIVE` của dữ liệu mẫu coi như đã xác thực email. TC514 đặt `email_verified_at` cho An và Bình khi dựng dữ liệu; assert giữ nguyên, `ExchangeTestData` không sửa (D117) |

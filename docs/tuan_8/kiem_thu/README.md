@@ -118,6 +118,7 @@ Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code
 | 3 | 2026-12-05 | `AccountStatusFilter` bỏ qua tài khoản `LOCKED` | TC502: 10/60 lượt, đúng cột Em `LOCKED` của cả 10 dòng nhóm User (200 thay 403) |
 | 3 | 2026-12-05 | Thêm `GET /api/ping-lam-hong` vào `SkillController` (endpoint mới chưa có trong bảng 5.1) | TC506: "endpoint có trong ứng dụng mà thiếu trong bảng 5.1: [GET /api/ping-lam-hong]" (thêm ngoài kế hoạch, để chứng minh cơ chế bắt endpoint quên phân quyền) |
 | 3 | 2026-12-05 | Thêm `phone` vào `PublicProfileResponse` | TC508, TC509: "GET /api/users/1 lộ 0911222333" |
+| 4 | 2026-12-05 | `MatchingDataRepository.findRatingsReceived` trả map rỗng, không đọc `reviews` | TC513: "(6) Reputation của Bình" khác 0.7 × (5 − 1) / 4 + 0.3 × 1; TC514–TC516 vẫn xanh |
 
 ## Kiểm thủ công
 
