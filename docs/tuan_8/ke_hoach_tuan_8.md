@@ -166,6 +166,8 @@ Quy ước chung:
 
 ### Bước 5 – NFR-03 đo end-to-end (08–09/12; D61, Q6)
 
+**Trạng thái:** **Xong ngày 2026-12-05.** TC517–TC520 xanh; ba lần làm hỏng code đều làm test đỏ (README kiểm thử). TC521: lượt đo `thuc_nghiem/ket_qua/2026-12-05_nfr03_e2e/`, trung bình 29.253 ms, p95 43.133 ms, đạt NFR-03. Số ở `docs/ket_qua.md` bảng 15.
+
 - **Tạo** trong `backend/src/test/java/com/skillexchange/perf/`. Đặt ở thư mục test để công cụ không vào file jar của ứng dụng, và module `evaluation` vẫn không chạm DB hay mạng (D71).
   - `PerfSeedWriter`: gọi `SyntheticDataGenerator.generate(1000, 3, nhiễu mặc định)`, ghi ra file SQL nạp 1.000 sinh viên `ACTIVE` với giá trị tự khai. Kỹ năng ánh xạ theo **tên**, vì mã kỹ năng của `evaluation.SkillCatalog` không khớp id trong DB. Mọi người dùng chung một mật khẩu, chỉ dùng cho DB đo.
   - `PerfMain`:

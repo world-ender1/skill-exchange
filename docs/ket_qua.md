@@ -311,3 +311,24 @@ Nguồn: `thuc_nghiem/ket_qua/2026-11-14_bao-cao/per_user.csv`, tính bằng `th
 | `P_sf_tran3` − `P` | P@5 nghiêm ngặt | 1091 | 0.0273 | [0.0213, 0.0334] | < 0.0001 | 0.0307 (< 0.0001) / 0.0254 (< 0.0001) / 0.0258 (< 0.0001) |
 | `P_w_lich` − `P` | NDCG@5 | 1091 | 0.0032 | [-0.0003, 0.0067] | 0.0916 | 0.0058 (0.1128) / 0.0017 (0.6254) / 0.0021 (0.4183) |
 | `P_w_lich` − `P` | P@5 nghiêm ngặt | 1091 | 0.0015 | [-0.0037, 0.0073] | 0.6004 | 0.0027 (0.5847) / 0.0022 (0.6056) / -0.0005 (0.9066) |
+
+## Tuần 8: NFR-03 đo end-to-end (D127)
+
+- **Code:** commit `6e9b0a9` (công cụ đo ở `backend/src/test/java/com/skillexchange/perf/`; lúc chạy `backend/` không có thay đổi chưa commit, theo `README.md` của lượt chạy).
+- **Lượt chạy:** `thuc_nghiem/ket_qua/2026-12-05_nfr03_e2e/`. Chạy 170.0 giây, gồm cả đăng nhập 1.000 người (`README.md`, `log.txt` của lượt chạy).
+- **Máy:** cùng máy dev với lượt báo cáo tuần 5 (CPU Intel64 Family 6 Model 154 Stepping 3; RAM 15.7 GB; Java 21.0.12.1+1-LTS); PostgreSQL 17.11 trong Docker; backend và DB cùng chạy trên máy này.
+- **Dữ liệu:** DB `skillexchange_perf` nạp bằng `PerfSeedWriter` từ `SyntheticDataGenerator.generate(1000, 3, mac_dinh)`, cùng dữ liệu với bảng 7. DB nhận giá trị tự khai; không có phiên hay đánh giá nên Reputation = 0.5.
+- **Cách đo:** `GET /api/matches?type=TWO_WAY&limit=5` qua HTTP tới backend thật; một lượt làm nóng cho cả 1.000 người (không ghi), rồi K = 1000 lượt, mỗi người một lần, đơn luồng. p95 theo thứ hạng gần nhất, cùng định nghĩa với bảng 7 (D61). Mọi lời gọi trả 200.
+
+### 15. Latency end-to-end so với trong bộ nhớ (D127, NFR-03)
+
+Nguồn: `thuc_nghiem/ket_qua/2026-12-05_nfr03_e2e/metrics.csv` · commit `6e9b0a9` · ngày 2026-12-05. Dòng "trong bộ nhớ" chép từ bảng 7 (`P`).
+
+| Cách đo | Trung bình (ms) | p95 (ms) | Số người đo |
+| --- | --- | --- | --- |
+| Trong bộ nhớ, chỉ lõi matching (bảng 7, `P`) | 1.258 | 2.799 | 1000 |
+| End-to-end qua HTTP (`P_e2e`) | 29.253 | 43.133 | 1000 |
+
+- **NFR-03 đạt:** p95 43.133 ms, dưới ngưỡng 2 giây (2000 ms).
+- Phần chênh (trung bình 27.995 ms, p95 40.334 ms) là chi phí của HTTP, Spring Security, đọc DB và chuyển JSON. Lõi matching chỉ chiếm khoảng 4% thời gian trung bình (1.258 / 29.253).
+- Hạn chế (D132): một seed, một máy, đơn luồng, backend và DB cùng máy, không có lịch sử phiên và đánh giá; không đo tải đồng thời.

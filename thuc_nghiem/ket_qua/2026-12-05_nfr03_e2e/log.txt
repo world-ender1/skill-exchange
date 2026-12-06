@@ -1,0 +1,15 @@
+18:53:45 Bắt đầu đo NFR-03 end-to-end: GET /api/matches?type=TWO_WAY&limit=5 trên http://localhost:8080, 1000 người (seed 3, nhiễu mac_dinh)
+18:53:56 Đã đăng nhập 100/1000 người
+18:54:09 Đã đăng nhập 200/1000 người
+18:54:20 Đã đăng nhập 300/1000 người
+18:54:30 Đã đăng nhập 400/1000 người
+18:54:41 Đã đăng nhập 500/1000 người
+18:54:52 Đã đăng nhập 600/1000 người
+18:55:03 Đã đăng nhập 700/1000 người
+18:55:14 Đã đăng nhập 800/1000 người
+18:55:24 Đã đăng nhập 900/1000 người
+18:55:35 Đã đăng nhập 1000/1000 người
+18:56:06 Xong lượt làm nóng: 1000 lời gọi, tổng total (số ứng viên hai chiều) = 91922
+18:56:35 Xong lượt đo: 1000 lời gọi, mọi lời gọi trả 200
+18:56:35 Kết quả: trung bình 29.253 ms, p95 43.133 ms (K = 1000)
+18:56:35 p95 không quá 2000 ms (ngưỡng NFR-03): có
