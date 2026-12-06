@@ -177,9 +177,10 @@ function Sidebar({
           }
           side={side}
         >
+          {/* Chữ ẩn nhưng trình đọc màn hình đọc ra khi mở menu dưới 768 px: dịch từ bản tiếng Anh của CLI (TC542). */}
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>Menu</SheetTitle>
+            <SheetDescription>Các trang của ứng dụng.</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
