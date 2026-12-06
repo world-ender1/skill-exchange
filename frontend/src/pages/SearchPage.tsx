@@ -128,7 +128,11 @@ export function SearchPage() {
                       {user.teachSkills.length === 0
                         ? <span className="text-muted-foreground">chưa khai báo</span>
                         : user.teachSkills.map((s) => (
-                          <Badge key={s.skillName} variant="secondary">{s.skillName} ({s.level})</Badge>
+                          // Tên kỹ năng do admin nhập, dài tới 100 ký tự: Badge mặc định một dòng, cao cố định nên
+                          // bị cắt. Cho xuống dòng, kể cả giữa một từ rất dài (wrap-anywhere), để 360 px không cuộn ngang (TC540).
+                          <Badge key={s.skillName} variant="secondary" className="h-auto whitespace-normal wrap-anywhere">
+                            {s.skillName} ({s.level})
+                          </Badge>
                         ))}
                     </div>
                   </CardContent>
