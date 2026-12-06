@@ -111,6 +111,8 @@ Quy ước chung:
 
 ### Bước 2 – Deploy lên Azure và smoke test (06/12)
 
+**Trạng thái (2026-12-07):** hướng dẫn deploy đã viết vào `README.md` theo D118–D122, nhưng **chưa chạy trên máy ảo**. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit.
+
 - **Tạo máy ảo:**
   - B2ats v2, Ubuntu LTS, ở vùng gần Việt Nam nhất trong các vùng tài khoản sinh viên được phép;
   - đăng nhập bằng khóa SSH, không dùng mật khẩu;
