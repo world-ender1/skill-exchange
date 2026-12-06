@@ -235,7 +235,8 @@ function SkillListEditor(props: EditorProps) {
               skills={catalog}
               value={newSkillId}
               onChange={setNewSkillId}
-              ariaLabel="Chọn kỹ năng để thêm"
+              // Hai thẻ cùng trang nên tên trợ năng phải nói rõ danh sách nào (kế hoạch tuần 8, bước 7, TC535).
+              ariaLabel={`Chọn kỹ năng để thêm vào: ${title}`}
               placeholder={full ? 'Đã đủ 10 kỹ năng' : 'Chọn kỹ năng…'}
               disabledReason={disabledReason}
               disabled={full}

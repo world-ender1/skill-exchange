@@ -284,7 +284,8 @@ function CategoryCard({ category, skills, categories, onChanged }: CategoryCardP
             <Badge variant="secondary" className="tabular-nums">{skills.length}</Badge>
           </CardTitle>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={startEdit}>
+            {/* Mỗi nhóm một nút: tên nhóm nằm trong aria-label để các nút có tên riêng (TC535), như nút "Sửa <kỹ năng>". */}
+            <Button variant="outline" size="sm" onClick={startEdit} aria-label={`Đổi tên nhóm ${category.name}`}>
               <Pencil aria-hidden="true" />
               Đổi tên nhóm
             </Button>
