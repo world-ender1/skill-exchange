@@ -2,14 +2,45 @@
 
 Mục đích: chứng minh hệ thống chạy đúng **khi ghép các tuần lại**, và chạy được ở môi trường thật. Tuần 3–7 kiểm từng chức năng; tuần 8 kiểm theo chiều ngang: mọi endpoint với mọi loại người gọi (NFR-01), mọi API đọc với dữ liệu riêng tư (NFR-02), luồng xuyên tuần từ đăng ký tới đánh giá, thời gian phản hồi qua HTTP (NFR-03), bản deploy và ba trình duyệt (NFR-08). Ca viết trước từ tài liệu: `ca_kiem_thu.md` (TC501–TC542).
 
-File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Hai mục "Làm hỏng code" và "Kiểm thủ công" ở cuối file điền dần sau mỗi bước, như tuần 7. Các mục còn lại (kết quả, đối chiếu D116–D132, giới hạn) điền ở việc kiểm tra cuối tuần (kế hoạch tuần 8, mục 4).
+File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Hai mục "Làm hỏng code" và "Kiểm thủ công" điền dần sau mỗi bước, như tuần 7. Các mục kết quả, đối chiếu D116–D132 và giới hạn điền ở lượt kiểm tra cuối tuần (kế hoạch tuần 8, mục 4). Lượt đầu chạy ngày 2026-12-07 cho mọi phần không cần máy chủ. **Chưa xong:** deploy và smoke test (Bước 2, TC523–TC530), NFR-08 trên ba trình duyệt (Bước 6, TC531–TC534), kiểm tay các điểm giao diện (TC535–TC540). Các ca này chạy xong thì điền vào "Kiểm thủ công" và sửa các mục liên quan.
 
 ## Các file
 
 | File | Nội dung |
 | --- | --- |
 | `ca_kiem_thu.md` | 42 ca viết từ tài liệu trước khi code (TC501–TC542) |
-| `anh/` | Ảnh của NFR-08 và các ô không đạt (D128); tạo ở Bước 6 |
+| `backend/src/test/java/com/skillexchange/common/PermissionMatrixTest.java`, `PrivacySweepTest.java`, `PermissionWorld.java` | Quét phân quyền và riêng tư (nhóm A, B); `PermissionWorld` dựng dữ liệu chung của hai lớp |
+| `backend/src/test/java/com/skillexchange/common/ConfigFromEnvTest.java` | Biến môi trường mới của D121, cả hai chiều có đặt và không đặt |
+| `backend/src/test/java/com/skillexchange/scenario/ScenarioTest.java` | Kịch bản xuyên tuần K1–K4 (nhóm C) |
+| `backend/src/test/java/com/skillexchange/perf/` | Công cụ đo NFR-03 (`PerfSeedWriter`, `PerfMain`, ...) và unit test của nó (nhóm D) |
+| `backend/src/test/java/com/skillexchange/admin/CatalogSnapshots.java` | Mở `CatalogSnapshot` của tuần 5 cho package `common`, vì D117 không cho sửa file test cũ |
+| `ket_qua.txt` | Kết quả lần chạy gần nhất: mỗi lớp test một dòng `Tests run`, cộng dòng tổng |
+| `anh/` | Ảnh của NFR-08 và các ô không đạt (D128); tạo ở Bước 6, **chưa có** |
+
+## Cách chạy lại
+
+```powershell
+# C:\DACN, Docker đang chạy; DB test tạo một lần (D39):
+docker compose up -d
+cd backend
+.\mvnw.cmd test
+
+# Máy thiếu RAM: chạy theo 5 nhóm, mỗi nhóm một lệnh ở tiền cảnh (cách đã dùng ngày 2026-12-07).
+# Ghép kết quả các nhóm tương đương một lượt cả bộ, vì mỗi lớp @SpringBootTest tự xóa DB trước mỗi test.
+.\mvnw.cmd -q test "-Dtest=com.skillexchange.matching.*Test,com.skillexchange.evaluation.*Test,com.skillexchange.perf.*Test"
+.\mvnw.cmd -q test "-Dtest=com.skillexchange.auth.*Test,com.skillexchange.user.*Test,com.skillexchange.skill.*Test,com.skillexchange.review.*Test"
+.\mvnw.cmd -q test "-Dtest=com.skillexchange.exchange.*Test,com.skillexchange.admin.*Test"
+.\mvnw.cmd -q test "-Dtest=com.skillexchange.common.*Test,com.skillexchange.scenario.*Test"
+.\mvnw.cmd -q test "-Dtest=com.skillexchange.BackendApplicationTests"
+# Cộng kết quả: đếm trong target\surefire-reports\TEST-*.xml (xóa thư mục này trước nhóm đầu)
+
+# Chỉ test của tuần 8:
+.\mvnw.cmd test "-Dtest=PermissionMatrixTest,PrivacySweepTest,ConfigFromEnvTest,ScenarioTest,com.skillexchange.perf.*Test"
+```
+
+Frontend: `cd frontend; npm run build; npm run lint`. Lượt đo NFR-03 (TC521): các bước ở Javadoc của `PerfMain`.
+
+Các dòng `ERROR` trong log lúc chạy test là **cố ý**, như tuần 7: `Application run failed` của `AdminInitializerTest` (khởi động thiếu, sai tài khoản admin để kiểm ứng dụng dừng lại), và các dòng `violates ... constraint` của test ghi dữ liệu sai để chứng minh DB tự chặn.
 
 ## Mốc trước tuần 8 (D117)
 
@@ -108,6 +139,51 @@ Mốc để kiểm "không sửa test cũ": `git diff --diff-filter=M 09913ee HE
 
 Cả 30 mục đều có ít nhất một ca tự động. Nhóm 5 (trạng thái và quyền) được tuần 8 kiểm thêm theo chiều ngang ở TC501–TC507 (mọi endpoint) và TC513–TC516 (luồng xuyên tuần).
 
+## Kết quả
+
+**948/948 test đạt** (2026-12-07, PostgreSQL 17.11, chạy theo 5 nhóm lớp như mục "Cách chạy lại"; `ket_qua.txt`). Con số gồm:
+- 557 test của mốc trước tuần 8;
+- 391 test thêm ở tuần 8: `PermissionMatrixTest` 368 lượt, `PrivacySweepTest` 4, `ConfigFromEnvTest` 2, `ScenarioTest` 4, package `perf` 13 (`PerfSeedWriterTest` 6, `LatencyStatsTest` 4, `PerfMainTest` 3).
+
+Frontend: `npm run build` và `npm run lint` không lỗi (2026-12-07, sau 9 commit sửa giao diện của Bước 7: 8 ca của D129 và chữ ẩn của menu trên điện thoại tìm ra ở TC542). Gói JavaScript chính 563.81 kB (gzip 172.10 kB), như mốc; Vite vẫn cảnh báo vượt 500 kB (không tách gói, D128).
+
+NFR-03 end-to-end (TC521): trung bình 29.253 ms, p95 43.133 ms với 1.000 người, **đạt** (ngưỡng p95 2 giây). Số ở `docs/ket_qua.md` bảng 15.
+
+Các điều kiện của cả tuần (kế hoạch tuần 8, mục 4), kiểm 2026-12-07:
+
+| Điều kiện | Kết quả |
+| --- | --- |
+| `.\mvnw.cmd test` xanh toàn bộ | 948/948 |
+| `npm run build`, `npm run lint` không lỗi | Đạt |
+| Không sửa file test đã có | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` rỗng. 15 file test mới; `ExchangeTestData`, `TestAccounts` không đổi |
+| Không đổi logic `matching/`, `evaluation/` | `git diff 09913ee HEAD` rỗng ở code chính của hai module |
+| Không thêm migration | `git diff 09913ee HEAD -- backend/src/main/resources/db` rỗng; vẫn chỉ có `V1__init.sql`, `V2__seed_skills.sql`. Bộ kiểm thử ràng buộc tuần 2 không chạy lại vì lược đồ không đổi so với mốc (94/94) |
+| Truy vết ca → test | Đủ 19/19 ca tự động (TC501–TC511, TC513–TC520), bảng dưới |
+| Làm hỏng code thì test đỏ | 9/9 lần; cả 7 lớp test mới đều có ít nhất một lần (mục "Làm hỏng code") |
+| Ca thủ công, ca lệnh | Đạt: TC512, TC521, TC522, TC541, TC542. **Chưa chạy:** TC523–TC540 (mục "Kiểm thủ công") |
+| Đối chiếu code với D116–D132 | Code khớp; D118, D122 (deploy) và D128 (trình duyệt) chưa chạy được (mục "Đối chiếu") |
+
+### Truy vết ca → test (tuần 8)
+
+| Ca | Test | Số test / lượt |
+| --- | --- | --- |
+| TC501 | `PermissionMatrixTest.tc501_publicEndpointsIgnoreToken` (4 endpoint × 6 người gọi) | 24 |
+| TC502 | `PermissionMatrixTest.tc502_userEndpoints` (10 × 6) | 60 |
+| TC503 | `PermissionMatrixTest.tc503_activeEndpoints` (7 × 6) | 42 |
+| TC504 | `PermissionMatrixTest.tc504_participantEndpoints` (10 × 6) | 60 |
+| TC505 | `PermissionMatrixTest.tc505_adminEndpoints` (14 × 6) | 84 |
+| TC506 | `PermissionMatrixTest.tc506_tableMatchesApplicationEndpoints` | 1 |
+| TC507 | `PermissionMatrixTest.tc507_blockedWritesChangeNothing` (mọi ô ghi bị chặn) | 97 |
+| TC508–TC511 | `PrivacySweepTest`, mỗi ca một test | 4 |
+| TC512 | Thủ công (log SQL) | – |
+| TC513–TC516 | `ScenarioTest`, mỗi kịch bản một test | 4 |
+| TC517 | `PerfSeedWriterTest` | 1 |
+| TC518 | `PerfSeedWriterTest` | 5 |
+| TC519 | `LatencyStatsTest` | 4 |
+| TC520 | `PerfMainTest` | 3 |
+| TC521 | Thủ công (lượt đo) | – |
+| TC522 | Lệnh (toàn bộ test) và `ConfigFromEnvTest` (D121, 2 test) | – |
+
 ## Làm hỏng code, test phải đỏ
 
 Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code, chạy lớp test liên quan, đọc test đỏ, trả code về nguyên văn (`git checkout` file đó, kiểm `git diff -- backend/src/main` rỗng).
@@ -122,6 +198,7 @@ Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code
 | 5 | 2026-12-05 | `PerfSeedWriter` ghi `trueLevel` thay `declaredLevel` | TC518 `tc518_chosenUserGetsDeclaredValues` |
 | 5 | 2026-12-05 | `LatencyStats.p95Ms` bỏ `+ 99` (lấy phần nguyên thay vì làm tròn lên) | TC519 (b): `ArrayIndexOutOfBounds` với một lần đo; TC520 đối chứng đỏ vì p95 sai |
 | 5 | 2026-12-05 | `PerfMain.run` bỏ dòng kiểm thư mục kết quả đã có | TC520 `tc520_runStopsBeforeAnyLogin`: công cụ đã gọi API |
+| 1 | 2026-12-07 | `application.yml` trả URL của DB về `localhost` ghi cứng như trước tuần 8 (bỏ `${POSTGRES_HOST:localhost}`) | `ConfigFromEnvTest.d121_serverVariablesOverrideDefaults`: mong đợi `jdbc:postgresql://db:5432/skillexchange`, nhận `...//localhost:5432/...`. Làm bù ở lượt kiểm tra cuối tuần: lớp này thêm ở Bước 1 mà chưa có lần làm hỏng nào như D117 đòi |
 
 ## Kiểm thủ công
 
@@ -129,3 +206,48 @@ Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code
 | --- | --- | --- | --- |
 | TC512 | 2026-12-05 | `.\mvnw.cmd -q test "-Dtest=AdminReportApiTest#tc419*+tc420*" "-Dlogging.level.org.hibernate.SQL=DEBUG"`, trước và sau khi sửa `IncidentReportRepository` (D125); lọc các câu `select ... from incident_reports ... join users` trong log | **Trước:** câu danh sách (`where (? is null or ir1_0.status=?) order by ...`) đọc `u2_0.phone`, `u2_0.contact_info`, `u3_0.phone`, `u3_0.contact_info`, `es1_0.location_or_link`. **Sau:** câu danh sách có `cast(null as varchar)` ở đúng 5 vị trí đó và không đọc cột nào trong năm cột; câu chi tiết (`where ir1_0.id=?`) vẫn đọc đủ năm cột. TC419, TC420 xanh. **Đạt** |
 | TC521 | 2026-12-05 | Tạo DB `skillexchange_perf`, chạy backend với `POSTGRES_DB=skillexchange_perf` cho Flyway tạo bảng, nạp file SQL của `PerfSeedWriter`, chạy `PerfMain` (các bước ở Javadoc của `PerfMain`), commit `6e9b0a9` | Thư mục `thuc_nghiem/ket_qua/2026-12-05_nfr03_e2e/` có `README.md`, `metrics.csv` (2 dòng), `per_user.csv` (1000 dòng), `log.txt`. Mọi lời gọi trả 200. Trung bình 29.253 ms, p95 43.133 ms, dưới ngưỡng 2 giây. Số đã đưa vào `docs/ket_qua.md` bảng 15, cạnh bảng 7. **Đạt** |
+| TC522 | 2026-12-07 | `.env` của máy dev không có biến mới nào của D121 (chỉ kiểm tên biến bằng `grep`, không đọc giá trị); chạy toàn bộ test theo 5 nhóm (mục "Cách chạy lại") | 948/948 đạt, gồm 557 test cũ: giá trị mặc định giữ đúng hành vi cũ. `ConfigFromEnvTest` kiểm thêm chiều có đặt biến. **Đạt** |
+| TC541 | 2026-12-07 | `grep -rn "chart" frontend/src` sau commit `09359de` | Không còn dòng nào: 5 biến `--chart-*` và 5 dòng `--color-chart-*` đã xóa khỏi `index.css`, không file nào dùng. **Đạt** |
+| TC542 | 2026-12-07 | `grep -rn "Close" frontend/src`, bỏ qua tên component và prop (`DialogClose`, `SheetClose`, `showCloseButton`, ...) | Lượt đầu còn chữ `Close` ẩn ở nút đóng của `ui/sheet.tsx`. Nút này đang bị `[&>button]:hidden` của menu trên điện thoại ẩn đi, nên chưa ai thấy. Cùng lúc tìm ra tiêu đề và mô tả ẩn của menu trên điện thoại vẫn là tiếng Anh ("Sidebar", "Displays the mobile sidebar."), mà trình đọc màn hình đọc ra khi mở menu. Đã sửa cả ba (`ec49c56`); `DialogFooter` ghi "Đóng" (`aace3ac`). Lượt sau không còn chữ "Close" nào hiện cho người dùng. **Đạt** |
+
+**Chưa chạy** (2026-12-07):
+- **TC523** (bản prod trên máy dev, gửi thư thật qua Gmail): cần `.env.prod` có App Password của Gmail. Máy dev đã có image và volume của bản prod, nên Bước 1 đã chạy thử, nhưng kết quả chưa được ghi.
+- **TC524–TC530** (smoke test trên URL thật): chưa deploy (Bước 2).
+- **TC531–TC534** (NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu): cần URL thật.
+- **TC535–TC540** (kiểm tay các điểm giao diện đã sửa ở Bước 7): code đã sửa, build và lint đạt, nhưng chưa mở trình duyệt để kiểm (cây Accessibility, Back/Forward, mạng chậm, 360 px). Có thể chạy trên máy dev, không cần URL thật.
+
+## Đối chiếu code với quyết định (D116–D132)
+
+Đối chiếu một lượt (2026-12-07), do chính phiên AI đã viết phần lớn code tuần 8 thực hiện, **không phải** review độc lập. Cách làm: đọc code và file cấu hình đã đổi từ `09913ee` (`git diff 09913ee HEAD`), so với từng câu của quyết định và mục "Chốt ở bước này" của kế hoạch.
+
+| D | Đã làm ở đâu | Kết quả |
+| --- | --- | --- |
+| D116 | Làm: kịch bản xuyên tuần, quét phân quyền và riêng tư, NFR-03 end-to-end, đóng gói, điểm nhỏ D113. Không có code nào cho FR-12, FR-13, FR-15, FR-16, FR-23, Playwright | Khớp; deploy và NFR-08 chưa xong |
+| D117 | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` rỗng; hàm dựng dữ liệu mới ở file mới (`PermissionWorld`, `CatalogSnapshots`); mỗi test có `@DisplayName("TCxxx ...")` hoặc `"D121 ..."`; mọi lớp test mới có lần làm hỏng code | Khớp, sau khi làm bù lần làm hỏng của `ConfigFromEnvTest` (2026-12-07) |
+| D118 | Chưa tạo máy ảo; `README.md` mục "Triển khai" ghi cách tạo máy B2ats v2 và phương án dự phòng | **Chưa làm** |
+| D119 | `docker-compose.prod.yml`: `postgres:17`, volume `pgdata`, không có `ports`. Hướng dẫn thêm swap 2 GB ở `README.md` | Code khớp; TC530 chưa chạy |
+| D120 | `backend/Dockerfile` (JDK 21 build bỏ test, JRE 21, `-XX:MaxRAMPercentage=60`, chạy bằng tài khoản thường); `frontend/Dockerfile` (`npm ci`, `npm run build`, Caddy); `Caddyfile` (`encode zstd gzip`, `/api/*` sang `backend:8080`, `try_files {path} /index.html`, `{$SITE_ADDRESS::80}`); compose có `name: skillexchange-prod`, `mem_limit: 512m`, `restart: unless-stopped`, `db` có healthcheck, `backend` chờ `service_healthy`, Caddy giữ chứng chỉ trong volume, chỉ `web` mở 80 và 443; hai `.dockerignore` | Khớp |
+| D121 | `application.yml`: `POSTGRES_HOST`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM`, `ALLOWED_EMAIL_DOMAINS` đều có giá trị mặc định; `env_file: .env.prod` ở cả ba service, file compose không có `${...}`; `.gitignore` chặn `.env.*` trừ `.env.example`; `.env.example` có các biến mới; không có `application-prod.yml` | Khớp |
+| D122 | `README.md` mục "Triển khai": từng bước, cập nhật bằng `git pull` rồi `up -d --build`, build trên máy dev rồi chuyển bằng `docker save`, `scp`, `docker load` (dùng file thay vì dấu `|` vì PowerShell 5.1) | Code khớp; hướng dẫn chưa chạy trên máy ảo thật |
+| D123 | `PermissionMatrixTest`: 45 dòng × 6 người gọi theo bảng 5.1, Problem Details cho 401, 403, `detail` của `LOCKED`; TC506 so với `RequestMappingHandlerMapping` theo hai chiều; TC507 kiểm lệnh ghi bị chặn không đổi dữ liệu; khôi phục danh mục bằng `CatalogSnapshots` | Khớp |
+| D124 | `PrivacySweepTest`: dấu hiệu riêng tư, kiểm trên body JSON thô, tự kiểm dấu hiệu không là chuỗi con của dữ liệu công khai; bốn phần (a)–(d) ứng với TC508–TC511 | Khớp |
+| D125 | `IncidentReportRepository`: câu danh sách thay 5 cột riêng tư bằng `CAST(NULL AS String)`, dùng chung phần FROM/JOIN với câu chi tiết; TC512 (log SQL) | Khớp |
+| D126 | `ScenarioTest` K1–K4; K1 lấy mã xác thực từ thư trong mock `JavaMailSender` | Khớp |
+| D127 | `perf/`: `PerfSeedWriter` ánh xạ kỹ năng theo tên, ghi giá trị tự khai; `PerfMain` đo `GET /api/matches?type=TWO_WAY&limit=5`, làm nóng, K = 1000, đơn luồng, dừng khi thư mục đã có; p95 theo thứ hạng gần nhất | Khớp |
+| D128 | – | **Chưa làm** (cần URL thật) |
+| D129 | 8 commit `fix(ui)` (`477e5f1` tới `aace3ac`), mỗi ca TC535–TC542 một commit, cộng `ec49c56` tìm ra ở TC542; cách sửa chốt trước ở kế hoạch Bước 7 (`63efe45`) | Code khớp; kiểm tay TC535–TC540 chưa chạy |
+| D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
+| D131 | Sửa ngược trong `04a6b44` | Khớp |
+| D132 | Danh sách hạn chế | Ghi vào báo cáo tuần 8 |
+
+## Giới hạn
+
+- **Deploy, smoke test và NFR-08 chưa chạy** (TC523–TC534). Hướng dẫn deploy ở `README.md` viết theo D118–D122, chưa thử trên máy ảo thật.
+- **Các điểm giao diện của Bước 7 mới kiểm bằng build, lint và grep**; chưa kiểm tay trên trình duyệt (TC535–TC540). Frontend vẫn không có test tự động (D132).
+- Toàn bộ test chạy theo 5 nhóm lớp, không chạy một lượt, vì máy dev thiếu RAM. Kết quả tương đương, vì mỗi lớp `@SpringBootTest` tự xóa DB trước mỗi test.
+- Đối chiếu D116–D132 là một lượt do chính phiên đã viết code, chưa có review độc lập.
+- Bảng "Làm hỏng code" chạy rải rác trong lúc làm từng bước, chưa chạy lại cả bảng một lượt.
+- NFR-03 end-to-end đo trên máy dev, một seed, đơn luồng, backend và DB cùng máy, không có lịch sử phiên và đánh giá; không đo tải đồng thời (D132).
+- Gói JavaScript 564 kB (gzip 172 kB) không tách theo trang (D128); thời gian tải trang đầu chờ đo trên URL thật (TC534).
+- Hai tình huống chạy đồng thời của D74 giữ là hạn chế (D130).
+- Chưa đo độ phủ mã (coverage).

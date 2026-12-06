@@ -83,6 +83,8 @@ Quy ước chung:
 
 ### Bước 1 – Đóng gói để deploy, chạy thử trên máy (05/12)
 
+**Trạng thái:** code xong ngày 2026-12-04 (`c3bb1a1`, `3a6df76`, `0e90b90`). TC522 đạt ngày 2026-12-07: 948/948 test xanh, `.env` của máy dev không có biến mới. TC523 (bản prod trên máy dev, gửi thư thật qua Gmail) **chưa ghi kết quả**: máy dev đã có image và volume của bản prod, nhưng README kiểm thử chưa có dòng nào cho ca này.
+
 - **Tạo:**
   - `backend/Dockerfile`: build hai giai đoạn. Giai đoạn 1 build bằng Maven wrapper, bỏ qua test; giai đoạn 2 chạy bằng JRE 21, giới hạn heap bằng `-XX:MaxRAMPercentage` (D120).
   - `frontend/Dockerfile`: build hai giai đoạn. Giai đoạn 1 chạy `npm run build` trên Node; giai đoạn 2 dùng image Caddy, chứa `dist/` và `Caddyfile`.
@@ -194,6 +196,8 @@ Quy ước chung:
 
 ### Bước 6 – NFR-08 trên URL thật (09/12)
 
+**Trạng thái (2026-12-07):** chưa làm, chờ URL thật của Bước 2.
+
 - **Kiểm** trên Chrome, Edge, Firefox; ở 1280 px và 360 px; chế độ sáng và tối; đủ 13 màn hình (S01–S10, A01–A03).
 - Ảnh lưu vào `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
 - Ghi thời gian tải trang đầu, đo bằng tab Network (Q8; cách đo ở D128).
@@ -201,6 +205,8 @@ Quy ước chung:
 - **Commit:** `docs: add week-8 browser checks`.
 
 ### Bước 7 – Điểm nhỏ giao diện còn từ D113 (09/12, dừng khi hết ngày 09/12)
+
+**Trạng thái:** **code xong ngày 2026-12-07**, đủ 6 mục của D129 (8 ca), mỗi ca một commit từ `477e5f1` tới `aace3ac`. Sau mỗi commit, `npm run build` và `npm run lint` đều không lỗi. TC541, TC542 đạt (grep). Lúc chạy TC542 tìm ra thêm chữ ẩn tiếng Anh ở menu trên điện thoại (nút "Close" của `Sheet`; tiêu đề "Sidebar" mà trình đọc màn hình đọc ra), sửa ở `ec49c56`. **Chưa kiểm tay** TC535–TC540 trên trình duyệt (360 px, chế độ tối, cây Accessibility, Back/Forward, mạng chậm). Không còn điểm nào phải ghi vào hạn chế theo Q9.
 
 - Làm theo thứ tự:
   1. S04, S07, S08, A01 (chi tiết ở README kiểm thử tuần 6, mục "Giới hạn");
@@ -245,6 +251,15 @@ Ca ở `docs/tuan_8/kiem_thu/ca_kiem_thu.md`, viết ngày 2026-12-04 sau khi ch
 Không có ca: D130 (giữ là hạn chế), D132 (hạn chế ghi vào báo cáo). Ca có ⚠ ở cuối file ca kiểm thử đã được chốt vào quyết định, trừ ⚠6 chốt ở Bước 1.
 
 ## 4. Sau bước 7 – Kiểm tra cả tuần (10/12)
+
+**Trạng thái:** lượt đầu chạy ngày 2026-12-07 cho mọi phần không cần máy chủ:
+- 948/948 test xanh;
+- build và lint đạt;
+- các phép `git diff` đều rỗng;
+- README kiểm thử có kết quả, truy vết, đối chiếu D116–D132 và giới hạn; có thêm `ket_qua.txt`;
+- `Bao_cao_tuan_8.md` đã có bản nháp.
+
+Xong Bước 2, Bước 6 và phần kiểm tay của Bước 7 thì cập nhật README kiểm thử và báo cáo.
 
 - Chạy `.\mvnw.cmd test` toàn bộ, `npm run build`, `npm run lint`. `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` phải rỗng. So số test với mốc của Bước 0.
 - Đối chiếu: D116 trở đi → file đã làm; TC → tên test hoặc ảnh.

@@ -1,0 +1,65 @@
+# Kết quả test backend tuần 8, chạy ngày 2026-12-07 trên commit ec49c56 (backend không đổi từ 6e9b0a9), máy dev, PostgreSQL 17.11 trong Docker.
+# Chạy theo 5 nhóm lớp ở tiền cảnh vì máy dev thiếu RAM (README kiểm thử, mục "Cách chạy lại"); các dòng dưới
+# tổng hợp từ backend/target/surefire-reports/TEST-*.xml của 5 lượt đó, mỗi lớp một dòng.
+
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.648 s -- in com.skillexchange.BackendApplicationTests
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 61.224 s -- in com.skillexchange.admin.AdminReportApiTest
+Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.516 s -- in com.skillexchange.admin.AdminSkillApiTest
+Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.659 s -- in com.skillexchange.admin.AdminUserApiTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.373 s -- in com.skillexchange.auth.AdminInitializerTest
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.198 s -- in com.skillexchange.auth.LoginTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.856 s -- in com.skillexchange.auth.RegistrationTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.683 s -- in com.skillexchange.auth.ResendVerificationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.528 s -- in com.skillexchange.auth.TokenValidationTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.skillexchange.auth.UserTokenTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.147 s -- in com.skillexchange.auth.VerificationTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.075 s -- in com.skillexchange.common.ActiveAccessTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in com.skillexchange.common.ConfigFromEnvTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.437 s -- in com.skillexchange.common.ErrorHandlingTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.skillexchange.common.LikePatternsTest
+Tests run: 368, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 61.809 s -- in com.skillexchange.common.PermissionMatrixTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.856 s -- in com.skillexchange.common.PrivacySweepTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.113 s -- in com.skillexchange.common.SecurityTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.434 s -- in com.skillexchange.evaluation.EvaluationMainTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.334 s -- in com.skillexchange.evaluation.ExperimentRunnerTest
+Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in com.skillexchange.evaluation.GroundTruthLabelerTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.skillexchange.evaluation.MetricSummaryTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.skillexchange.evaluation.NoiseLevelTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in com.skillexchange.evaluation.PairedStatisticsTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.066 s -- in com.skillexchange.evaluation.RankersTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.skillexchange.evaluation.RankingMetricsTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.607 s -- in com.skillexchange.evaluation.RescorerTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.198 s -- in com.skillexchange.evaluation.ResultWriterTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.skillexchange.evaluation.SimUserTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.skillexchange.evaluation.SkillCatalogTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.376 s -- in com.skillexchange.evaluation.SyntheticDataGeneratorTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.skillexchange.evaluation.WeightSetsTest
+Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.467 s -- in com.skillexchange.exchange.CreateRequestApiTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.436 s -- in com.skillexchange.exchange.ExchangeMappingTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.164 s -- in com.skillexchange.exchange.IncidentReportApiTest
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.392 s -- in com.skillexchange.exchange.RequestInboxApiTest
+Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.376 s -- in com.skillexchange.exchange.SessionLifecycleApiTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.skillexchange.matching.HardFilterTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.195 s -- in com.skillexchange.matching.LevelFitTest
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.925 s -- in com.skillexchange.matching.MatchesApiTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in com.skillexchange.matching.MatchingEngineTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.skillexchange.matching.MatchingWeightsTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.skillexchange.matching.RankingComparatorTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.skillexchange.matching.ReputationCalculatorTest
+Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in com.skillexchange.matching.ScheduleAndModeFitTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.skillexchange.matching.SkillFitTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.skillexchange.matching.SkillSimilarityTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.skillexchange.perf.LatencyStatsTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in com.skillexchange.perf.PerfMainTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.321 s -- in com.skillexchange.perf.PerfSeedWriterTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.451 s -- in com.skillexchange.review.ReviewMappingTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.233 s -- in com.skillexchange.review.SessionReviewApiTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.540 s -- in com.skillexchange.review.UserReviewsApiTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.974 s -- in com.skillexchange.scenario.ScenarioTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.326 s -- in com.skillexchange.skill.SkillCatalogTest
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.184 s -- in com.skillexchange.user.MyProfileTest
+Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.797 s -- in com.skillexchange.user.ProfileListsTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.454 s -- in com.skillexchange.user.PublicProfileTest
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.847 s -- in com.skillexchange.user.UserSearchTest
+
+TỔNG: 59 lớp, Tests run: 948, Failures: 0, Errors: 0, Skipped: 0
