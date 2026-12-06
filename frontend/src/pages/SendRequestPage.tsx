@@ -91,8 +91,10 @@ export function SendRequestPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="break-words">Gửi yêu cầu trao đổi tới {receiver.fullName}</h1>
-      {/* key: mở S07 của người khác thì React tạo lại form trống, không giữ lựa chọn của người trước. */}
-      <RequestForm key={receiver.id} data={result.data} initialType={initialType} />
+      {/* key: mở S07 của người khác thì React tạo lại form trống, không giữ lựa chọn của người trước.
+          key có cả ?type: địa chỉ đổi loại (kể cả bấm Back, Forward) thì form tạo lại với loại theo địa chỉ, vì form
+          chỉ đọc initialType một lần lúc tạo (kế hoạch tuần 8, bước 7, TC536). */}
+      <RequestForm key={`${receiver.id}-${initialType}`} data={result.data} initialType={initialType} />
     </div>
   )
 }
