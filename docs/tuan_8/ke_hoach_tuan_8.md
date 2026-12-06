@@ -208,7 +208,18 @@ Quy ước chung:
   5. biến `--chart-*`;
   6. nút "Close" của `DialogFooter`.
 - Hết ngày 09/12 mà còn điểm nào thì ghi vào phần hạn chế (Q9).
-- **Chốt ở bước này:** cách sửa của từng điểm, trước khi code điểm đó (D129).
+- **Chốt ở bước này** (2026-12-07, trước khi code; D129). Mỗi điểm một cách sửa, theo kết quả mong đợi của ca:
+
+  | Ca | Điểm | Cách sửa |
+  | --- | --- | --- |
+  | TC535 | S04 hai combobox trùng tên; A01 các nút "Đổi tên nhóm" trùng tên | S04: `ariaLabel` của ô chọn ghép tiêu đề thẻ, thành "Chọn kỹ năng để thêm vào: Kỹ năng tôi có thể dạy" và "… Kỹ năng tôi muốn học". A01: nút có `aria-label` "Đổi tên nhóm <tên nhóm>", như các nút "Sửa <tên kỹ năng>" đã có. Chữ hiện trên nút giữ nguyên, nằm ở đầu tên trợ năng |
+  | TC536 | S07 đọc `?type` một lần | `key` của form gồm cả người nhận và `?type`: địa chỉ đổi `?type` (kể cả Back, Forward) thì React tạo lại form với loại theo địa chỉ, như khi đổi người nhận. Ô đã nhập bị xóa, như khi đổi người nhận |
+  | TC537 | S08: thông báo của tab cũ; một `busyId` cho cả danh sách; "Bạn học/Bạn dạy" tính lại | (a) Thông báo ghi kèm tab đã bấm và chỉ hiện ở tab đó; `box` đổi bằng mọi cách thì xóa thông báo ngay lúc vẽ (lưu `box` trước đó trong state, cách React khuyên cho "đổi state theo prop"; không dùng `useEffect` vì luật `set-state-in-effect`). (b) `busyId` thành tập id đang chạy: thẻ nào xong thì chỉ bỏ id của thẻ đó. (c) Dùng `viewerSkills` của `sessionView.ts`, như S09 |
+  | TC538 | `PageSkeleton`: `aria-label` trên `div` không có `role` | Thêm `role="status"`, giữ `aria-busy` và `aria-label` |
+  | TC539 | Ctrl+B ẩn thanh bên từ 768 px mà không có nút mở lại | Bỏ phím tắt Ctrl+B trong `ui/sidebar.tsx`. Không hiện nút mở menu ở màn rộng: giữ bố cục tuần 6 (thanh bên luôn hiện từ 768 px), và phím tắt này là mặc định của CLI, không có trong thiết kế |
+  | TC540 | `Badge` có `whitespace-nowrap`, tên kỹ năng dài ở S10 bị cắt | Chỉ sửa badge tên kỹ năng ở S10, chỗ duy nhất `Badge` chứa chữ do người dùng nhập: thêm `h-auto whitespace-normal wrap-anywhere`. Badge trạng thái chữ ngắn, giữ một dòng |
+  | TC541 | Biến `--chart-*` màu xám do CLI sinh, không dùng | Xóa 5 biến `--chart-*` và 5 dòng `--color-chart-*` trong `index.css` |
+  | TC542 | Nút "Close" của `DialogFooter` | Đổi chữ thành "Đóng" |
 - **Ca:** TC535–TC542.
 - **Commit:** `fix(ui): ...`, mỗi điểm một commit.
 
