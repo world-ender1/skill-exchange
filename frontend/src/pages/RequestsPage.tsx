@@ -40,6 +40,7 @@ import { PageSkeleton } from '../components/PageSkeleton'
 import { TextLink } from '../components/TextLink'
 import { UserAvatar } from '../components/UserAvatar'
 import { formatDateTime, formatMode } from '../format'
+import { viewerSkills } from '../sessionView'
 
 type Box = 'received' | 'sent'
 
@@ -66,6 +67,9 @@ const STATUS_BADGE = {
 /** Kết quả của một lần bấm nút, hiện ở đầu danh sách. */
 type Feedback = { kind: 'success' | 'error'; text: string }
 
+/** Thông báo kèm tab đã bấm nút, để chỉ hiện ở đúng tab đó (TC537). */
+type BoxFeedback = Feedback & { box: Box }
+
 /**
  * S08 – Hộp yêu cầu (D95, Q10; TK 6.1). Hai tab theo tham số ?box= trên URL, nên S07 gửi xong chuyển thẳng tới
  * tab "Đã gửi" được, và nút Back của trình duyệt quay về đúng tab. Không có trang chi tiết yêu cầu riêng.
@@ -81,8 +85,19 @@ export function RequestsPage() {
 
   const [result, setResult] = useState<{ query: string; items?: RequestItem[]; error?: string } | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [busyId, setBusyId] = useState<number | null>(null)
-  const [feedback, setFeedback] = useState<Feedback | null>(null)
+  // Tập id các yêu cầu đang chờ lệnh, không phải một id: bấm nút ở hai thẻ liên tiếp thì thẻ đầu xong
+  // chỉ mở khóa thẻ đầu, thẻ sau vẫn khóa tới khi lệnh của nó xong (TC537).
+  const [busyIds, setBusyIds] = useState<ReadonlySet<number>>(new Set())
+  const [feedback, setFeedback] = useState<BoxFeedback | null>(null)
+
+  // Đổi tab bằng mọi cách (bấm tab, menu "Yêu cầu", nút Back) thì bỏ thông báo của tab cũ (TC537).
+  // Đặt state ngay lúc vẽ khi box đổi, cách React khuyên cho "đổi state theo giá trị từ ngoài"; dùng useEffect
+  // thì phải vẽ thêm một lượt còn thông báo cũ (luật set-state-in-effect của oxlint cũng cấm).
+  const [feedbackBox, setFeedbackBox] = useState<Box>(box)
+  if (feedbackBox !== box) {
+    setFeedbackBox(box)
+    setFeedback(null)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -99,8 +114,7 @@ export function RequestsPage() {
   }, [query, reloadKey])
 
   function changeBox(value: string) {
-    setFeedback(null)
-    setSearchParams({ box: value })
+    setSearchParams({ box: value }) // thông báo cũ được bỏ ở đoạn so feedbackBox phía trên
   }
 
   function changeStatus(value: string) {
@@ -108,15 +122,28 @@ export function RequestsPage() {
     setStatus(value as RequestStatus | '')
   }
 
-  /** Sau mọi lần bấm nút, thành công hay lỗi: báo kết quả rồi tải lại để thấy trạng thái mới nhất. */
+  /**
+   * Sau mọi lần bấm nút, thành công hay lỗi: báo kết quả rồi tải lại để thấy trạng thái mới nhất.
+   * `box` ở đây là tab lúc bấm nút (hàm được tạo ở lượt vẽ đó), nên lệnh xong sau khi đã đổi tab thì
+   * thông báo không hiện sang tab mới.
+   */
   function finish(next: Feedback) {
-    setFeedback(next)
+    setFeedback({ ...next, box })
     setReloadKey((k) => k + 1)
+  }
+
+  function setBusy(id: number, busy: boolean) {
+    setBusyIds((ids) => {
+      const next = new Set(ids)
+      if (busy) next.add(id)
+      else next.delete(id)
+      return next
+    })
   }
 
   /** Chấp nhận, hủy: POST không có body, bấm là gửi ngay (kế hoạch chỉ ghi hộp thoại cho "Từ chối"). */
   async function act(item: RequestItem, action: 'accept' | 'cancel') {
-    setBusyId(item.id)
+    setBusy(item.id, true)
     setFeedback(null)
     try {
       if (action === 'accept') {
@@ -130,7 +157,7 @@ export function RequestsPage() {
       // 409 khi bên kia vừa đổi trạng thái (ví dụ người gửi vừa hủy): detail nói lý do, danh sách mới cho thấy kết quả.
       finish({ kind: 'error', text: toError(e).message })
     } finally {
-      setBusyId(null)
+      setBusy(item.id, false)
     }
   }
 
@@ -151,7 +178,7 @@ export function RequestsPage() {
     )
   } else {
     content = result.items.map((item) => (
-      <RequestCard key={item.id} item={item} busy={busyId === item.id}
+      <RequestCard key={item.id} item={item} busy={busyIds.has(item.id)}
                    onAccept={() => act(item, 'accept')} onCancel={() => act(item, 'cancel')}
                    onRejectFinished={finish} />
     ))
@@ -178,7 +205,7 @@ export function RequestsPage() {
         {/* Radix chỉ vẽ nội dung của tab đang chọn, nên hai TabsContent dùng chung một danh sách. */}
         {BOXES.map(({ value }) => (
           <TabsContent key={value} value={value} className="mt-4 flex flex-col gap-4">
-            {feedback && <Notice kind={feedback.kind}>{feedback.text}</Notice>}
+            {feedback && feedback.box === box && <Notice kind={feedback.kind}>{feedback.text}</Notice>}
             {content}
           </TabsContent>
         ))}
@@ -201,9 +228,8 @@ function RequestCard({ item, busy, onAccept, onCancel, onRejectFinished }: Reque
   const [rejectOpen, setRejectOpen] = useState(false)
   const iAmSender = item.myRole === 'SENDER'
   const other = iAmSender ? item.receiver : item.sender
-  // Ghi theo góc nhìn người xem: người gửi học senderLearnSkill; người nhận dạy kỹ năng đó và học receiverLearnSkill.
-  const youLearn = iAmSender ? item.senderLearnSkill.name : item.receiverLearnSkill?.name
-  const youTeach = iAmSender ? item.receiverLearnSkill?.name : item.senderLearnSkill.name
+  // Cùng hàm với S09 (sessionView.ts), để "Bạn học/Bạn dạy" ở S08 và S09 không lệch nhau (TC537).
+  const { youLearn, youTeach } = viewerSkills(item)
   const pending = item.status === 'PENDING'
 
   return (
