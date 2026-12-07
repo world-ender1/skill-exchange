@@ -72,8 +72,11 @@ export function SearchPage() {
       <h1>Tìm kiếm</h1>
       <Card>
         <CardContent>
-          {/* Từ 640 px ba phần nằm trên một hàng; hẹp hơn thì xếp dọc. */}
-          <form onSubmit={search} className="grid items-start gap-4 sm:grid-cols-[1fr_1fr_auto]">
+          {/* Từ 640 px ba phần nằm trên một hàng; hẹp hơn thì xếp dọc. Cột ghi rõ mức tối thiểu 0 (grid-cols-1 là
+              minmax(0,1fr)): cột `auto` hay `1fr` không hẹp hơn chữ dài nhất bên trong, nên tên kỹ năng 100 ký tự
+              từng nới ô lọc ra 778 px và làm vỡ form (TC544). Có mức 0 thì ô lọc cắt tên bằng "…" như ở S04. */}
+          <form onSubmit={search}
+                className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <Field label="Tên" error={error?.q} hint="Có phân biệt dấu: “an” không tìm ra “Ân”">
               <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} />
             </Field>
