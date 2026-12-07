@@ -6,7 +6,7 @@ Tuần 8 không thêm chức năng mới. Hệ thống được kiểm theo chi�
 - đo thời gian phản hồi của API gợi ý qua HTTP với 1.000 hồ sơ trong CSDL (NFR-03);
 - đóng gói để deploy, sửa các điểm nhỏ còn lại ở giao diện.
 
-Lịch tuần 8 là 30/11 – 06/12, nhưng phần kỹ thuật bắt đầu từ 04/12, nên kế hoạch kéo đến 10/12. Tuần 9 còn 11/12 – 13/12. Báo cáo chốt ngày 07/12, còn ba việc chưa làm: chạy thử bản thật với Gmail thật, deploy kèm smoke test, kiểm trên ba trình duyệt (mục 6).
+Lịch tuần 8 là 30/11 – 06/12, nhưng phần kỹ thuật bắt đầu từ 04/12, nên kế hoạch kéo đến 10/12. Tuần 9 còn 11/12 – 13/12. Báo cáo chốt ngày 07/12. Bản thật đã chạy thử trên máy dev với Gmail thật; còn hai việc chưa làm: deploy kèm smoke test, kiểm trên ba trình duyệt (mục 6).
 
 Repo: https://github.com/world-ender1/skill-exchange
 
@@ -53,6 +53,10 @@ Repo: https://github.com/world-ender1/skill-exchange
   - bỏ phím tắt có thể ẩn menu mà không có nút mở lại.
 
   Kiểm tay trên Chrome ngày 07/12 tìm thêm ba lỗi. Khi chọn kỹ năng tên dài ở ô lọc, form tìm kiếm bị vỡ. Ở hộp yêu cầu, bấm đổi tab xong phải bấm Back hai lần mới về tab trước. Danh sách để chọn kỹ năng cắt mất từ dài. Cả ba đã sửa và kiểm lại; 10/10 ca kiểm tay giao diện đạt.
+- **Chạy thử bản thật trên máy dev (07/12):** đạt.
+  - Đăng ký bằng email trường thật. Thư xác thực gửi qua Gmail tới ngay nhưng nằm trong mục Spam; bấm link thì xác thực và đăng nhập được.
+  - Mở thẳng các đường dẫn sâu hay bấm F5 không ra lỗi 404.
+  - Cổng của backend và CSDL không mở ra ngoài; dữ liệu dev còn nguyên.
 - **Deploy và kiểm trên ba trình duyệt:** chưa làm (mục 6).
 
 ## 3. Trạng thái chức năng
@@ -97,7 +101,6 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 ## 6. Phần chưa làm của tuần 8
 
 Kế hoạch tuần 8 cho làm tới 10/12; chưa xong thì chuyển sang tuần 9 (mục 8), kết quả ghi vào báo cáo tuần 9. Thứ tự làm như dưới, vì việc sau cần kết quả của việc trước:
-- Chạy thử bản thật trên máy dev với Gmail thật: đăng ký và nhận được thư xác thực, dữ liệu dev còn nguyên. Còn thiếu tài khoản Gmail gửi thư của dự án trong file cấu hình.
 - Deploy lên AWS, khi tài khoản đã được xác minh; smoke test trên địa chỉ thật (đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng).
 - Kiểm 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối; đo thời gian tải trang đầu. Việc này cần địa chỉ thật của bước deploy.
 
@@ -105,6 +108,7 @@ Kế hoạch tuần 8 cho làm tới 10/12; chưa xong thì chuyển sang tuần
 
 - Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16). Người dùng quên mật khẩu không tự lấy lại được, phải nhờ người quản trị hệ thống sửa trong CSDL.
 - Đăng ký bằng email đã có thì bị báo trùng (mã 409), nên người ngoài biết được email đó đã đăng ký.
+- Thư xác thực rơi vào mục Spam của hộp thư trường (lần chạy thử 07/12). Thông báo sau khi đăng ký chỉ nhắc mở hộp thư, chưa nhắc xem mục Spam.
 - Giao diện không có test tự động. Đã kiểm qua kịch bản ở tầng API và kiểm tay trên Chrome; smoke test và kiểm trên ba trình duyệt chưa làm (mục 6).
 - Đo NFR-03 trên máy dev: một seed, một luồng, backend và CSDL cùng máy, không có lịch sử phiên và đánh giá. Chưa đo nhiều người dùng cùng lúc.
 - Máy chủ 2 GiB RAM chạy chung CSDL, backend và Caddy. Máy đặt ở Sydney nên mỗi lượt gọi từ Việt Nam chậm hơn so với đặt ở Singapore.
@@ -113,7 +117,7 @@ Kế hoạch tuần 8 cho làm tới 10/12; chưa xong thì chuyển sang tuần
 
 ## 8. Kế hoạch tuần 9
 
-- Deploy và hai việc còn lại của tuần 8 (mục 6), nếu chưa xong trước 11/12.
+- Deploy và kiểm trên ba trình duyệt (mục 6), nếu chưa xong trước 11/12.
 - NFR-07: dựng lại toàn bộ hệ thống từ repo sạch theo đúng README, trên một máy khác hoặc một thư mục mới; sửa README ở chỗ nào làm theo mà không chạy được.
 - Hoàn thiện báo cáo tổng: cập nhật số liệu kiểm thử, hiệu năng, deploy và phần hạn chế.
 - Chuẩn bị bản demo trên địa chỉ thật.

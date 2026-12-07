@@ -83,7 +83,7 @@ Quy ước chung:
 
 ### Bước 1 – Đóng gói để deploy, chạy thử trên máy (05/12)
 
-**Trạng thái:** code xong ngày 2026-12-04 (`c3bb1a1`, `3a6df76`, `0e90b90`). TC522 đạt ngày 2026-12-07: 948/948 test xanh, `.env` của máy dev không có biến mới. TC523 (bản prod trên máy dev, gửi thư thật qua Gmail) **chưa ghi kết quả**: máy dev đã có image và volume của bản prod, nhưng README kiểm thử chưa có dòng nào cho ca này.
+**Trạng thái:** code xong ngày 2026-12-04 (`c3bb1a1`, `3a6df76`, `0e90b90`). TC522 đạt ngày 2026-12-07: 948/948 test xanh, `.env` của máy dev không có biến mới. TC523 (bản prod trên máy dev, gửi thư thật qua Gmail) đạt ngày 2026-12-07; thư tới hộp thư trường nhưng nằm trong mục Spam (README kiểm thử, mục "Kiểm thủ công" và "Giới hạn").
 
 - **Tạo:**
   - `backend/Dockerfile`: build hai giai đoạn. Giai đoạn 1 build bằng Maven wrapper, bỏ qua test; giai đoạn 2 chạy bằng JRE 21, giới hạn heap bằng `-XX:MaxRAMPercentage` (D120).
@@ -265,7 +265,7 @@ Không có ca: D130 (giữ là hạn chế), D132 (hạn chế ghi vào báo cá
 - build và lint đạt;
 - các phép `git diff` đều rỗng;
 - README kiểm thử có kết quả, truy vết, đối chiếu D116–D132 và giới hạn; có thêm `ket_qua.txt`;
-- `Bao_cao_tuan_8.md` chốt và nộp ngày 07/12. Nó ghi TC523 (Bước 1), Bước 2 và Bước 6 là chưa làm, ở mục 6 của báo cáo. Phần kiểm tay của Bước 7 đã xong.
+- `Bao_cao_tuan_8.md` chốt và nộp ngày 07/12. Nó ghi TC523 (Bước 1) đã đạt; Bước 2 và Bước 6 là chưa làm, ở mục 6 của báo cáo. Phần kiểm tay của Bước 7 đã xong.
 
 Xong Bước 1, Bước 2 và Bước 6 thì cập nhật README kiểm thử. Báo cáo tuần 8 đã nộp nên không sửa lại; kết quả ghi vào báo cáo tuần 9.
 
