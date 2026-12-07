@@ -21,7 +21,7 @@ Repo: https://github.com/world-ender1/skill-exchange
 | Công cụ đo thời gian phản hồi của API gợi ý qua HTTP; lượt đo với 1.000 hồ sơ | [6e9b0a9](https://github.com/world-ender1/skill-exchange/commit/6e9b0a9), [6111005](https://github.com/world-ender1/skill-exchange/commit/6111005) |
 | Sửa 8 điểm nhỏ giao diện còn lại từ review tuần 6 (trợ năng, nút Back của trình duyệt, khóa nút, tên kỹ năng dài); sửa thêm một điểm tìm ra lúc kiểm | [63efe45](https://github.com/world-ender1/skill-exchange/commit/63efe45), [477e5f1](https://github.com/world-ender1/skill-exchange/commit/477e5f1) … [ec49c56](https://github.com/world-ender1/skill-exchange/commit/ec49c56) (9 commit) |
 | Kiểm tay các điểm giao diện đã sửa trên Chrome; sửa 3 lỗi tìm ra lúc kiểm (form tìm kiếm vỡ với tên kỹ năng dài, nút Back ở hộp yêu cầu, danh sách chọn kỹ năng cắt từ dài) | [07ded29](https://github.com/world-ender1/skill-exchange/commit/07ded29), [681bf1d](https://github.com/world-ender1/skill-exchange/commit/681bf1d), [ccf4c4a](https://github.com/world-ender1/skill-exchange/commit/ccf4c4a), [838d5d0](https://github.com/world-ender1/skill-exchange/commit/838d5d0) |
-| Hướng dẫn deploy từng bước trong README (chưa chạy thử trên máy ảo, mục 6) | [d4ec793](https://github.com/world-ender1/skill-exchange/commit/d4ec793) |
+| Hướng dẫn deploy từng bước trong README; ngày 07/12 viết lại phần tạo máy cho AWS (chưa chạy thử trên máy chủ, mục 6) | [d4ec793](https://github.com/world-ender1/skill-exchange/commit/d4ec793) |
 | Kiểm tra cả tuần: 948/948 test đạt, đối chiếu code với quyết định; báo cáo kiểm thử tuần 8 | [9d294d6](https://github.com/world-ender1/skill-exchange/commit/9d294d6) |
 
 ## 2. Kết quả chính
@@ -77,7 +77,7 @@ Repo: https://github.com/world-ender1/skill-exchange
 Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều chỉnh dưới đây so với mục "Kế hoạch tuần 8" của báo cáo tuần 7 được chốt ngày 04/12, trước khi code. Tài liệu yêu cầu và thiết kế đã sửa theo.
 
 1. **Không làm các chức năng "Nên có" còn lại và khảo sát.** Báo cáo tuần 7 ghi "nếu kịp" cho FR-12, FR-13, FR-23 và khảo sát 15–20 sinh viên. Tới hết tuần 9 chỉ còn khoảng 9 ngày, nên tuần 8 dành cho kiểm thử và deploy. Cả bốn đều ở mức "Nên có"; tài liệu yêu cầu cũng ghi khảo sát không phải điều kiện bắt buộc. FR-15 (thống kê) cũng không làm.
-2. **Deploy làm ở tuần 8 thay vì tuần 9**, để còn thời gian sửa lỗi môi trường. Nơi chạy: một máy ảo Azure for Students (đăng ký bằng email trường, không cần thẻ), chạy bằng Docker Compose như máy dev, CSDL nằm cùng máy. Đã loại các dịch vụ miễn phí khác vì lý do cụ thể: có nơi chặn cổng gửi thư nên không gửi được thư xác thực, có nơi xóa CSDL sau 30 ngày, có nơi đòi thẻ. Nếu Azure chưa duyệt kịp thì chạy trên laptop và mở ra ngoài qua Cloudflare Tunnel, ghi vào hạn chế. Tới ngày chốt báo cáo vẫn chưa deploy (mục 6).
+2. **Deploy làm ở tuần 8 thay vì tuần 9**, để còn thời gian sửa lỗi môi trường. Nơi chạy: một máy ảo Azure for Students (đăng ký bằng email trường, không cần thẻ), chạy bằng Docker Compose như máy dev, CSDL nằm cùng máy. Đã loại các dịch vụ miễn phí khác vì lý do cụ thể: có nơi chặn cổng gửi thư nên không gửi được thư xác thực, có nơi xóa CSDL sau 30 ngày, có nơi đòi thẻ. Nếu Azure chưa duyệt kịp thì chạy trên laptop và mở ra ngoài qua Cloudflare Tunnel, ghi vào hạn chế. **Ngày 07/12 đổi nơi chạy sang AWS:** người làm đã có tài khoản AWS gói miễn phí (100 USD credit, không tính tiền). Máy chủ là một máy t3.small 2 GiB RAM ở vùng Sydney, vì gói miễn phí chỉ cho dùng vùng được gán. Cách chạy (Docker Compose, CSDL cùng máy) giữ nguyên. Tài khoản mới đang chờ AWS xác minh, nên tới ngày chốt báo cáo vẫn chưa deploy (mục 5, mục 6).
 3. **Kiểm thử đầu-cuối không dùng công cụ tự động trên trình duyệt.** Học một công cụ như Playwright tốn ít nhất một ngày. Thay vào đó có ba lớp kiểm: kịch bản xuyên tuần chạy ở tầng API; smoke test thủ công trên địa chỉ thật; kiểm tay 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối.
 4. **Bảng phân quyền dùng bản mới nhất.** Báo cáo tuần 7 nhắc Bảng 3.9 của báo cáo chính. Các tuần 6–7 đã thêm API nên tuần 8 lập lại bảng: 45 API × 6 loại người gọi.
 5. **Đo NFR-03 trên CSDL riêng**, cùng dữ liệu với thực nghiệm tuần 5. Nhờ vậy đặt được số đo qua HTTP cạnh số đo trong bộ nhớ, và không làm bẩn CSDL dev. CSDL đo không có lịch sử phiên và đánh giá, như dữ liệu của thực nghiệm.
@@ -89,15 +89,16 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 - **Dữ liệu mẫu của test lệch thực tế.** Kịch bản "khóa rồi mở khóa" đỏ ở lần chạy đầu: mở khóa đưa tài khoản về "Chưa xác thực". Code đúng; nguyên nhân là dữ liệu mẫu tạo tài khoản đang hoạt động mà không ghi thời điểm xác thực email. Không sửa dữ liệu mẫu dùng chung (để không đụng test cũ); kịch bản tự ghi thời điểm này cho hai tài khoản nó dùng.
 - **Lỗi riêng tư không thấy được từ bên ngoài.** Hàng đợi báo cáo trả đúng các trường, nhưng câu SQL vẫn đọc số điện thoại và liên hệ của hai người. Test trên phản hồi API không bắt được; phải bật log SQL để so trước và sau khi sửa.
 - **Chạy thử bản thật trên máy dev có thể ghi đè dữ liệu dev.** Hai file Docker Compose nằm cùng thư mục nên mặc định dùng chung tên dự án và chung CSDL. Ngoài ra, Docker Compose tự đọc file cấu hình của máy dev, nên bản thật có thể vô tình nhận mật khẩu của máy dev. Đã đặt tên dự án riêng và cho bản thật chỉ đọc file cấu hình riêng của nó.
-- **Máy chủ chỉ có 1 GiB RAM.** Không giới hạn bộ nhớ cho container thì JVM tính bộ nhớ theo RAM của cả máy, nên mỗi máy chạy một kiểu. Đã giới hạn container backend 512 MB và heap 60% con số đó, đo trên máy dev trước. Hướng dẫn deploy có thêm bước tạo 2 GB swap.
+- **Tài khoản cloud chưa dùng được.** Tài khoản AWS mới phải chờ AWS xác minh, có thể tới 2 ngày. Trong lúc chờ, trang quản lý máy chủ (EC2) không mở được, nên chưa tạo được máy. Gói miễn phí còn khóa tài khoản vào vùng Sydney, nên không chọn được Singapore gần Việt Nam hơn.
+- **Máy chủ ít RAM** (bản đầu 1 GiB, máy AWS 2 GiB). Không giới hạn bộ nhớ cho container thì JVM tính bộ nhớ theo RAM của cả máy, nên mỗi máy chạy một kiểu. Đã giới hạn container backend 512 MB và heap 60% con số đó, đo trên máy dev trước. Hướng dẫn deploy có thêm bước tạo 2 GB swap.
 - **Máy dev thiếu RAM.** Chạy cả bộ test hay chạy đo hiệu năng ở chế độ nền đều bị dừng giữa chừng. Phải chạy test theo nhóm lớp và đóng bớt ứng dụng trước khi đo.
 - **Quét phân quyền chạy chậm.** Bản đầu dựng dữ liệu bằng API cho từng lượt, mất 166 giây. Chuyển phần tạo tài khoản và hồ sơ sang ghi thẳng bằng SQL thì còn khoảng 60–80 giây. Yêu cầu, phiên và báo cáo vẫn dựng qua API để đi đúng luồng nghiệp vụ.
 
 ## 6. Phần chưa làm của tuần 8
 
 Kế hoạch tuần 8 cho làm tới 10/12; chưa xong thì chuyển sang tuần 9 (mục 8), kết quả ghi vào báo cáo tuần 9. Thứ tự làm như dưới, vì việc sau cần kết quả của việc trước:
-- Chạy thử bản thật trên máy dev với Gmail thật: đăng ký và nhận được thư xác thực, dữ liệu dev còn nguyên.
-- Deploy lên máy ảo Azure; smoke test trên địa chỉ thật (đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng).
+- Chạy thử bản thật trên máy dev với Gmail thật: đăng ký và nhận được thư xác thực, dữ liệu dev còn nguyên. Còn thiếu tài khoản Gmail gửi thư của dự án trong file cấu hình.
+- Deploy lên AWS, khi tài khoản đã được xác minh; smoke test trên địa chỉ thật (đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng).
 - Kiểm 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối; đo thời gian tải trang đầu. Việc này cần địa chỉ thật của bước deploy.
 
 ## 7. Hạn chế đã biết
@@ -106,7 +107,7 @@ Kế hoạch tuần 8 cho làm tới 10/12; chưa xong thì chuyển sang tuần
 - Đăng ký bằng email đã có thì bị báo trùng (mã 409), nên người ngoài biết được email đó đã đăng ký.
 - Giao diện không có test tự động. Đã kiểm qua kịch bản ở tầng API và kiểm tay trên Chrome; smoke test và kiểm trên ba trình duyệt chưa làm (mục 6).
 - Đo NFR-03 trên máy dev: một seed, một luồng, backend và CSDL cùng máy, không có lịch sử phiên và đánh giá. Chưa đo nhiều người dùng cùng lúc.
-- Máy chủ 1 GiB RAM chạy chung CSDL, backend và Caddy.
+- Máy chủ 2 GiB RAM chạy chung CSDL, backend và Caddy. Máy đặt ở Sydney nên mỗi lượt gọi từ Việt Nam chậm hơn so với đặt ở Singapore.
 - Gói JavaScript không tách theo trang.
 - Hai tình huống quản trị viên thao tác đồng thời trên danh mục kỹ năng (thêm "Rust" và "rust" cùng lúc; đổi nhóm và thêm quan hệ cùng lúc) chưa được chặn; hệ thống chỉ có một quản trị viên.
 
