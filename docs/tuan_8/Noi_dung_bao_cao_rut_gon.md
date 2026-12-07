@@ -60,14 +60,25 @@ Hình: 4.6 → 4.4; 5.5 → 5.1, 5.6 → 5.2, 5.9 → 5.3, 5.14 → 5.4, 5.17 �
 
 ## Chưa làm, ngoài phạm vi rút gọn
 
-- TÓM TẮT và 7.1 vẫn là chữ hướng dẫn: mẫu dặn viết sau cùng.
 - Sau khi dán: cập nhật Mục lục và Danh mục hình vẽ, bảng biểu (Update Field).
 
 ---
 
-**Trang bìa, LỜI CAM ĐOAN:** giữ nguyên. **TÓM TẮT:** chưa viết. **MỤC LỤC, DANH MỤC HÌNH VẼ VÀ BẢNG BIỂU:** sinh lại. **DANH MỤC TỪ VIẾT TẮT:** giữ, bỏ dòng CORS.
+**Trang bìa, LỜI CAM ĐOAN:** giữ nguyên. **TÓM TẮT:** viết ở mục "# TÓM TẮT" ngay dưới; script dựng docx thay vào phần đầu. **MỤC LỤC, DANH MỤC HÌNH VẼ VÀ BẢNG BIỂU:** sinh lại. **DANH MỤC TỪ VIẾT TẮT:** giữ, bỏ dòng CORS.
 
 ---
+
+# TÓM TẮT
+
+Sinh viên muốn học kỹ năng từ bạn bè thường phải tìm người qua bài đăng trên các nhóm mạng xã hội: lọc bằng tay, không ghép theo kỹ năng, trình độ hay lịch rảnh, và lộ liên hệ ngay khi đăng. Các nền tảng có sẵn không ghép cặp dạy và học (LinkedIn), chỉ dành cho ngoại ngữ (Tandem), hoặc trao đổi qua đơn vị trung gian (TimeRepublik, Simbi).
+
+Đề tài xây dựng Skill Exchange, ứng dụng web cho sinh viên đã xác thực email trường. Hệ thống lọc cứng các ứng viên vi phạm điều kiện bắt buộc, rồi xếp hạng bằng hàm điểm theo kỹ năng, trình độ, lịch rảnh, hình thức học và uy tín; trao đổi hai chiều xếp riêng theo trung bình nhân điểm hai phía. Sau khi ghép, hai bên đi qua yêu cầu, phiên, xác nhận hoàn thành từ hai phía và đánh giá; liên hệ chỉ mở khi yêu cầu được chấp nhận.
+
+Hệ thống có đủ chức năng mức Bắt buộc trên 13 màn hình và 948 test tự động ở backend, gồm một lượt quét 45 API với 6 loại người gọi. Trên dữ liệu giả lập 50–1.000 người dùng, chỉ xếp theo kỹ năng đã cách xa xếp ngẫu nhiên (NDCG@5 0.5858 so với 0.4776 ở N = 500); phương án đầy đủ chỉ hơn thêm 0.0152 (p = 0.0339 sau hiệu chỉnh Holm), trong đó trình độ đóng góp rõ nhất. Tạo Top-5 trên 1.000 hồ sơ có p95 43.133 ms qua HTTP.
+
+Kỹ năng là tiêu chí quyết định; công thức điểm lịch rảnh ảnh hưởng tới sự công bằng giữa người khai nhiều và người khai ít khung giờ. Hạn chế chính: dữ liệu giả lập, nhãn do chính người thiết kế đặt ra, chưa kiểm với người dùng thật.
+
+**Từ khoá:** hệ gợi ý tương hỗ; gợi ý Top-k; ghép cặp trao đổi kỹ năng; học tập đồng đẳng.
 
 # CHƯƠNG 1. GIỚI THIỆU
 
@@ -985,7 +996,17 @@ Mọi phép có p dưới 0.05 vẫn dưới 0.05 sau hiệu chỉnh. Chạy l�
 
 ## 7.1. Kết quả đạt được
 
-*[Hướng dẫn: Đối chiếu lại với từng mục tiêu ở 1.2 và tiêu chí ở 1.5: đạt / đạt một phần / chưa đạt.]*
+Bảng 7.1 đối chiếu kết quả với năm mục tiêu ở mục 1.2, theo tiêu chí ở Bảng 1.2. Cả năm mục tiêu đạt theo tiêu chí đã đặt ra; giới hạn của từng kết quả nằm ở mục 7.2.
+
+*Bảng 7.1: Đối chiếu kết quả với mục tiêu*
+
+| Mục tiêu | Mức | Căn cứ |
+| --- | --- | --- |
+| 1. Ứng dụng web cho trọn luồng | Đạt | Đủ các chức năng mức Bắt buộc trên 13 màn hình (Bảng 3.1). Một kịch bản tự động đi trọn luồng từ đăng ký, xác thực email tới gợi ý, yêu cầu, phiên và hai bên đánh giá nhau (TC513). Hai kịch bản khác đi qua báo cáo sự cố, quản trị viên chốt phiên, và quản trị viên ẩn một kỹ năng đang có người dùng (TC515, TC516). |
+| 2. Thuật toán gợi ý Top-k hai giai đoạn | Đạt | Kiểm thuộc tính trên 50 hồ sơ ngẫu nhiên: không ứng viên vi phạm lọc cứng nào lọt vào Top-k, mọi điểm thuộc [0, 1], không có NaN (TC141). Hai chiều và một chiều xếp riêng; S05 hiển thị loại đề xuất và lý do do API trả về (mục 5.3). |
+| 3. Đánh giá bằng thực nghiệm | Đạt | Đủ 4 quy mô, 3 seed báo cáo và 2 seed chọn cấu hình; 4 bộ trọng số, 3 công thức ScheduleFit, 3 mức nhiễu; bỏ từng thành phần kèm khoảng tin cậy và p-value (mục 6.3). Top-5 trên 1.000 hồ sơ: trung bình 1.258 ms trong bộ nhớ, p95 43.133 ms qua HTTP. Về nội dung, P chỉ hơn B1 một khoảng nhỏ về thứ tự (mục 6.4). |
+| 4. Phân quyền và quyền riêng tư ở backend | Đạt | Quét 45 API với 6 loại người gọi: cả 368 lượt đúng bảng phân quyền, lệnh ghi bị chặn không làm đổi dữ liệu. Quét riêng tư không thấy số điện thoại, liên hệ hay địa điểm/link ở API nào ngoài chi tiết phiên và chi tiết báo cáo sự cố, kể cả khi yêu cầu còn đang chờ. Lỗi hàng đợi báo cáo đọc thừa dữ liệu riêng tư trong câu SQL đã sửa (mục 6.2). |
+| 5. Kiểm thử tự động | Đạt | 948/948 test backend đạt, có unit test cho từng nhóm quy tắc trong tiêu chí. Code khớp hai ví dụ tính tay: D = 0.94 (TC135) và NDCG@5 ≈ 0.964 (TC224). 151 lần cố ý làm hỏng code để kiểm bộ test (Bảng 6.1). |
 
 ## 7.2. Hạn chế
 
