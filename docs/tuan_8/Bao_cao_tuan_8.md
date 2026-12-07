@@ -1,6 +1,6 @@
 # Báo cáo tuần 8 (30/11 – 06/12/2026)
 
-> **Bản nháp ngày 07/12.** Còn chờ: deploy lên máy chủ và smoke test, kiểm tra trên ba trình duyệt, sửa 3 lỗi giao diện tìm ra khi kiểm tay (mục 6). Xong phần nào thì điền vào mục 1, 2, 3 và bỏ dòng tương ứng ở mục 6.
+> **Bản nháp ngày 07/12.** Còn chờ: deploy lên máy chủ và smoke test, kiểm tra trên ba trình duyệt (mục 6). Xong phần nào thì điền vào mục 1, 2, 3 và bỏ dòng tương ứng ở mục 6.
 
 Tuần 8 không thêm chức năng mới. Hệ thống được kiểm theo chiều ngang, qua các tính năng của tuần 3–7 cùng lúc:
 - quét phân quyền mọi API với mọi loại người gọi (NFR-01), và quét lộ dữ liệu riêng tư (NFR-02);
@@ -22,6 +22,7 @@ Repo: https://github.com/world-ender1/skill-exchange
 | Bốn kịch bản xuyên tuần (mục 2) | [2ea17ef](https://github.com/world-ender1/skill-exchange/commit/2ea17ef) |
 | Công cụ đo thời gian phản hồi của API gợi ý qua HTTP; lượt đo với 1.000 hồ sơ | [6e9b0a9](https://github.com/world-ender1/skill-exchange/commit/6e9b0a9), [6111005](https://github.com/world-ender1/skill-exchange/commit/6111005) |
 | Sửa 8 điểm nhỏ giao diện còn lại từ review tuần 6 (trợ năng, nút Back của trình duyệt, khóa nút, tên kỹ năng dài); sửa thêm một điểm tìm ra lúc kiểm | [63efe45](https://github.com/world-ender1/skill-exchange/commit/63efe45), [477e5f1](https://github.com/world-ender1/skill-exchange/commit/477e5f1) … [ec49c56](https://github.com/world-ender1/skill-exchange/commit/ec49c56) (9 commit) |
+| Kiểm tay các điểm giao diện đã sửa trên Chrome; sửa 3 lỗi tìm ra lúc kiểm (form tìm kiếm vỡ với tên kỹ năng dài, nút Back ở hộp yêu cầu, danh sách chọn kỹ năng cắt từ dài) | [07ded29](https://github.com/world-ender1/skill-exchange/commit/07ded29), [681bf1d](https://github.com/world-ender1/skill-exchange/commit/681bf1d), [ccf4c4a](https://github.com/world-ender1/skill-exchange/commit/ccf4c4a), [838d5d0](https://github.com/world-ender1/skill-exchange/commit/838d5d0) |
 | Hướng dẫn deploy từng bước trong README | [d4ec793](https://github.com/world-ender1/skill-exchange/commit/d4ec793) |
 | Kiểm tra cả tuần: 948/948 test đạt, đối chiếu code với quyết định; báo cáo kiểm thử tuần 8 | [9d294d6](https://github.com/world-ender1/skill-exchange/commit/9d294d6) |
 
@@ -46,14 +47,14 @@ Repo: https://github.com/world-ender1/skill-exchange
   | Qua HTTP, gồm xác thực và đọc CSDL (tuần 8) | 29.253 | 43.133 |
 
   p95 thấp hơn nhiều so với ngưỡng 2 giây. Lõi matching chỉ chiếm khoảng 4% thời gian; phần lớn là chi phí của HTTP, Spring và đọc CSDL. Nguồn: `docs/ket_qua.md`, bảng 15.
-- **Giao diện:** build và lint không lỗi sau 9 commit sửa giao diện. Các sửa đổi:
+- **Giao diện:** build và lint không lỗi sau 12 commit sửa giao diện. Các sửa đổi:
   - hai ô chọn kỹ năng và các nút "Đổi tên nhóm" có tên riêng cho trình đọc màn hình;
   - trang gửi yêu cầu đổi theo địa chỉ khi bấm Back/Forward;
   - hộp yêu cầu không còn hiện thông báo của tab cũ; xong lệnh ở thẻ này không mở khóa nút của thẻ khác;
   - tên kỹ năng dài được xuống dòng;
   - bỏ phím tắt có thể ẩn menu mà không có nút mở lại.
 
-  Kiểm tay 6 ca trên Chrome ngày 07/12: 5 ca đạt. Ca tên kỹ năng dài không đạt: danh sách kết quả hiện đúng, nhưng khi chọn kỹ năng đó ở ô lọc thì form tìm kiếm bị vỡ. Lúc kiểm tìm thêm hai lỗi nhỏ: ở hộp yêu cầu, bấm đổi tab xong phải bấm Back hai lần mới về tab trước; danh sách để chọn kỹ năng cắt mất từ dài. Ba lỗi chưa sửa (mục 6).
+  Kiểm tay trên Chrome ngày 07/12 tìm thêm ba lỗi. Khi chọn kỹ năng tên dài ở ô lọc, form tìm kiếm bị vỡ. Ở hộp yêu cầu, bấm đổi tab xong phải bấm Back hai lần mới về tab trước. Danh sách để chọn kỹ năng cắt mất từ dài. Cả ba đã sửa và kiểm lại; 10/10 ca kiểm tay giao diện đạt.
 
 ## 3. Trạng thái chức năng
 
@@ -98,7 +99,6 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 - Deploy lên máy ảo Azure; smoke test trên địa chỉ thật (đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng).
 - Chạy thử bản thật trên máy dev với Gmail thật, ghi kết quả.
 - Kiểm 13 màn hình trên Chrome, Edge, Firefox; đo thời gian tải trang đầu.
-- Sửa 3 lỗi giao diện tìm ra khi kiểm tay (mục 2), rồi kiểm lại.
 
 ## 7. Hạn chế đã biết
 
