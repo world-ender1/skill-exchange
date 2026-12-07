@@ -58,7 +58,7 @@ Ca kiểm thử, cách chạy riêng từng nhóm test và kết quả từng tu
 
 ## Triển khai (bản prod)
 
-Bản prod gồm ba container trong `docker-compose.prod.yml`: `db` (PostgreSQL 17), `backend` (Spring Boot) và `web` (Caddy: trả trang React, chuyển `/api` sang backend, tự xin và gia hạn chứng chỉ HTTPS). Chỉ `web` mở cổng 80 và 443; từ ngoài máy không vào được 5432 và 8080. Mọi cấu hình đọc từ file `.env.prod` ở thư mục gốc; file compose không đọc `.env` của máy dev. Lý do của từng lựa chọn: quyết định tuần 8, D118–D122.
+Bản prod gồm ba container trong `docker-compose.prod.yml`: `db` (PostgreSQL 17), `backend` (Spring Boot) và `web` (Caddy: trả trang React, chuyển `/api` sang backend, tự xin và gia hạn chứng chỉ HTTPS). Chỉ `web` mở cổng 80 và 443; từ ngoài máy không vào được 5432 và 8080. Mọi cấu hình đọc từ file `.env.prod` ở thư mục gốc; file compose không đọc `.env` của máy dev. Lý do của từng lựa chọn: quyết định tuần 8, D118–D122 và D133 (máy chủ trên AWS EC2).
 
 ### 1. Tạo `.env.prod`
 
@@ -90,21 +90,31 @@ docker compose -f docker-compose.prod.yml down
 docker compose up -d
 ```
 
-### 3. Tạo máy ảo trên Azure
+### 3. Tạo máy chủ trên AWS EC2
 
-Dùng Azure for Students (đăng ký bằng email trường, không cần thẻ). Trong Azure Portal, vào **Virtual machines → Create**:
-- **Image:** Ubuntu Server LTS mới nhất, x64.
-- **Size:** B2ats v2 (2 vCPU, 1 GiB RAM).
-- **Region:** vùng gần Việt Nam nhất trong các vùng tài khoản được phép tạo máy (ví dụ Southeast Asia).
-- **Authentication type:** SSH public key. Không dùng mật khẩu.
-- **Inbound ports:** chỉ SSH (22), HTTP (80), HTTPS (443). Không mở 5432, 8080.
+Dùng một tài khoản AWS có credit của gói Free Tier (D133). Đăng nhập AWS Console, chọn vùng **Asia Pacific (Singapore) `ap-southeast-1`** ở góc trên bên phải. Mọi bước dưới đây làm trong vùng này.
 
-Tạo xong, mở **Public IP address → Configuration**, đặt **DNS name label**. Tên miền của trang có dạng `<tên>.<vùng>.cloudapp.azure.com`. Đăng nhập: `ssh -i <file khóa> azureuser@<tên miền>`.
+**a. Máy ảo.** Vào **EC2 → Instances → Launch instances**:
+- **Name:** `skillexchange`.
+- **Application and OS Images:** Quick Start → **Ubuntu**, chọn bản **Ubuntu Server LTS** mới nhất, kiến trúc **64-bit (x86)**.
+- **Instance type:** `t3.small` (2 vCPU, 2 GiB RAM). Không chọn `t4g` (chip ARM, khác máy dev).
+- **Key pair (login):** **Create new key pair**, kiểu **ED25519**, định dạng **.pem**. File khóa tự tải về máy. Giữ kỹ, không commit; mất file này thì không vào được máy.
+- **Network settings:** tích **Allow SSH traffic from: Anywhere**, **Allow HTTPS traffic from the internet**, **Allow HTTP traffic from the internet**. Không mở thêm cổng nào, nhất là 5432 và 8080.
+- **Configure storage:** đổi 8 GiB thành **20 GiB gp3**.
+- Bấm **Launch instance**.
+
+**b. IP cố định.** Vào **EC2 → Elastic IPs → Allocate Elastic IP address → Allocate**. Chọn IP vừa tạo, bấm **Actions → Associate Elastic IP address**, chọn máy `skillexchange`, bấm **Associate**. Không gắn Elastic IP thì IP đổi mỗi lần tắt và bật máy.
+
+**c. Tên miền.** Let's Encrypt không cấp chứng chỉ cho tên mặc định `ec2-….compute.amazonaws.com`, nên dùng một tên miền con miễn phí của DuckDNS. Đăng nhập https://www.duckdns.org, thêm một tên (ví dụ `skillexchange`), điền Elastic IP vào ô **current ip** rồi bấm **update ip**. Tên miền của trang là `<tên>.duckdns.org`. Kiểm bằng `nslookup <tên>.duckdns.org`: kết quả phải là Elastic IP.
+
+**d. Cảnh báo chi phí.** Vào **Billing and Cost Management → Budgets → Create budget → Use a template → Monthly cost budget**. Đặt 40 USD; email nhận cảnh báo là email của tài khoản AWS.
+
+Đăng nhập máy chủ từ PowerShell: `ssh -i <file .pem> ubuntu@<tên>.duckdns.org`. Nếu ssh báo file khóa "too open", chỉ để tài khoản Windows của bạn đọc được file này: `icacls <file .pem> /inheritance:r /grant:r "$($env:USERNAME):(R)"`.
 
 ### 4. Cài đặt trên máy ảo
 
 ```bash
-# Swap 2 GB: máy 1 GiB RAM chạy chung DB, backend và Caddy (D119)
+# Swap 2 GB: máy 2 GiB RAM vừa chạy DB, backend, Caddy vừa build image (D119, D133)
 sudo fallocate -l 2G /swapfile
 sudo chmod 600 /swapfile
 sudo mkswap /swapfile
@@ -139,7 +149,7 @@ Mở `https://<tên miền>`. Lần đầu, Flyway tạo bảng và danh mục k
 # Máy dev (PowerShell, thư mục gốc; cần có .env.prod)
 docker compose -f docker-compose.prod.yml build
 docker save -o skillexchange-images.tar skillexchange-prod-backend skillexchange-prod-web
-scp -i <file khóa> skillexchange-images.tar azureuser@<tên miền>:~
+scp -i <file .pem> skillexchange-images.tar ubuntu@<tên miền>:~
 ```
 
 ```bash
@@ -163,7 +173,7 @@ Dữ liệu nằm trong volume `skillexchange-prod_pgdata`. `docker compose -f d
 
 ### Phương án dự phòng: chạy trên laptop, mở ra ngoài bằng Cloudflare Quick Tunnel
 
-Dùng khi chưa có máy ảo (D118). Địa chỉ trang đổi mỗi lần chạy tunnel, nên ghi vào phần hạn chế.
+Dùng khi chưa chạy được trên máy chủ (D118, D133). Địa chỉ trang đổi mỗi lần chạy tunnel, nên ghi vào phần hạn chế.
 
 1. Trong `.env.prod` đặt `SITE_ADDRESS=:80`; Caddy chạy HTTP, tunnel lo phần HTTPS. Chạy bản prod như mục 2.
 2. Cài `cloudflared` (`winget install --id Cloudflare.cloudflared`), rồi chạy `cloudflared tunnel --url http://localhost:80`. Lệnh in ra địa chỉ dạng `https://<ngẫu nhiên>.trycloudflare.com`.

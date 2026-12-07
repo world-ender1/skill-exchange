@@ -10,7 +10,7 @@ Lập ngày 2026-12-04. Áp dụng `docs/tuan_8/Quyet_dinh_tuan_8.md`: D116 tr�
 
 **Ưu tiên khi thiếu giờ:** P1 là Bước 0, 1, 2, 3, 5. P2 là Bước 4, 6. P3 là Bước 7.
 
-**Phụ thuộc:** Bước 2 cần Azure đã duyệt tài khoản. Bước 3–5 không cần Bước 2: nếu Azure duyệt chậm thì làm 3–5 trước. Bước 6 cần URL thật của Bước 2.
+**Phụ thuộc:** Bước 2 cần tài khoản cloud: bản đầu là Azure for Students; từ 07/12 là tài khoản AWS người dùng đã có (D133). Bước 3–5 không cần Bước 2, nên làm trước được. Bước 6 cần URL thật của Bước 2.
 
 Quy ước chung:
 - **Bước 0 là cổng:** chưa có D116 trở đi và ca kiểm thử thì không code bước nào.
@@ -25,7 +25,7 @@ Quy ước chung:
 
 | Trước bước | Việc |
 | --- | --- |
-| 0 (ngày 04/12) | Đăng ký Azure for Students bằng email trường. Có thể phải chờ duyệt hoặc nộp giấy tờ chứng minh là sinh viên |
+| 0 (ngày 04/12) | Đăng ký Azure for Students bằng email trường. Có thể phải chờ duyệt hoặc nộp giấy tờ chứng minh là sinh viên. **Đổi ngày 07/12 (D133):** dùng tài khoản AWS đã đăng ký, có 100 USD credit; tạo một tên miền con trên DuckDNS |
 | 1 | Tạo một tài khoản Gmail riêng cho dự án, bật xác minh 2 bước, tạo App Password. Chỉ ghi vào `.env.prod`, không vào repo |
 | 2 | Biết đuôi email trường thật. Nhờ 1–2 bạn có email trường để thử đăng ký thật. Kiểm tra `ssh` chạy được (Windows 11 có sẵn) |
 | 3 | Tự điền bảng phân quyền (endpoint × 6 loại người gọi) ra giấy, theo quyết định tuần 7 bảng 5.3, tuần 6 mục 2.3 và spec 6.3, rồi mới xem ca |
@@ -64,8 +64,8 @@ Quy ước chung:
 
   | Mã | Nguồn | Câu hỏi | Chốt | Lý do |
   | --- | --- | --- | --- | --- |
-  | Q1 | R47 | Deploy ở đâu? | Azure for Students, một máy ảo B2ats v2 (x86) chạy Ubuntu và docker compose. Đến hết 06/12 mà Azure chưa duyệt thì dùng phương án dự phòng: laptop chạy bản prod, mở ra ngoài bằng Cloudflare Quick Tunnel, và ghi vào phần hạn chế | Miễn phí, không cần thẻ, xác thực bằng email trường. Chạy giống máy dev (NFR-07). x86 cùng kiến trúc với máy dev. Bỏ: Render miễn phí (ngủ sau 15 phút, Postgres hết hạn sau 30 ngày, chặn SMTP 465/587, nên FR-01 hỏng); Oracle (cần thẻ, có thể thu hồi máy rảnh); Heroku (cần thẻ); B2pts v2 (ARM, khác máy dev); B1s (1 vCPU) |
-  | Q2 | – | DB đặt ở đâu? | Container `postgres:17` trên cùng máy ảo, kèm swap 2 GB | Giống máy dev, `LC_CTYPE` giống máy dev (README kiểm thử tuần 5). Bỏ: Azure PostgreSQL Flexible Server (khác môi trường dev) |
+  | Q1 | R47 | Deploy ở đâu? | Azure for Students, một máy ảo B2ats v2 (x86) chạy Ubuntu và docker compose. Đến hết 06/12 mà Azure chưa duyệt thì dùng phương án dự phòng: laptop chạy bản prod, mở ra ngoài bằng Cloudflare Quick Tunnel, và ghi vào phần hạn chế. **Đổi ngày 07/12 (D133):** AWS EC2 `t3.small` (x86, 2 GiB RAM) ở Singapore, tên miền DuckDNS; dự phòng giữ nguyên, dùng khi hết 10/12 mà chưa chạy được trên EC2 | Miễn phí, không cần thẻ, xác thực bằng email trường. Chạy giống máy dev (NFR-07). x86 cùng kiến trúc với máy dev. Bỏ: Render miễn phí (ngủ sau 15 phút, Postgres hết hạn sau 30 ngày, chặn SMTP 465/587, nên FR-01 hỏng); Oracle (cần thẻ, có thể thu hồi máy rảnh); Heroku (cần thẻ); B2pts v2 (ARM, khác máy dev); B1s (1 vCPU) |
+  | Q2 | – | DB đặt ở đâu? | Container `postgres:17` trên cùng máy ảo, kèm swap 2 GB | Giống máy dev, `LC_CTYPE` giống máy dev (README kiểm thử tuần 5). Bỏ: dịch vụ PostgreSQL có sẵn của cloud (Azure PostgreSQL Flexible Server, Amazon RDS), vì khác môi trường dev |
   | Q3 | R48 | FR-12, FR-13, FR-15, FR-23? | Không làm, ghi hạn chế | Tuần 8 dành cho kiểm thử và deploy; còn khoảng 9 ngày tới hết tuần 9 |
   | Q4 | FR-16, spec 5.4 | Khảo sát 15–20 sinh viên? | Không làm, ghi hạn chế | Không đủ thời gian thu và xử lý kết quả; spec 5.4 ghi đây không phải điều kiện bắt buộc |
   | Q5 | R49 | Kiểm E2E bằng gì? | Kịch bản xuyên tuần viết bằng test tích hợp (Bước 4), cộng smoke test thủ công trên URL thật (Bước 2). Không thêm Playwright | Học một công cụ mới tốn ít nhất một ngày |
@@ -111,20 +111,21 @@ Quy ước chung:
 - CLAUDE.md: thêm lệnh chạy bản prod.
 - **Commit:** `chore(config): read db host, smtp auth and email domains from env`; `chore(deploy): add production docker setup`.
 
-### Bước 2 – Deploy lên Azure và smoke test (06/12)
+### Bước 2 – Deploy lên AWS EC2 và smoke test (trước 10/12)
 
-**Trạng thái (2026-12-07):** hướng dẫn deploy đã viết vào `README.md` theo D118–D122, nhưng **chưa chạy trên máy ảo**. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit.
+**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit.
 
-- **Tạo máy ảo:**
-  - B2ats v2, Ubuntu LTS, ở vùng gần Việt Nam nhất trong các vùng tài khoản sinh viên được phép;
-  - đăng nhập bằng khóa SSH, không dùng mật khẩu;
-  - đặt nhãn DNS cho IP công khai (dạng `<tên>.<vùng>.cloudapp.azure.com`);
-  - tường lửa (NSG) chỉ mở cổng 22, 80, 443.
+- **Tạo máy (D133):**
+  - EC2 `t3.small`, Ubuntu Server LTS bản x86, vùng `ap-southeast-1` (Singapore), ổ gp3 20 GiB;
+  - đăng nhập bằng key pair ED25519, người dùng `ubuntu`, không dùng mật khẩu;
+  - Security Group chỉ mở cổng 22, 80, 443;
+  - gắn Elastic IP; tên miền con DuckDNS trỏ về Elastic IP;
+  - AWS Budget "Monthly cost budget" 40 USD.
 - **Trên máy ảo:**
   1. Thêm swap 2 GB, cài Docker, clone repo.
   2. Tạo `.env.prod` thật: `JWT_SECRET` sinh mới, `ADMIN_PASSWORD` mạnh, App Password của Gmail, `FRONTEND_URL=https://<tên miền>`, `SITE_ADDRESS`, `ALLOWED_EMAIL_DOMAINS` có đuôi email trường thật.
   3. Chạy `docker compose -f docker-compose.prod.yml up -d --build`. Nếu build trên máy ảo bị hết RAM thì build image trên máy dev rồi chuyển sang bằng `docker save`, `ssh`, `docker load`.
-- **Dự phòng (Q1):** đến hết 06/12 mà Azure chưa duyệt thì chạy bản prod trên laptop, rồi chạy `cloudflared tunnel --url http://localhost:80`. Địa chỉ đổi mỗi lần chạy, nên mỗi lần phải sửa `FRONTEND_URL` theo.
+- **Dự phòng (Q1, D133):** đến hết 10/12 mà chưa chạy được trên EC2 thì chạy bản prod trên laptop, rồi chạy `cloudflared tunnel --url http://localhost:80`. Địa chỉ đổi mỗi lần chạy, nên mỗi lần phải sửa `FRONTEND_URL` theo.
 - **Ca (nhóm E, smoke test thủ công; TC524–TC530):**
   1. TC524: đăng ký bằng email trường thật; thư đến nơi (ghi lại có rơi vào spam không); link xác thực mở đúng trang.
   2. TC525: đăng nhập; khai hồ sơ và kỹ năng; bấm F5 ở các đường dẫn sâu.

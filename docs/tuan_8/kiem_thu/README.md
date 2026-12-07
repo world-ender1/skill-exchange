@@ -161,7 +161,7 @@ Các điều kiện của cả tuần (kế hoạch tuần 8, mục 4), kiểm 2
 | Truy vết ca → test | Đủ 19/19 ca tự động (TC501–TC511, TC513–TC520), bảng dưới |
 | Làm hỏng code thì test đỏ | 9/9 lần; cả 7 lớp test mới đều có ít nhất một lần (mục "Làm hỏng code") |
 | Ca thủ công, ca lệnh | Đạt: TC512, TC521, TC522, TC535–TC544 (TC540 đạt khi chạy lại, sau khi sửa lỗi tìm ra ở lượt đầu). **Chưa chạy:** TC523–TC534 (mục "Kiểm thủ công") |
-| Đối chiếu code với D116–D132 | Code khớp; D118, D122 (deploy) và D128 (trình duyệt) chưa chạy được (mục "Đối chiếu") |
+| Đối chiếu code với D116–D133 | Code khớp; D122, D133 (deploy) và D128 (trình duyệt) chưa chạy được (mục "Đối chiếu") |
 
 ### Truy vết ca → test (tuần 8)
 
@@ -233,7 +233,7 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 - **TC524–TC530** (smoke test trên URL thật): chưa deploy (Bước 2).
 - **TC531–TC534** (NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu): cần URL thật.
 
-## Đối chiếu code với quyết định (D116–D132)
+## Đối chiếu code với quyết định (D116–D133)
 
 Đối chiếu một lượt (2026-12-07), do chính phiên AI đã viết phần lớn code tuần 8 thực hiện, **không phải** review độc lập. Cách làm: đọc code và file cấu hình đã đổi từ `09913ee` (`git diff 09913ee HEAD`), so với từng câu của quyết định và mục "Chốt ở bước này" của kế hoạch.
 
@@ -241,7 +241,7 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 | --- | --- | --- |
 | D116 | Làm: kịch bản xuyên tuần, quét phân quyền và riêng tư, NFR-03 end-to-end, đóng gói, điểm nhỏ D113. Không có code nào cho FR-12, FR-13, FR-15, FR-16, FR-23, Playwright | Khớp; deploy và NFR-08 chưa xong |
 | D117 | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` rỗng; hàm dựng dữ liệu mới ở file mới (`PermissionWorld`, `CatalogSnapshots`); mỗi test có `@DisplayName("TCxxx ...")` hoặc `"D121 ..."`; mọi lớp test mới có lần làm hỏng code | Khớp, sau khi làm bù lần làm hỏng của `ConfigFromEnvTest` (2026-12-07) |
-| D118 | Chưa tạo máy ảo; `README.md` mục "Triển khai" ghi cách tạo máy B2ats v2 và phương án dự phòng | **Chưa làm** |
+| D118 | Đã thay bằng D133 (2026-12-07) | – |
 | D119 | `docker-compose.prod.yml`: `postgres:17`, volume `pgdata`, không có `ports`. Hướng dẫn thêm swap 2 GB ở `README.md` | Code khớp; TC530 chưa chạy |
 | D120 | `backend/Dockerfile` (JDK 21 build bỏ test, JRE 21, `-XX:MaxRAMPercentage=60`, chạy bằng tài khoản thường); `frontend/Dockerfile` (`npm ci`, `npm run build`, Caddy); `Caddyfile` (`encode zstd gzip`, `/api/*` sang `backend:8080`, `try_files {path} /index.html`, `{$SITE_ADDRESS::80}`); compose có `name: skillexchange-prod`, `mem_limit: 512m`, `restart: unless-stopped`, `db` có healthcheck, `backend` chờ `service_healthy`, Caddy giữ chứng chỉ trong volume, chỉ `web` mở 80 và 443; hai `.dockerignore` | Khớp |
 | D121 | `application.yml`: `POSTGRES_HOST`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM`, `ALLOWED_EMAIL_DOMAINS` đều có giá trị mặc định; `env_file: .env.prod` ở cả ba service, file compose không có `${...}`; `.gitignore` chặn `.env.*` trừ `.env.example`; `.env.example` có các biến mới; không có `application-prod.yml` | Khớp |
@@ -256,10 +256,11 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 | D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
 | D131 | Sửa ngược trong `04a6b44` | Khớp |
 | D132 | Danh sách hạn chế | Ghi vào báo cáo tuần 8 |
+| D133 | Chưa tạo máy; `README.md` mục "Triển khai" ghi cách tạo máy EC2 `t3.small`, Elastic IP, tên miền DuckDNS, budget và phương án dự phòng | **Chưa làm** |
 
 ## Giới hạn
 
-- **Deploy, smoke test và NFR-08 chưa chạy** (TC523–TC534). Hướng dẫn deploy ở `README.md` viết theo D118–D122, chưa thử trên máy ảo thật.
+- **Deploy, smoke test và NFR-08 chưa chạy** (TC523–TC534). Hướng dẫn deploy ở `README.md` viết theo D118–D122 và D133 (AWS EC2), chưa thử trên máy chủ thật.
 - **Kiểm tay các điểm giao diện của Bước 7 (TC535–TC544) chạy trên một trình duyệt** (Chrome 158) và dùng các cách thay thế. Cây Accessibility đọc qua extension, không qua bảng của DevTools. Mạng chậm giả bằng cách bọc `fetch`. Bề rộng 360 px và 1280 px giả bằng `iframe`. Bước S07 sang S07 của TC536 giả bằng `pushState`. Sau khi sửa 3 lỗi, chỉ chạy lại các ca chạm tới chỗ sửa (TC537 (a), TC540, TC543, TC544), không chạy lại cả lượt. Frontend vẫn không có test tự động (D132).
 - Toàn bộ test chạy theo 5 nhóm lớp, không chạy một lượt, vì máy dev thiếu RAM. Kết quả tương đương, vì mỗi lớp `@SpringBootTest` tự xóa DB trước mỗi test.
 - Đối chiếu D116–D132 là một lượt do chính phiên đã viết code, chưa có review độc lập.

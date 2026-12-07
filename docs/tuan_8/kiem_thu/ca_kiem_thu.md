@@ -64,7 +64,7 @@ R0 của nhóm B dùng `locationOrLink` "https://meet.google.com/riengtu-r0". Tr
 | B. Quét riêng tư | 3 | 5 | TC508–TC512 | Người thứ ba, người nhận khi `PENDING`, đối chứng sau `ACCEPTED`, admin; hàng đợi báo cáo thôi đọc liên hệ (D124, D125) |
 | C. Kịch bản xuyên tuần | 4 | 4 | TC513–TC516 | K1–K4 (D126) |
 | D. NFR-03 end-to-end | 5 | 5 | TC517–TC521 | Công cụ nạp dữ liệu, p95, thư mục kết quả, lượt đo (D127) |
-| E. Bản prod và smoke test | 1, 2 | 9 | TC522–TC530 | Cấu hình mặc định, bản prod trên máy dev, smoke test trên URL thật (D118–D122) |
+| E. Bản prod và smoke test | 1, 2 | 9 | TC522–TC530 | Cấu hình mặc định, bản prod trên máy dev, smoke test trên URL thật (D118–D122, D133) |
 | F. Trình duyệt, điểm nhỏ giao diện | 6, 7 | 14 | TC531–TC544 | NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu; 8 điểm của D129; 3 lỗi tìm ra khi kiểm tay (TC543, TC544, thêm ngày 2026-12-07) |
 | **Tổng** | | **44** | | |
 
