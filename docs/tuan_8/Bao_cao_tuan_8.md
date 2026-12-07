@@ -101,15 +101,19 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 ## 6. Phần chưa làm của tuần 8
 
 Kế hoạch tuần 8 cho làm tới 10/12; chưa xong thì chuyển sang tuần 9 (mục 8), kết quả ghi vào báo cáo tuần 9. Thứ tự làm như dưới, vì việc sau cần kết quả của việc trước:
-- Deploy lên AWS, khi tài khoản đã được xác minh; smoke test trên địa chỉ thật (đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng).
-- Kiểm 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối; đo thời gian tải trang đầu. Việc này cần địa chỉ thật của bước deploy.
+- **Deploy lên máy chủ và smoke test: chưa làm.** Lý do:
+  - Phần kỹ thuật của tuần 8 bắt đầu từ 04/12. Tới hết 06/12, thời gian dành cho kiểm thử và sửa lỗi (mục 2), nên chưa kịp tạo máy trên Azure như kế hoạch.
+  - Ngày 07/12 đổi sang AWS, vì người làm đã có tài khoản AWS kèm 100 USD credit (mục 4). Tài khoản mới phải chờ AWS xác minh, có thể tới 2 ngày. Trong lúc chờ, trang quản lý máy chủ (EC2) không mở được, nên chưa tạo được máy.
+
+  Phần không cần máy chủ đã xong: đóng gói, hướng dẫn deploy, chạy thử bản thật trên máy dev (mục 2). Khi tài khoản được xác minh thì tạo máy, deploy và smoke test trên địa chỉ thật: đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng. Hết 10/12 mà chưa chạy được trên AWS thì chạy bản thật trên laptop, mở ra ngoài qua Cloudflare Tunnel.
+- **Kiểm trên ba trình duyệt (NFR-08): chưa làm.** Lý do: kế hoạch chốt kiểm trên địa chỉ thật và đo thời gian tải trang đầu trên địa chỉ đó, mà chưa deploy. Cách làm: kiểm 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối; đo thời gian tải trang đầu.
 
 ## 7. Hạn chế đã biết
 
 - Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16). Người dùng quên mật khẩu không tự lấy lại được, phải nhờ người quản trị hệ thống sửa trong CSDL.
 - Đăng ký bằng email đã có thì bị báo trùng (mã 409), nên người ngoài biết được email đó đã đăng ký.
 - Thư xác thực rơi vào mục Spam của hộp thư trường (lần chạy thử 07/12). Thông báo sau khi đăng ký chỉ nhắc mở hộp thư, chưa nhắc xem mục Spam.
-- Giao diện không có test tự động. Đã kiểm qua kịch bản ở tầng API và kiểm tay trên Chrome; smoke test và kiểm trên ba trình duyệt chưa làm (mục 6).
+- Giao diện không có test tự động. Chỉ kiểm qua kịch bản ở tầng API và kiểm tay trên trình duyệt.
 - Đo NFR-03 trên máy dev: một seed, một luồng, backend và CSDL cùng máy, không có lịch sử phiên và đánh giá. Chưa đo nhiều người dùng cùng lúc.
 - Máy chủ 2 GiB RAM chạy chung CSDL, backend và Caddy. Máy đặt ở Sydney nên mỗi lượt gọi từ Việt Nam chậm hơn so với đặt ở Singapore.
 - Gói JavaScript không tách theo trang.
