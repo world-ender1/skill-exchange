@@ -12,7 +12,8 @@
 #    thân bài canh đều, giãn dòng 1,3; chữ trong bảng cỡ 12; chú thích bảng / hình; bảng có viền,
 #    hàng tiêu đề tô nền; mã giả Consolas. Mỗi chương sang trang mới.
 # 3. Ghép phần đầu của docx khuôn (trang bìa, lời cam đoan, tóm tắt, danh mục) giữ nguyên XML,
-#    dựng lại mục lục theo các tiêu đề mới, giữ chân trang đánh số trang.
+#    dựng lại mục lục theo các tiêu đề mới, giữ chân trang đánh số trang. Nếu file md có mục
+#    "# TÓM TẮT" ngay trước "# CHƯƠNG 1" thì chữ của mục đó thay cho phần chữ dưới tiêu đề TÓM TẮT.
 # 4. Nếu có LibreOffice và pdftotext: in ra PDF, tìm trang của từng tiêu đề, điền số trang vào mục lục,
 #    lặp tới khi số trang không đổi. Không có thì để trống, Word điền khi mở file (file bật updateFields).
 #
@@ -31,6 +32,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")  # sys.exit("...") in thông báo lỗi ra stderr
@@ -243,6 +245,26 @@ def tao_khuon(khuon, dich, than):
             zout.writestr(item, data)
 
 
+def doc_tom_tat(md):
+    """Các đoạn của mục "# TÓM TẮT" (đặt ngay trước "# CHƯƠNG 1") trong file md; None nếu không có mục này."""
+    m = re.search(r"^# TÓM TẮT[ \t]*\n(.*?)^# CHƯƠNG 1", md, re.M | re.S)
+    if not m:
+        return None
+    doan = [re.sub(r"\s*\n\s*", " ", d.strip()) for d in re.split(r"\n\s*\n", m.group(1))]
+    return [d for d in doan if d and d != "---"]
+
+
+def doan_tom_tat(chu):
+    """Một đoạn TÓM TẮT, cùng định dạng với đoạn hướng dẫn của mẫu (canh đều, giãn dòng 1,3); **...** in đậm."""
+    runs = []
+    for i, phan in enumerate(chu.split("**")):
+        if phan:
+            dam = "<w:rPr><w:b/><w:bCs/></w:rPr>" if i % 2 else ""
+            runs.append(f'<w:r>{dam}<w:t xml:space="preserve">{escape(phan)}</w:t></w:r>')
+    return ('<w:p><w:pPr><w:spacing w:after="120" w:line="312" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr>'
+            + "".join(runs) + "</w:p>")
+
+
 def dau_doan(s, pos):
     """Vị trí thẻ mở <w:p ...> hoặc <w:p> của đoạn chứa pos."""
     return max(s.rfind("<w:p ", 0, pos), s.rfind("<w:p>", 0, pos))
@@ -255,7 +277,7 @@ def chu_cua(xml):
 class PhanDau:
     """Phần đầu lấy từ docx khuôn: bìa, cam đoan, tóm tắt, mục lục (dựng lại), danh mục."""
 
-    def __init__(self, khuon_xml, styles_xml, bo_viet_tat):
+    def __init__(self, khuon_xml, styles_xml, bo_viet_tat, tom_tat=None):
         body = khuon_xml[khuon_xml.index("<w:body>") + len("<w:body>"):]
         h1 = id_style(styles_xml, "heading 1")
         self.toc1 = id_style(styles_xml, "toc 1")
@@ -288,6 +310,8 @@ class PhanDau:
             else:
                 print(f"  không thấy đúng một dòng '{viet_tat}' trong danh mục từ viết tắt, giữ nguyên")
         self.truoc_toc = body[:self.dau_toc]
+        if tom_tat:
+            self.truoc_toc = self._thay_tom_tat(self.truoc_toc, h1, tom_tat)
         self.sau_toc = duoi
         # các tiêu đề cấp 1 của phần đầu (Lời cam đoan, Tóm tắt, ...) kèm tên bookmark để mục lục trỏ tới
         self.tieu_de = []
@@ -296,6 +320,19 @@ class PhanDau:
                 bm = re.search(r'<w:bookmarkStart [^>]*w:name="([^"]+)"', p)
                 if bm:
                     self.tieu_de.append((1, chu_cua(p), bm.group(1)))
+
+    @staticmethod
+    def _thay_tom_tat(xml, h1, tom_tat):
+        """Thay các đoạn giữa tiêu đề TÓM TẮT và tiêu đề cấp 1 kế tiếp (MỤC LỤC) bằng chữ lấy từ file md."""
+        doan = list(re.finditer(r"<w:p[ >](?:(?!</w:p>).)*</w:p>", xml, re.S))
+        la_h1 = [f'<w:pStyle w:val="{h1}"/>' in m.group(0) for m in doan]
+        vt = [i for i, m in enumerate(doan) if la_h1[i] and chu_cua(m.group(0)).strip() == "TÓM TẮT"]
+        if len(vt) != 1:
+            sys.exit("Không thấy đúng một tiêu đề TÓM TẮT ở phần đầu của docx khuôn.")
+        sau = [m for i, m in enumerate(doan) if i > vt[0] and la_h1[i]]
+        if not sau:
+            sys.exit("Không thấy tiêu đề cấp 1 nào sau TÓM TẮT ở phần đầu của docx khuôn.")
+        return xml[:doan[vt[0]].end()] + "".join(doan_tom_tat(d) for d in tom_tat) + xml[sau[0].start():]
 
     def muc_luc(self, tieu_de_than, so_trang):
         doan = []
@@ -424,7 +461,10 @@ def dung(nguon, khuon, ra, bo_viet_tat):
     with zipfile.ZipFile(khuon) as z:
         khuon_xml = z.read("word/document.xml").decode("utf8")
         styles_xml = z.read("word/styles.xml").decode("utf8")
-    phan_dau = PhanDau(khuon_xml, styles_xml, bo_viet_tat)
+    tom_tat = doc_tom_tat(md)
+    if tom_tat:
+        print(f"TÓM TẮT lấy từ file nguồn ({len(tom_tat)} đoạn).")
+    phan_dau = PhanDau(khuon_xml, styles_xml, bo_viet_tat, tom_tat)
     soffice = tim_soffice() if shutil.which("pdftotext") else None
 
     with tempfile.TemporaryDirectory() as tmp:
