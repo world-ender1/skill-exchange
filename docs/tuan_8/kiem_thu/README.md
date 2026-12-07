@@ -1,6 +1,6 @@
 # Kiểm thử tuần 8 – Tích hợp, phân quyền và riêng tư, hiệu năng, deploy, trình duyệt
 
-Mục đích: chứng minh hệ thống chạy đúng **khi ghép các tuần lại**, và chạy được ở môi trường thật. Tuần 3–7 kiểm từng chức năng; tuần 8 kiểm theo chiều ngang: mọi endpoint với mọi loại người gọi (NFR-01), mọi API đọc với dữ liệu riêng tư (NFR-02), luồng xuyên tuần từ đăng ký tới đánh giá, thời gian phản hồi qua HTTP (NFR-03), bản deploy và ba trình duyệt (NFR-08). Ca viết trước từ tài liệu: `ca_kiem_thu.md` (TC501–TC542).
+Mục đích: chứng minh hệ thống chạy đúng **khi ghép các tuần lại**, và chạy được ở môi trường thật. Tuần 3–7 kiểm từng chức năng; tuần 8 kiểm theo chiều ngang: mọi endpoint với mọi loại người gọi (NFR-01), mọi API đọc với dữ liệu riêng tư (NFR-02), luồng xuyên tuần từ đăng ký tới đánh giá, thời gian phản hồi qua HTTP (NFR-03), bản deploy và ba trình duyệt (NFR-08). Ca viết trước từ tài liệu: `ca_kiem_thu.md` (TC501–TC544; TC543, TC544 thêm sau khi kiểm tay TC537, TC540).
 
 File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Hai mục "Làm hỏng code" và "Kiểm thủ công" điền dần sau mỗi bước, như tuần 7. Các mục kết quả, đối chiếu D116–D132 và giới hạn điền ở lượt kiểm tra cuối tuần (kế hoạch tuần 8, mục 4). Lượt đầu chạy ngày 2026-12-07 cho mọi phần không cần máy chủ. **Chưa xong:** deploy và smoke test (Bước 2, TC523–TC530), NFR-08 trên ba trình duyệt (Bước 6, TC531–TC534), sửa 3 lỗi giao diện tìm ra khi kiểm tay TC535–TC540 rồi kiểm lại TC540. Các ca này chạy xong thì điền vào "Kiểm thủ công" và sửa các mục liên quan.
 
@@ -8,7 +8,7 @@ File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước
 
 | File | Nội dung |
 | --- | --- |
-| `ca_kiem_thu.md` | 42 ca viết từ tài liệu trước khi code (TC501–TC542) |
+| `ca_kiem_thu.md` | 44 ca: 42 ca viết từ tài liệu trước khi code (TC501–TC542), cộng TC543, TC544 viết trước khi sửa các lỗi tìm ra lúc kiểm tay |
 | `backend/src/test/java/com/skillexchange/common/PermissionMatrixTest.java`, `PrivacySweepTest.java`, `PermissionWorld.java` | Quét phân quyền và riêng tư (nhóm A, B); `PermissionWorld` dựng dữ liệu chung của hai lớp |
 | `backend/src/test/java/com/skillexchange/common/ConfigFromEnvTest.java` | Biến môi trường mới của D121, cả hai chiều có đặt và không đặt |
 | `backend/src/test/java/com/skillexchange/scenario/ScenarioTest.java` | Kịch bản xuyên tuần K1–K4 (nhóm C) |
@@ -91,7 +91,7 @@ Mốc để kiểm "không sửa test cũ": `git diff --diff-filter=M 09913ee HE
 | NFR-06 | 13 | TC141, TC201–TC204, TC209, TC223, TC233, TC237, TC239, TC242, TC245–TC246 | – | 19 | TC517 |
 | NFR-07 | 0 | – | – | 0 | Tuần 9 (D116); tuần 8 viết hướng dẫn deploy (D122) |
 | NFR-08 | 14 | – | TC184, TC264, TC301, TC304, TC306, TC308–TC310, TC358, TC360, TC439, TC442–TC444 | 0 | TC531–TC533 (ba trình duyệt) |
-| NFR-09 | 9 | TC144 | TC179, TC301, TC308–TC310, TC439–TC440, TC442 | 1 | TC535–TC542 |
+| NFR-09 | 9 | TC144 | TC179, TC301, TC308–TC310, TC439–TC440, TC442 | 1 | TC535–TC544 |
 
 **Chỗ trống thấy được:**
 - NFR-01 và NFR-02 đã có nhiều ca, nhưng mỗi ca chỉ kiểm vài endpoint của tuần mình. Chưa có ca nào đi qua **mọi** endpoint với **mọi** loại người gọi, nên một endpoint quên phân quyền vẫn có thể lọt: nhóm A và B của tuần 8.

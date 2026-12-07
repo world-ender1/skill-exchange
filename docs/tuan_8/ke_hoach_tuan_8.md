@@ -228,7 +228,14 @@ Quy ước chung:
   | TC540 | `Badge` có `whitespace-nowrap`, tên kỹ năng dài ở S10 bị cắt | Chỉ sửa badge tên kỹ năng ở S10, chỗ duy nhất `Badge` chứa chữ do người dùng nhập: thêm `h-auto whitespace-normal wrap-anywhere`. Badge trạng thái chữ ngắn, giữ một dòng |
   | TC541 | Biến `--chart-*` màu xám do CLI sinh, không dùng | Xóa 5 biến `--chart-*` và 5 dòng `--color-chart-*` trong `index.css` |
   | TC542 | Nút "Close" của `DialogFooter` | Đổi chữ thành "Đóng" |
-- **Ca:** TC535–TC542.
+- **Chốt thêm** (2026-12-07, sau khi kiểm tay TC535–TC540, trước khi sửa). Ba lỗi tìm ra lúc kiểm, chi tiết ở README kiểm thử tuần 8; người dùng chọn sửa cả ba, lỗi 1 theo cách (a):
+
+  | Ca | Lỗi | Cách sửa |
+  | --- | --- | --- |
+  | TC543 | 1. S08: bấm tab ghi hai mục lịch sử (Radix gọi `onValueChange` ở cả `onFocus` lẫn `onMouseDown`) | (a) `Tabs` của S08 đặt `activationMode="manual"`: focus không đổi tab, chỉ bấm chuột hoặc Enter/Space mới đổi, mỗi lần một mục lịch sử. Mũi tên chỉ chuyển focus; mẫu tab của WAI-ARIA cho phép cả hai cách. Không chọn (b) đổi tab bằng `replace`, vì khi đó Back rời hẳn S08, mất cách về tab trước mà TC537 đã kiểm. Trang đăng nhập và S05 giữ tab trong `useState` nên không đổi |
+  | TC544 | 2. S10: chọn tên kỹ năng dài làm vỡ form lọc | Form dùng `grid-cols-1` dưới 640 px và `sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]` từ 640 px. Cột có mức tối thiểu 0 nên không nới theo nội dung; tên dài cắt bằng "…" như ở S04 |
+  | TC544 | 3. Danh sách của ô chọn kỹ năng cắt từ dài | Thêm `wrap-anywhere` cho tên kỹ năng trong dòng chọn của `SkillCombobox`, như badge kết quả S10 (TC540). Không sửa `ui/command.tsx`: `SkillCombobox` là chỗ duy nhất dùng `CommandItem` |
+- **Ca:** TC535–TC544.
 - **Commit:** `fix(ui): ...`, mỗi điểm một commit.
 
 ## 3. Đối chiếu ca kiểm thử
@@ -246,7 +253,7 @@ Ca ở `docs/tuan_8/kiem_thu/ca_kiem_thu.md`, viết ngày 2026-12-04 sau khi ch
 | 5 | TC517–TC520 | Unit | D127 |
 | 5 | TC521 | Thủ công (lượt đo) | D127 |
 | 6 | TC531–TC534 | Thủ công | D128 |
-| 7 | TC535–TC542 | Thủ công | D129 |
+| 7 | TC535–TC544 | Thủ công | D129 |
 
 Không có ca: D130 (giữ là hạn chế), D132 (hạn chế ghi vào báo cáo). Ca có ⚠ ở cuối file ca kiểm thử đã được chốt vào quyết định, trừ ⚠6 chốt ở Bước 1.
 

@@ -65,8 +65,8 @@ R0 của nhóm B dùng `locationOrLink` "https://meet.google.com/riengtu-r0". Tr
 | C. Kịch bản xuyên tuần | 4 | 4 | TC513–TC516 | K1–K4 (D126) |
 | D. NFR-03 end-to-end | 5 | 5 | TC517–TC521 | Công cụ nạp dữ liệu, p95, thư mục kết quả, lượt đo (D127) |
 | E. Bản prod và smoke test | 1, 2 | 9 | TC522–TC530 | Cấu hình mặc định, bản prod trên máy dev, smoke test trên URL thật (D118–D122) |
-| F. Trình duyệt, điểm nhỏ giao diện | 6, 7 | 12 | TC531–TC542 | NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu; 8 điểm của D129 |
-| **Tổng** | | **42** | | |
+| F. Trình duyệt, điểm nhỏ giao diện | 6, 7 | 14 | TC531–TC544 | NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu; 8 điểm của D129; 3 lỗi tìm ra khi kiểm tay (TC543, TC544, thêm ngày 2026-12-07) |
+| **Tổng** | | **44** | | |
 
 Bước 0 (tài liệu) không có ca.
 
@@ -141,6 +141,8 @@ Bước 0 (tài liệu) không có ca.
 | TC540 | D129 (4) | Bước 7. Admin thêm kỹ năng có tên dài 100 ký tự; Giang khai dạy kỹ năng đó; Chi tìm ở S10 theo kỹ năng này, xem ở 360 px | Tên kỹ năng xuống dòng, đọc được hết, không bị cắt; trang không cuộn ngang | Thủ công |
 | TC541 | D129 (5) | Bước 7. Đọc `frontend/src/index.css` | Không còn biến `--chart-*` mang màu xám mặc định do CLI sinh | Thủ công |
 | TC542 | D129 (6) | Bước 7. `grep -rn "Close" frontend/src`; mở một hộp thoại có `DialogFooter` dùng nút đóng mặc định (nếu có) | Không còn chữ "Close" hiện cho người dùng; nút đóng mặc định ghi "Đóng" | Thủ công |
+| TC543 | Lỗi 1 tìm ra khi chạy TC537 (2026-12-07) | Bước 7. S08, Bình đang ở tab "Đã nhận". (a) Bấm chuột vào tab "Đã gửi"; đếm `history.length` trước và sau; bấm Back một lần. (b) Bàn phím: đưa focus vào tab "Đã nhận", nhấn mũi tên phải, rồi nhấn Enter | (a) `history.length` tăng đúng 1; Back một lần về tab "Đã nhận". (b) Mũi tên chỉ chuyển focus sang tab "Đã gửi", địa chỉ và nội dung chưa đổi; Enter mới đổi tab và thêm đúng một mục lịch sử | Thủ công |
+| TC544 | Lỗi 2, 3 tìm ra khi chạy TC540 (2026-12-07) | Bước 7. Dữ liệu như TC540. Chi mở S10 ở 360, 640, 1024 và 1280 px; mở ô "Kỹ năng người đó dạy", gõ "Kubernetes", chọn kỹ năng tên dài, bấm "Tìm". Làm lại bước mở và chọn với ô thêm kỹ năng dạy ở S04, không lưu | Trong danh sách để chọn, tên xuống dòng và đọc được hết. Sau khi chọn: tên trong ô lọc cắt bằng dấu "…" trong bề rộng của ô; ô "Tên" và nút "Tìm" rộng như khi chưa chọn; không phần nào của form vượt mép thẻ; trang không cuộn ngang ở cả bốn bề rộng | Thủ công |
 
 ---
 
@@ -161,7 +163,7 @@ Bước 0 (tài liệu) không có ca.
 | D126 (kịch bản xuyên tuần) | TC513–TC516 |
 | D127 (NFR-03) | TC517–TC521 |
 | D128 (NFR-08, tải trang đầu) | TC531–TC534 |
-| D129 (điểm nhỏ giao diện) | TC535–TC542 |
+| D129 (điểm nhỏ giao diện) | TC535–TC542; TC543, TC544 cho các lỗi tìm ra khi kiểm tay các điểm này |
 | D130 (đồng thời D74) | Không có ca: giữ là hạn chế |
 | D131 (đồng bộ tài liệu) | Không có ca TC: kiểm bằng grep khi đối chiếu cuối tuần |
 | D132 (hạn chế) | TC521 (một seed, một máy), TC534 (gói không tách) |
