@@ -3,7 +3,8 @@
 # Chạy từ thư mục gốc dự án:
 #     python docs/cong_cu/dung_bao_cao_docx.py
 #     python docs/cong_cu/dung_bao_cao_docx.py --nguon docs/tuan_8/Noi_dung_bao_cao_rut_gon.md \
-#         --khuon "docs/tuan_8/Update báo cáo tuần 8.docx" --ra "docs/tuan_8/Báo cáo tổng (nháp).docx"
+#         --khuon "docs/tuan_7/Báo cáo tổng.docx" --ra "docs/tuan_8/Báo cáo tổng.docx"
+# Từ tuần 8, khuôn là báo cáo tổng của tuần trước (bản 121 trang "Update báo cáo tuần n" đã bỏ).
 #
 # Cách làm:
 # 1. Lấy phần thân từ "# CHƯƠNG 1" tới hết file md; bỏ phần ghi chú làm việc ở đầu file.
@@ -273,6 +274,10 @@ class PhanDau:
         sua = body.find(">SỬA ĐỔI THEO NHẬN XÉT", self.cuoi_toc)
         ket_thuc = dau_doan(body, sua if sua >= 0 else body.index(">CHƯƠNG 1.", self.cuoi_toc))
         duoi = body[self.cuoi_toc:ket_thuc]
+        # Khuôn là báo cáo tổng do chính script này dựng: pandoc đặt bookmarkStart của Chương 1 (h_c1)
+        # giữa đoạn ngắt trang và tiêu đề. Bỏ các bookmarkStart ở cuối, nếu không thì đoạn ngắt trang
+        # dưới đây không bị bỏ (thừa một trang trắng) và tên h_c1 bị trùng với bookmark của phần thân.
+        duoi = re.sub(r'(?:\s*<w:bookmarkStart [^>]*/>)+\s*$', "", duoi)
         # bỏ đoạn chỉ có ngắt trang ở cuối (phần thân tự thêm ngắt trang trước Chương 1)
         duoi = re.sub(r'<w:p[ >](?:(?!</w:p>|<w:t[ >]).)*<w:br w:type="page"/>(?:(?!</w:p>|<w:t[ >]).)*</w:p>\s*$',
                       "", duoi, flags=re.S)
