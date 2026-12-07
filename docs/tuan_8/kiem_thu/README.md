@@ -2,7 +2,7 @@
 
 Mục đích: chứng minh hệ thống chạy đúng **khi ghép các tuần lại**, và chạy được ở môi trường thật. Tuần 3–7 kiểm từng chức năng; tuần 8 kiểm theo chiều ngang: mọi endpoint với mọi loại người gọi (NFR-01), mọi API đọc với dữ liệu riêng tư (NFR-02), luồng xuyên tuần từ đăng ký tới đánh giá, thời gian phản hồi qua HTTP (NFR-03), bản deploy và ba trình duyệt (NFR-08). Ca viết trước từ tài liệu: `ca_kiem_thu.md` (TC501–TC542).
 
-File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Hai mục "Làm hỏng code" và "Kiểm thủ công" điền dần sau mỗi bước, như tuần 7. Các mục kết quả, đối chiếu D116–D132 và giới hạn điền ở lượt kiểm tra cuối tuần (kế hoạch tuần 8, mục 4). Lượt đầu chạy ngày 2026-12-07 cho mọi phần không cần máy chủ. **Chưa xong:** deploy và smoke test (Bước 2, TC523–TC530), NFR-08 trên ba trình duyệt (Bước 6, TC531–TC534), kiểm tay các điểm giao diện (TC535–TC540). Các ca này chạy xong thì điền vào "Kiểm thủ công" và sửa các mục liên quan.
+File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước tuần 8 và **ma trận truy vết** yêu cầu → ca → test của tuần 3–7. Hai mục "Làm hỏng code" và "Kiểm thủ công" điền dần sau mỗi bước, như tuần 7. Các mục kết quả, đối chiếu D116–D132 và giới hạn điền ở lượt kiểm tra cuối tuần (kế hoạch tuần 8, mục 4). Lượt đầu chạy ngày 2026-12-07 cho mọi phần không cần máy chủ. **Chưa xong:** deploy và smoke test (Bước 2, TC523–TC530), NFR-08 trên ba trình duyệt (Bước 6, TC531–TC534), sửa 3 lỗi giao diện tìm ra khi kiểm tay TC535–TC540 rồi kiểm lại TC540. Các ca này chạy xong thì điền vào "Kiểm thủ công" và sửa các mục liên quan.
 
 ## Các file
 
@@ -160,7 +160,7 @@ Các điều kiện của cả tuần (kế hoạch tuần 8, mục 4), kiểm 2
 | Không thêm migration | `git diff 09913ee HEAD -- backend/src/main/resources/db` rỗng; vẫn chỉ có `V1__init.sql`, `V2__seed_skills.sql`. Bộ kiểm thử ràng buộc tuần 2 không chạy lại vì lược đồ không đổi so với mốc (94/94) |
 | Truy vết ca → test | Đủ 19/19 ca tự động (TC501–TC511, TC513–TC520), bảng dưới |
 | Làm hỏng code thì test đỏ | 9/9 lần; cả 7 lớp test mới đều có ít nhất một lần (mục "Làm hỏng code") |
-| Ca thủ công, ca lệnh | Đạt: TC512, TC521, TC522, TC541, TC542. **Chưa chạy:** TC523–TC540 (mục "Kiểm thủ công") |
+| Ca thủ công, ca lệnh | Đạt: TC512, TC521, TC522, TC535–TC539, TC541, TC542. **Không đạt:** TC540 (lỗi 2, chưa sửa). **Chưa chạy:** TC523–TC534 (mục "Kiểm thủ công") |
 | Đối chiếu code với D116–D132 | Code khớp; D118, D122 (deploy) và D128 (trình duyệt) chưa chạy được (mục "Đối chiếu") |
 
 ### Truy vết ca → test (tuần 8)
@@ -209,12 +209,25 @@ Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code
 | TC522 | 2026-12-07 | `.env` của máy dev không có biến mới nào của D121 (chỉ kiểm tên biến bằng `grep`, không đọc giá trị); chạy toàn bộ test theo 5 nhóm (mục "Cách chạy lại") | 948/948 đạt, gồm 557 test cũ: giá trị mặc định giữ đúng hành vi cũ. `ConfigFromEnvTest` kiểm thêm chiều có đặt biến. **Đạt** |
 | TC541 | 2026-12-07 | `grep -rn "chart" frontend/src` sau commit `09359de` | Không còn dòng nào: 5 biến `--chart-*` và 5 dòng `--color-chart-*` đã xóa khỏi `index.css`, không file nào dùng. **Đạt** |
 | TC542 | 2026-12-07 | `grep -rn "Close" frontend/src`, bỏ qua tên component và prop (`DialogClose`, `SheetClose`, `showCloseButton`, ...) | Lượt đầu còn chữ `Close` ẩn ở nút đóng của `ui/sheet.tsx`. Nút này đang bị `[&>button]:hidden` của menu trên điện thoại ẩn đi, nên chưa ai thấy. Cùng lúc tìm ra tiêu đề và mô tả ẩn của menu trên điện thoại vẫn là tiếng Anh ("Sidebar", "Displays the mobile sidebar."), mà trình đọc màn hình đọc ra khi mở menu. Đã sửa cả ba (`ec49c56`); `DialogFooter` ghi "Đóng" (`aace3ac`). Lượt sau không còn chữ "Close" nào hiện cho người dùng. **Đạt** |
+| TC535 | 2026-12-07 | S04 (An) và A01 (admin). Đọc tên trợ năng bằng cây Accessibility của extension Claude in Chrome và thuộc tính `aria-label` trong DOM, không mở bảng Accessibility của DevTools | S04: hai ô tên "Chọn kỹ năng để thêm vào: Kỹ năng tôi có thể dạy" và "… Kỹ năng tôi muốn học". A01: 6 nút "Đổi tên nhóm" có 6 tên khác nhau, mỗi tên chứa tên nhóm của nút ("Đổi tên nhóm Âm nhạc" … "Đổi tên nhóm Thiết kế"). **Đạt** |
+| TC536 | 2026-12-07 | An mở `/users/3/request?type=TWO_WAY` (3 là Bình). Giao diện không có link đi thẳng từ S07 sang S07, nên bước "tới `?type=ONE_WAY`" giả bằng `history.pushState` cộng `PopStateEvent`: React Router đổi trang như khi bấm link, không tải lại trang. Sau đó bấm Back, Forward thật của trình duyệt | Loại đang chọn: `TWO_WAY`, sang `ONE_WAY` sau khi tới, về `TWO_WAY` sau Back, lại `ONE_WAY` sau Forward. Cả lượt vẫn là một trang, không tải lại. **Đạt** |
+| TC537 | 2026-12-07 | (a) Bình đang ở tab "Đã gửi", sang tab "Đã nhận" và chấp nhận yêu cầu `TWO_WAY` của An, rồi bấm Back về `box=sent`. Sau đó hủy yêu cầu Bình đã gửi cho An và bấm "Yêu cầu" trên thanh bên. (b) Mạng chậm giả bằng cách bọc `window.fetch` trong trang: lệnh chấp nhận của Chi chậm 2 giây, của Giang 6 giây; bấm hai thẻ liên tiếp. (c) So "Bạn học/Bạn dạy" của yêu cầu An→Bình ở S08 với S09 (chi tiết phiên và danh sách phiên), phía Bình rồi phía An | (a) Thông báo "Đã chấp nhận…" mất khi Back về `box=sent`. "Đã hủy yêu cầu." mất khi về `/requests` bằng thanh bên. Bấm sang tab khác cũng làm mất thông báo. (b) Ở giây thứ 3, thẻ của Chi đã xong (200 sau 2078 ms) mà hai nút của thẻ Giang vẫn khóa. Thẻ Giang xong ở giây thứ 6. (c) Bình học Tiếng Anh, dạy Java; An học Java, dạy Tiếng Anh. Cả ba chỗ ghi giống nhau ở mỗi phía. **Đạt**. Tìm thêm lỗi 1 (mục dưới): phải bấm Back hai lần mới về tab trước |
+| TC538 | 2026-12-07 | Bọc `fetch` cho `GET /api/requests` chậm 6 giây, sang S08 bằng thanh bên, đọc cây Accessibility của extension trong lúc khung chờ còn hiện | Cây có một nút `status` tên "Đang tải yêu cầu" (`role="status"`, `aria-busy="true"`). Khung chờ biến mất khi danh sách về. **Đạt** |
+| TC539 | 2026-12-07 | Cửa sổ Chrome chỉ cho trang rộng 1034 px vì panel của extension chiếm phần còn lại. Vì vậy mở app trong một `iframe` cùng nguồn rộng 1280 px; breakpoint tính theo bề rộng iframe. Bấm chuột vào trang rồi nhấn Ctrl+B, sau đó bấm vào ô "Họ tên" rồi nhấn Ctrl+B. Một bộ nghe `keydown` xác nhận sự kiện mang `ctrlKey: true` | Sau cả hai lần, thanh bên vẫn `data-state="expanded"`, rộng 256 px. Ở 1280 px không có nút nào bấm chuột mà ẩn được thanh bên: nút "Mở menu" chỉ hiện dưới 768 px, và không có thanh kéo (`rail`). **Đạt**. Lúc gửi phím, công cụ chèn chữ "b" vào ô "Họ tên"; form không được lưu |
+| TC540 | 2026-12-07 | Kỹ năng tên 100 ký tự, trong đó có một từ 63 ký tự không có khoảng trắng; admin thêm qua API, Giang khai dạy. Chi mở S10 trong `iframe` rộng 360 px, chọn kỹ năng này ở ô "Kỹ năng người đó dạy", bấm "Tìm". Đo lại cùng trạng thái ở 640, 1024 và 1280 px | Badge ở kết quả đúng như D129 (4): tên xuống 4 dòng, đọc được hết, nằm trong thẻ. **Không đạt** ở form lọc phía trên (lỗi 2): ở 360 px, ba ô của form rộng tới 810 px trong thẻ 344 px. Phần thừa bị cắt, kể cả chữ "Tìm" trên nút. Ở 1024 px cả trang cuộn ngang. Trong danh sách để chọn, từ dài cũng bị cắt (lỗi 3) |
+
+Ca TC535–TC540 chạy trên Chrome 158 của máy dev, điều khiển bằng extension Claude in Chrome. Backend chạy trên DB riêng `skillexchange_tc8`, frontend chạy bằng `npm run dev`. Dữ liệu dựng bằng API (đăng ký, xác thực qua Mailpit): 4 sinh viên An, Bình, Chi, Giang; 4 yêu cầu đang chờ, gồm An→Bình `TWO_WAY`, Chi→Bình, Giang→Bình và Bình→An; một kỹ năng tên dài. Admin của lượt chạy đặt bằng biến môi trường, chỉ có trong DB này. DB dev không bị đụng.
+
+### Lỗi tìm ra khi kiểm tay (chưa sửa)
+
+1. **S08: mỗi lần bấm tab ghi hai mục giống nhau vào lịch sử trình duyệt**, nên phải bấm Back hai lần mới về tab trước. Đo bằng `history.length`: tăng 2 sau một lần bấm. Nguyên nhân nằm ở `TabsTrigger` của Radix. Trong `onMouseDown`, Radix gọi `focus()` trước. `onFocus` chạy ngay lúc đó, khi tab chưa được chọn, nên gọi `onValueChange` một lần; sau đó `onMouseDown` gọi thêm lần nữa. Trang đăng nhập và S05 giữ tab trong `useState`, gọi hai lần cùng một giá trị thì không sao. S08 gọi `setSearchParams` nên mỗi lần gọi đẩy thêm một mục lịch sử. Lỗi có từ khi S08 đọc tab từ `?box=`, không do Bước 7.
+2. **S10: chọn kỹ năng tên dài làm vỡ form lọc.** Dưới 640 px, form là `grid` không khai cột. Lưới tự tạo một cột `auto`, mà cột `auto` không hẹp hơn nội dung dài nhất của nó (`min-content`). Từ 640 px, cột `1fr` cũng giữ mức tối thiểu đó. `truncate` giữ tên trên một dòng, nên nội dung dài nhất là cả tên, rộng 778 px; dấu "…" không bao giờ được dùng tới. Hậu quả đo được: ở 360 px form tràn và bị cắt; ở 640 px và 1280 px ô "Tên" chỉ còn 41–50 px, dòng gợi ý xuống từng chữ; ở 1024 px cả trang cuộn ngang. S04 dùng cùng ô chọn trong một hàng `flex` nên vẫn cắt đúng bằng dấu "…".
+3. **Danh sách của ô chọn kỹ năng (S04, S10) cắt từ dài.** Dòng chọn rộng 280 px mà chữ cần 513 px. Từ 63 ký tự bị cắt ở "…EnvoyPromet", nên lúc chọn không đọc được hết tên. Badge ở kết quả S10 đã có `wrap-anywhere` (D129 (4)); dòng chọn thì chưa.
 
 **Chưa chạy** (2026-12-07):
 - **TC523** (bản prod trên máy dev, gửi thư thật qua Gmail): cần `.env.prod` có App Password của Gmail. Máy dev đã có image và volume của bản prod, nên Bước 1 đã chạy thử, nhưng kết quả chưa được ghi.
 - **TC524–TC530** (smoke test trên URL thật): chưa deploy (Bước 2).
 - **TC531–TC534** (NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu): cần URL thật.
-- **TC535–TC540** (kiểm tay các điểm giao diện đã sửa ở Bước 7): code đã sửa, build và lint đạt, nhưng chưa mở trình duyệt để kiểm (cây Accessibility, Back/Forward, mạng chậm, 360 px). Có thể chạy trên máy dev, không cần URL thật.
 
 ## Đối chiếu code với quyết định (D116–D132)
 
@@ -235,7 +248,7 @@ Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code
 | D126 | `ScenarioTest` K1–K4; K1 lấy mã xác thực từ thư trong mock `JavaMailSender` | Khớp |
 | D127 | `perf/`: `PerfSeedWriter` ánh xạ kỹ năng theo tên, ghi giá trị tự khai; `PerfMain` đo `GET /api/matches?type=TWO_WAY&limit=5`, làm nóng, K = 1000, đơn luồng, dừng khi thư mục đã có; p95 theo thứ hạng gần nhất | Khớp |
 | D128 | – | **Chưa làm** (cần URL thật) |
-| D129 | 8 commit `fix(ui)` (`477e5f1` tới `aace3ac`), mỗi ca TC535–TC542 một commit, cộng `ec49c56` tìm ra ở TC542; cách sửa chốt trước ở kế hoạch Bước 7 (`63efe45`) | Code khớp; kiểm tay TC535–TC540 chưa chạy |
+| D129 | 8 commit `fix(ui)` (`477e5f1` tới `aace3ac`), mỗi ca TC535–TC542 một commit, cộng `ec49c56` tìm ra ở TC542; cách sửa chốt trước ở kế hoạch Bước 7 (`63efe45`) | Code khớp. Kiểm tay TC535–TC539 đạt; TC540 đạt ở badge kết quả nhưng không đạt ở form lọc. Tìm thêm 3 lỗi, chưa sửa (mục "Kiểm thủ công") |
 | D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
 | D131 | Sửa ngược trong `04a6b44` | Khớp |
 | D132 | Danh sách hạn chế | Ghi vào báo cáo tuần 8 |
@@ -243,7 +256,7 @@ Mỗi lần làm hỏng chạy trong lúc làm từng bước (D117): sửa code
 ## Giới hạn
 
 - **Deploy, smoke test và NFR-08 chưa chạy** (TC523–TC534). Hướng dẫn deploy ở `README.md` viết theo D118–D122, chưa thử trên máy ảo thật.
-- **Các điểm giao diện của Bước 7 mới kiểm bằng build, lint và grep**; chưa kiểm tay trên trình duyệt (TC535–TC540). Frontend vẫn không có test tự động (D132).
+- **Kiểm tay các điểm giao diện của Bước 7 (TC535–TC540) chạy trên một trình duyệt** (Chrome 158) và dùng các cách thay thế. Cây Accessibility đọc qua extension, không qua bảng của DevTools. Mạng chậm giả bằng cách bọc `fetch`. Bề rộng 360 px và 1280 px giả bằng `iframe`. Bước S07 sang S07 của TC536 giả bằng `pushState`. Ba lỗi tìm ra lúc kiểm chưa sửa. Frontend vẫn không có test tự động (D132).
 - Toàn bộ test chạy theo 5 nhóm lớp, không chạy một lượt, vì máy dev thiếu RAM. Kết quả tương đương, vì mỗi lớp `@SpringBootTest` tự xóa DB trước mỗi test.
 - Đối chiếu D116–D132 là một lượt do chính phiên đã viết code, chưa có review độc lập.
 - Bảng "Làm hỏng code" chạy rải rác trong lúc làm từng bước, chưa chạy lại cả bảng một lượt.

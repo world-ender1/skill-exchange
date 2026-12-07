@@ -206,7 +206,7 @@ Quy ước chung:
 
 ### Bước 7 – Điểm nhỏ giao diện còn từ D113 (09/12, dừng khi hết ngày 09/12)
 
-**Trạng thái:** **code xong ngày 2026-12-07**, đủ 6 mục của D129 (8 ca), mỗi ca một commit từ `477e5f1` tới `aace3ac`. Sau mỗi commit, `npm run build` và `npm run lint` đều không lỗi. TC541, TC542 đạt (grep). Lúc chạy TC542 tìm ra thêm chữ ẩn tiếng Anh ở menu trên điện thoại (nút "Close" của `Sheet`; tiêu đề "Sidebar" mà trình đọc màn hình đọc ra), sửa ở `ec49c56`. **Chưa kiểm tay** TC535–TC540 trên trình duyệt (360 px, chế độ tối, cây Accessibility, Back/Forward, mạng chậm). Không còn điểm nào phải ghi vào hạn chế theo Q9.
+**Trạng thái:** **code xong ngày 2026-12-07**, đủ 6 mục của D129 (8 ca), mỗi ca một commit từ `477e5f1` tới `aace3ac`. Sau mỗi commit, `npm run build` và `npm run lint` đều không lỗi. TC541, TC542 đạt (grep). Lúc chạy TC542 tìm ra thêm chữ ẩn tiếng Anh ở menu trên điện thoại (nút "Close" của `Sheet`; tiêu đề "Sidebar" mà trình đọc màn hình đọc ra), sửa ở `ec49c56`. **Kiểm tay ngày 2026-12-07** trên Chrome: TC535–TC539 đạt. TC540 đạt ở badge kết quả, nhưng không đạt vì form lọc của S10 vỡ khi chọn kỹ năng tên dài. Lúc kiểm tìm thêm hai lỗi: bấm tab ở S08 ghi hai mục lịch sử; danh sách của ô chọn kỹ năng cắt từ dài. **Ba lỗi chưa sửa**, chi tiết ở README kiểm thử tuần 8, mục "Kiểm thủ công". Không còn điểm nào phải ghi vào hạn chế theo Q9.
 
 - Làm theo thứ tự:
   1. S04, S07, S08, A01 (chi tiết ở README kiểm thử tuần 6, mục "Giới hạn");

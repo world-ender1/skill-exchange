@@ -1,6 +1,6 @@
 # Báo cáo tuần 8 (30/11 – 06/12/2026)
 
-> **Bản nháp ngày 07/12.** Còn chờ: deploy lên máy chủ và smoke test, kiểm tra trên ba trình duyệt, kiểm tay các điểm giao diện đã sửa (mục 6). Xong phần nào thì điền vào mục 1, 2, 3 và bỏ dòng tương ứng ở mục 6.
+> **Bản nháp ngày 07/12.** Còn chờ: deploy lên máy chủ và smoke test, kiểm tra trên ba trình duyệt, sửa 3 lỗi giao diện tìm ra khi kiểm tay (mục 6). Xong phần nào thì điền vào mục 1, 2, 3 và bỏ dòng tương ứng ở mục 6.
 
 Tuần 8 không thêm chức năng mới. Hệ thống được kiểm theo chiều ngang, qua các tính năng của tuần 3–7 cùng lúc:
 - quét phân quyền mọi API với mọi loại người gọi (NFR-01), và quét lộ dữ liệu riêng tư (NFR-02);
@@ -53,6 +53,8 @@ Repo: https://github.com/world-ender1/skill-exchange
   - tên kỹ năng dài được xuống dòng;
   - bỏ phím tắt có thể ẩn menu mà không có nút mở lại.
 
+  Kiểm tay 6 ca trên Chrome ngày 07/12: 5 ca đạt. Ca tên kỹ năng dài không đạt: danh sách kết quả hiện đúng, nhưng khi chọn kỹ năng đó ở ô lọc thì form tìm kiếm bị vỡ. Lúc kiểm tìm thêm hai lỗi nhỏ: ở hộp yêu cầu, bấm đổi tab xong phải bấm Back hai lần mới về tab trước; danh sách để chọn kỹ năng cắt mất từ dài. Ba lỗi chưa sửa (mục 6).
+
 ## 3. Trạng thái chức năng
 
 | Mã | Chức năng | Trạng thái |
@@ -96,7 +98,7 @@ Proposal và các báo cáo tuần đã nộp không sửa lại. Các điều c
 - Deploy lên máy ảo Azure; smoke test trên địa chỉ thật (đăng ký bằng email trường thật và nhận thư, gửi và chấp nhận yêu cầu, quản trị viên, HTTPS, cổng CSDL đóng).
 - Chạy thử bản thật trên máy dev với Gmail thật, ghi kết quả.
 - Kiểm 13 màn hình trên Chrome, Edge, Firefox; đo thời gian tải trang đầu.
-- Kiểm tay các điểm giao diện đã sửa (trợ năng, nút Back, mạng chậm, 360 px).
+- Sửa 3 lỗi giao diện tìm ra khi kiểm tay (mục 2), rồi kiểm lại.
 
 ## 7. Hạn chế đã biết
 
