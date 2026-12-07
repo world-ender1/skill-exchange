@@ -92,7 +92,7 @@ docker compose up -d
 
 ### 3. Tạo máy chủ trên AWS EC2
 
-Dùng một tài khoản AWS có credit của gói Free Tier (D133). Đăng nhập AWS Console, chọn vùng **Asia Pacific (Singapore) `ap-southeast-1`** ở góc trên bên phải. Mọi bước dưới đây làm trong vùng này.
+Dùng một tài khoản AWS gói Free (D133). Gói Free gán tài khoản vào một vùng theo project; tài khoản của dự án được gán **Asia Pacific (Sydney) `ap-southeast-2`** (xem ở Console Home → **Manage projects**, phần **Region**). Mọi bước dưới đây làm trong vùng đó. Tài khoản mới phải chờ AWS xác minh, có thể tới 2 ngày; trong lúc chờ, trang EC2 báo "Unable to load content".
 
 **a. Máy ảo.** Vào **EC2 → Instances → Launch instances**:
 - **Name:** `skillexchange`.
@@ -107,7 +107,7 @@ Dùng một tài khoản AWS có credit của gói Free Tier (D133). Đăng nh�
 
 **c. Tên miền.** Let's Encrypt không cấp chứng chỉ cho tên mặc định `ec2-….compute.amazonaws.com`, nên dùng một tên miền con miễn phí của DuckDNS. Đăng nhập https://www.duckdns.org, thêm một tên (ví dụ `skillexchange`), điền Elastic IP vào ô **current ip** rồi bấm **update ip**. Tên miền của trang là `<tên>.duckdns.org`. Kiểm bằng `nslookup <tên>.duckdns.org`: kết quả phải là Elastic IP.
 
-**d. Cảnh báo chi phí.** Vào **Billing and Cost Management → Budgets → Create budget → Use a template → Monthly cost budget**. Đặt 40 USD; email nhận cảnh báo là email của tài khoản AWS.
+**d. Theo dõi credit.** Gói Free không tính tiền. Xem credit và số ngày còn lại ở Console Home → **Manage billing**. Hết credit hoặc hết hạn thì tài khoản bị đóng. Không bấm **Upgrade** hay **Activate advanced features**, vì hai nút này chuyển sang gói trả tiền.
 
 Đăng nhập máy chủ từ PowerShell: `ssh -i <file .pem> ubuntu@<tên>.duckdns.org`. Nếu ssh báo file khóa "too open", chỉ để tài khoản Windows của bạn đọc được file này: `icacls <file .pem> /inheritance:r /grant:r "$($env:USERNAME):(R)"`.
 

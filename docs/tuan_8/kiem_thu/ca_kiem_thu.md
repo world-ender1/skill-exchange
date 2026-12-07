@@ -122,7 +122,7 @@ Bước 0 (tài liệu) không có ca.
 | TC526 | D122, FR-04–FR-06, NFR-02 | URL thật. Tài khoản A và B (người làm và một bạn có email trường) khai kỹ năng ghép được. A thấy B ở S05, gửi yêu cầu; B mở S08; B chấp nhận; cả hai mở S09 | Gửi, chấp nhận thành công. Trước khi chấp nhận, S08 của B không có địa điểm/link. S09 của mỗi người hiện liên hệ của bên kia và địa điểm/link | Thủ công |
 | TC527 | D121, D4, D76 | URL thật. Admin đăng nhập bằng `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env.prod` của máy chủ; mở A01, A02, A03 | Vào `/admin/skills`; ba trang mở được; A03 có các tài khoản thử | Thủ công |
 | TC528 | D120 | Mở `https://<tên miền>` và `http://<tên miền>`; xem chứng chỉ trong trình duyệt | Chứng chỉ hợp lệ, đúng tên miền, trình duyệt không cảnh báo; `http://` tự chuyển sang `https://` | Thủ công |
-| TC529 | D118, D120 | Từ một máy ở mạng khác (ví dụ laptop dùng 4G của điện thoại): `Test-NetConnection <tên miền> -Port` 5432, 8080, 80, 443; `ssh` vào máy chủ không dùng khóa | 5432, 8080 không kết nối được; 80, 443 kết nối được; SSH không có khóa bị từ chối | Lệnh |
+| TC529 | D120, D133 | Từ một máy ở mạng khác (ví dụ laptop dùng 4G của điện thoại): `Test-NetConnection <tên miền> -Port` 5432, 8080, 80, 443; `ssh` vào máy chủ không dùng khóa | 5432, 8080 không kết nối được; 80, 443 kết nối được; SSH không có khóa bị từ chối | Lệnh |
 | TC530 | D119, D74 | Trên máy chủ: `docker compose -f docker-compose.prod.yml exec db psql -U <user> -d <db> -tAc "SELECT datctype FROM pg_database WHERE datname = current_database()"`. Admin thêm kỹ năng "TIẾNG ANH" vào nhóm của "Tiếng Anh" ở A01 | `en_US.utf8`, trùng máy dev. Thêm "TIẾNG ANH": 409 trùng tên (so không phân biệt hoa thường với chữ có dấu chạy đúng trên máy chủ), danh mục không đổi | Lệnh, thủ công |
 
 ## F. Trình duyệt và điểm nhỏ giao diện (bước 6, 7)
@@ -152,7 +152,7 @@ Bước 0 (tài liệu) không có ca.
 | --- | --- |
 | D116 (phạm vi) | Cả bộ ca; phần không làm ở mục "Không kiểm ở tuần 8" |
 | D117 (quy ước kiểm thử) | TC522; mọi lớp test mới có ít nhất một lần làm hỏng code (README kiểm thử tuần 8) |
-| D118 (nơi chạy) | TC529 |
+| D118, D133 (nơi chạy) | TC529 |
 | D119 (DB, `LC_CTYPE`) | TC530 |
 | D120 (đóng gói) | TC523, TC525, TC528, TC529, TC534 |
 | D121 (cấu hình, bí mật) | TC522, TC523, TC524, TC527 |

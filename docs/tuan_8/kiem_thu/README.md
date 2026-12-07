@@ -256,7 +256,7 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 | D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
 | D131 | Sửa ngược trong `04a6b44` | Khớp |
 | D132 | Danh sách hạn chế | Ghi vào báo cáo tuần 8 |
-| D133 | Chưa tạo máy; `README.md` mục "Triển khai" ghi cách tạo máy EC2 `t3.small`, Elastic IP, tên miền DuckDNS, budget và phương án dự phòng | **Chưa làm** |
+| D133 | Chưa tạo máy: tài khoản AWS (gói Free, vùng Sydney) đang chờ AWS xác minh. `README.md` mục "Triển khai" ghi cách tạo máy EC2 `t3.small`, Elastic IP, tên miền DuckDNS và phương án dự phòng | **Chưa làm** |
 
 ## Giới hạn
 

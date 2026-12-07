@@ -64,7 +64,7 @@ Quy ước chung:
 
   | Mã | Nguồn | Câu hỏi | Chốt | Lý do |
   | --- | --- | --- | --- | --- |
-  | Q1 | R47 | Deploy ở đâu? | Azure for Students, một máy ảo B2ats v2 (x86) chạy Ubuntu và docker compose. Đến hết 06/12 mà Azure chưa duyệt thì dùng phương án dự phòng: laptop chạy bản prod, mở ra ngoài bằng Cloudflare Quick Tunnel, và ghi vào phần hạn chế. **Đổi ngày 07/12 (D133):** AWS EC2 `t3.small` (x86, 2 GiB RAM) ở Singapore, tên miền DuckDNS; dự phòng giữ nguyên, dùng khi hết 10/12 mà chưa chạy được trên EC2 | Miễn phí, không cần thẻ, xác thực bằng email trường. Chạy giống máy dev (NFR-07). x86 cùng kiến trúc với máy dev. Bỏ: Render miễn phí (ngủ sau 15 phút, Postgres hết hạn sau 30 ngày, chặn SMTP 465/587, nên FR-01 hỏng); Oracle (cần thẻ, có thể thu hồi máy rảnh); Heroku (cần thẻ); B2pts v2 (ARM, khác máy dev); B1s (1 vCPU) |
+  | Q1 | R47 | Deploy ở đâu? | Azure for Students, một máy ảo B2ats v2 (x86) chạy Ubuntu và docker compose. Đến hết 06/12 mà Azure chưa duyệt thì dùng phương án dự phòng: laptop chạy bản prod, mở ra ngoài bằng Cloudflare Quick Tunnel, và ghi vào phần hạn chế. **Đổi ngày 07/12 (D133):** AWS EC2 `t3.small` (x86, 2 GiB RAM) ở Sydney (vùng gói Free gán cho tài khoản), tên miền DuckDNS; dự phòng giữ nguyên, dùng khi hết 10/12 mà chưa chạy được trên EC2 | Miễn phí, không cần thẻ, xác thực bằng email trường. Chạy giống máy dev (NFR-07). x86 cùng kiến trúc với máy dev. Bỏ: Render miễn phí (ngủ sau 15 phút, Postgres hết hạn sau 30 ngày, chặn SMTP 465/587, nên FR-01 hỏng); Oracle (cần thẻ, có thể thu hồi máy rảnh); Heroku (cần thẻ); B2pts v2 (ARM, khác máy dev); B1s (1 vCPU) |
   | Q2 | – | DB đặt ở đâu? | Container `postgres:17` trên cùng máy ảo, kèm swap 2 GB | Giống máy dev, `LC_CTYPE` giống máy dev (README kiểm thử tuần 5). Bỏ: dịch vụ PostgreSQL có sẵn của cloud (Azure PostgreSQL Flexible Server, Amazon RDS), vì khác môi trường dev |
   | Q3 | R48 | FR-12, FR-13, FR-15, FR-23? | Không làm, ghi hạn chế | Tuần 8 dành cho kiểm thử và deploy; còn khoảng 9 ngày tới hết tuần 9 |
   | Q4 | FR-16, spec 5.4 | Khảo sát 15–20 sinh viên? | Không làm, ghi hạn chế | Không đủ thời gian thu và xử lý kết quả; spec 5.4 ghi đây không phải điều kiện bắt buộc |
@@ -113,14 +113,14 @@ Quy ước chung:
 
 ### Bước 2 – Deploy lên AWS EC2 và smoke test (trước 10/12)
 
-**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit.
+**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Tài khoản AWS tạo ngày 07/12 đang chờ AWS xác minh (có thể tới 2 ngày); trong lúc chờ, trang EC2 không mở được nên chưa tạo được máy. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit.
 
 - **Tạo máy (D133):**
-  - EC2 `t3.small`, Ubuntu Server LTS bản x86, vùng `ap-southeast-1` (Singapore), ổ gp3 20 GiB;
+  - EC2 `t3.small`, Ubuntu Server LTS bản x86, vùng `ap-southeast-2` (Sydney, vùng gói Free gán cho tài khoản), ổ gp3 20 GiB;
   - đăng nhập bằng key pair ED25519, người dùng `ubuntu`, không dùng mật khẩu;
   - Security Group chỉ mở cổng 22, 80, 443;
   - gắn Elastic IP; tên miền con DuckDNS trỏ về Elastic IP;
-  - AWS Budget "Monthly cost budget" 40 USD.
+  - không tạo AWS Budget (gói Free không tính tiền); theo dõi credit ở trang Billing.
 - **Trên máy ảo:**
   1. Thêm swap 2 GB, cài Docker, clone repo.
   2. Tạo `.env.prod` thật: `JWT_SECRET` sinh mới, `ADMIN_PASSWORD` mạnh, App Password của Gmail, `FRONTEND_URL=https://<tên miền>`, `SITE_ADDRESS`, `ALLOWED_EMAIL_DOMAINS` có đuôi email trường thật.
