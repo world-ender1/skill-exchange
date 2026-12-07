@@ -267,7 +267,7 @@ Nguồn: `thuc_nghiem/ket_qua/2026-11-22_bo-sung/metrics.csv`, `kiem_dinh.csv` �
 
 ### 12. Hiệu chỉnh kiểm định bội cho 8 phép của bảng 3 (D100, họ 1)
 
-Holm–Bonferroni trên 8 giá trị $p$ của bảng 3. Các phép có ý nghĩa ở mức 0.05 trước hiệu chỉnh vẫn có ý nghĩa sau hiệu chỉnh. Nếu tính phép `P` − `B1` (NDCG@5) trong họ 2 lớn hơn (38 phép, bảng 9) thì $p$ Holm là 0.0904.
+Holm–Bonferroni trên 8 giá trị $p$ của bảng 3. Các phép có ý nghĩa ở mức 0.05 trước hiệu chỉnh vẫn có ý nghĩa sau hiệu chỉnh. Nếu tính phép `P` − `B1` (NDCG@5) trong họ 2 lớn hơn (38 phép, bảng 9) thì $p$ Holm là 0.0904. Đây là cùng một phép (cùng hiệu, cùng $p$ chưa hiệu chỉnh); kết luận dùng $p$ Holm của họ 1 (D134).
 
 Nguồn: `thuc_nghiem/ket_qua/2026-11-14_bao-cao/kiem_dinh.csv`, tính bằng `thuc_nghiem/phan_tich/bo_sung_tuan_6.py` · ngày 2026-11-22
 

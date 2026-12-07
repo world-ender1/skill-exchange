@@ -8,6 +8,8 @@ Kế hoạch thực hiện: `docs/tuan_8/ke_hoach_tuan_8.md`. Ca kiểm thử: `
 
 **Bổ sung 2026-12-07:** D133 đổi nơi chạy từ Azure for Students sang AWS EC2 (người dùng chọn, vì đã có tài khoản AWS kèm credit). D133 thay D118; D119–D122 giữ nguyên, chỉ sửa các câu nhắc tới máy Azure.
 
+**Bổ sung 2026-12-07 (nhận xét báo cáo tuần 7):** D134, D135 (mục 6) chốt cách viết phần thực nghiệm của báo cáo tổng theo ba câu hỏi của giảng viên. Người dùng duyệt kế hoạch sửa cùng ngày. Không đổi code, không chạy thêm thực nghiệm.
+
 ## 1. Phạm vi và quy ước chung
 
 | Mã | Quyết định |
@@ -118,3 +120,10 @@ Ghi chú:
 - Với các ô "403" của nhóm "Active, người tham gia" ở cột "Sinh viên khác", Chi gửi cùng request với chủ sở hữu. Thứ tự kiểm của D87 là 400 → 404 → 403, nên request phải hợp lệ và tài nguyên phải có thật thì 403 mới đến từ kiểm người tham gia, không đến từ kiểm dữ liệu.
 - Ô "403" của nhóm Admin ở cột "Chủ sở hữu" là An gọi.
 - Các dòng 32, 33, 35, 36, 38, 39 đổi danh mục kỹ năng: test khôi phục danh mục sau khi chạy (D123).
+
+## 6. Sửa báo cáo theo nhận xét báo cáo tuần 7
+
+| Mã | Quyết định |
+| --- | --- |
+| D134 | **Con số kết luận của phép có ở hai họ kiểm định (bổ sung D100).** Kết luận của báo cáo chỉ dựa vào họ 1 (8 phép đặt trước khi chạy); họ 2 (38 phép, đặt sau khi xem kết quả) là thăm dò. Hai phép `P` − `B1` ở N = 500 có ở cả hai họ, cùng hiệu và cùng $p$ chưa hiệu chỉnh: kết luận dùng $p$ Holm của họ 1 (NDCG@5: 0.0339), và mỗi chỗ nêu số này thì nêu kèm $p$ Holm của họ 2 (0.0904) cùng câu giải thích "cùng một phép, chỉ khác số phép được hiệu chỉnh chung", không đặt hai số như hai kết quả riêng. Phép ở N = 1.000 và mọi phép trong từng nhóm chỉ có ở họ 2, nên ghi là kết quả thăm dò. Số lấy từ `docs/ket_qua.md` bảng 9 và mục 12. |
+| D135 | **Hạn chế của nhãn, khảo sát (nhận xét tuần 7, câu 1 và 3).** (1) Báo cáo ghi rõ nhãn sinh từ chính các tiêu chí của P: nhãn 2 ứng với SkillFit (kỹ năng trùng chính xác), LevelFit (trình độ thật đạt mục tiêu; nhãn 0 cũng xét trình độ), ScheduleFit (lịch thật trùng ≥ 2 khung), ModeFit (= 1.0); điều kiện loại giống lọc cứng trên giá trị thật; chỉ Reputation không có trong nhãn (`GroundTruthLabeler`). Phần hơn của P so với B1 và thứ tự đóng góp ở RQ2 chỉ được viết là "khớp quy tắc nhãn và độ bền trước nhiễu", không phải tầm quan trọng ngoài đời. Các kết quả không dùng nhãn (Coverage, tỷ lệ vị trí của người khai ít khung, latency) không chịu hạn chế này. (2) Nhãn chỉ xét chiều $u$ học từ $v$, nên báo cáo ghi thực nghiệm không đánh giá MutualScore và cách đặt nhóm hai chiều; số trong nhóm hai chiều chỉ đo lợi ích của người học. Không chạy thêm nhãn hai chiều: ghép nhãn hai chiều theo cùng quy tắc thì MutualScore thắng sẵn, nên không thêm bằng chứng; ghi vào hướng phát triển. (3) Khảo sát vẫn không làm (D132). Báo cáo ghi thiết kế ở hướng phát triển: 15–20 sinh viên chấm khoảng 10 cặp hồ sơ giả lập theo thang 0/1/2, đo độ khớp với quy tắc nhãn (tỷ lệ đồng ý, kappa có trọng số); chỉ kết luận được quy tắc nhãn có hợp lý với nhóm sinh viên đó, không so được P với B1. |
