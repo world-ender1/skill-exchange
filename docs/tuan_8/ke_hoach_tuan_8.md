@@ -264,9 +264,9 @@ Không có ca: D130 (giữ là hạn chế), D132 (hạn chế ghi vào báo cá
 - build và lint đạt;
 - các phép `git diff` đều rỗng;
 - README kiểm thử có kết quả, truy vết, đối chiếu D116–D132 và giới hạn; có thêm `ket_qua.txt`;
-- `Bao_cao_tuan_8.md` đã có bản nháp.
+- `Bao_cao_tuan_8.md` chốt và nộp ngày 07/12. Nó ghi TC523 (Bước 1), Bước 2 và Bước 6 là chưa làm, ở mục 6 của báo cáo. Phần kiểm tay của Bước 7 đã xong.
 
-Xong Bước 2, Bước 6 và phần kiểm tay của Bước 7 thì cập nhật README kiểm thử và báo cáo.
+Xong Bước 1, Bước 2 và Bước 6 thì cập nhật README kiểm thử. Báo cáo tuần 8 đã nộp nên không sửa lại; kết quả ghi vào báo cáo tuần 9.
 
 - Chạy `.\mvnw.cmd test` toàn bộ, `npm run build`, `npm run lint`. `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` phải rỗng. So số test với mốc của Bước 0.
 - Đối chiếu: D116 trở đi → file đã làm; TC → tên test hoặc ảnh.
