@@ -105,7 +105,9 @@ export function SkillCombobox(props: SkillComboboxProps) {
                       disabled={reason !== null}
                       onSelect={() => choose(String(skill.id))}
                     >
-                      <span>{skill.name}</span>
+                      {/* wrap-anywhere: tên do admin nhập có thể có từ rất dài không khoảng trắng; ngắt giữa từ để
+                          đọc được hết thay vì bị khung danh sách cắt mất (TC544), như badge kết quả ở S10. */}
+                      <span className="wrap-anywhere">{skill.name}</span>
                       {reason && <span className="text-xs text-muted-foreground">({reason})</span>}
                     </CommandItem>
                   )
