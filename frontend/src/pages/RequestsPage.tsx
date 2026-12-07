@@ -187,8 +187,11 @@ export function RequestsPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1>Yêu cầu trao đổi</h1>
-      {/* Tabs của Radix: role="tab", aria-selected; giá trị tab đọc từ URL nên không cần state riêng. */}
-      <Tabs value={box} onValueChange={changeBox}>
+      {/* Tabs của Radix: role="tab", aria-selected; giá trị tab đọc từ URL nên không cần state riêng.
+          activationMode="manual" (TC543): ở chế độ mặc định, một cú bấm chuột gọi onValueChange hai lần (onFocus rồi
+          onMouseDown), mỗi lần setSearchParams đẩy một mục lịch sử nên phải Back hai lần. Chế độ manual chỉ đổi tab
+          khi bấm chuột hoặc Enter/Space; phím mũi tên chỉ chuyển focus. */}
+      <Tabs value={box} onValueChange={changeBox} activationMode="manual">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <TabsList>
             {BOXES.map(({ value, label }) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
