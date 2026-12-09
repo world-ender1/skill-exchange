@@ -111,7 +111,7 @@ Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có c
   - Phụ lục: Node.js 24, tài khoản demo (D139), khớp README (TC634);
   - 7.2: hạn chế của NFR-07 (D137);
   - sửa theo nhận xét tuần 8 (D141);
-  - **tổng hợp kết quả thực nghiệm** (spec 9): đối chiếu mọi số với `docs/ket_qua.md` (TC633). Lệch thì sửa báo cáo, không sửa `ket_qua.md`.
+  - **tổng hợp kết quả thực nghiệm** (spec 9): đối chiếu mọi số với `docs/ket_qua.md` (TC633). Lệch thì sửa báo cáo, không sửa `ket_qua.md`. **Chạy thử 2026-12-09** trên bản tuần 8 (`docs/tuan_8/Noi_dung_bao_cao_rut_gon.md`): 334 số có từ 3 chữ số thập phân; 333 có nguyên văn trong `ket_qua.md` (so theo giá trị tuyệt đối, vì báo cáo có chỗ dùng dấu "−" hoặc ghi độ lớn của hiệu âm); còn 0.964 ở 7.1 là NDCG@5 tính tay của TC224 tuần 5 (≈ 0.9639), không phải số thực nghiệm. Chạy lại trên bản tuần 9 sau khi sửa xong.
 - **Phần chờ bản deploy:** 5.4 (nơi chạy), 6.1–6.2 (smoke test, NFR-08; Bảng 6.1–6.3), 7.1, 7.2 (theo Q2, Q3), Bảng 5.3 dòng tuần 9.
 - Dựng docx: `python docs/cong_cu/dung_bao_cao_docx.py --nguon docs/tuan_9/Noi_dung_bao_cao_rut_gon.md --khuon "docs/tuan_8/Báo cáo tổng.docx" --ra "docs/tuan_9/Báo cáo tổng.docx"`; mở Word, Update Field cho Mục lục và Danh mục hình, bảng. Điền tay mật khẩu demo của máy chủ vào docx (nếu có).
 - **Ca:** nhóm D (TC631–TC635).
