@@ -1,0 +1,142 @@
+# KẾ HOẠCH TUẦN 9
+
+Lập ngày 2026-12-09. Áp dụng `docs/tuan_9/Quyet_dinh_tuan_9.md`: D136 trở đi (viết ở Bước 0 từ Q4–Q8 đã chốt; D134, D135 đã dùng ở tuần 8). Ca kiểm thử: `docs/tuan_9/kiem_thu/ca_kiem_thu.md` (TC601 trở đi, viết ở Bước 0).
+
+**Lịch:** tuần 9 là 11/12–13/12 (tuần 8 kéo tới 10/12, D116). Bước 0 chỉ là tài liệu nên làm ngay ngày 09/12. Giả sử ngày bảo vệ sau 13/12.
+
+**Phạm vi** (spec 9, dòng tuần 9; D116, D136): kiểm NFR-07 (dựng lại từ repo sạch theo README); kiểm thử cuối; tổng hợp kết quả thực nghiệm; hoàn thiện báo cáo tổng; chuẩn bị bảo vệ, demo (D140). **Phần tuần 8 còn lại gác lại** (người dùng chốt 2026-12-09, D136): deploy và smoke test (TC524–TC530), NFR-08 (TC531–TC534); Q1–Q3 chốt khi quay lại làm, chậm nhất trước khi nộp báo cáo tuần 9.
+
+**Không làm** (D116): FR-12, FR-13, FR-15, FR-23, khảo sát FR-16, Playwright. Không thêm chức năng, không thêm migration, không đổi lõi `matching/` và `evaluation/`.
+
+**Thứ tự làm** (D136): Bước 0 → Bước 3 (b) → Bước 4 → Bước 6 (phần không cần bản deploy) → khi quay lại phần tuần 8: chốt Q1–Q3, Bước 1, Bước 2, Bước 3 (a) → Bước 5 → phần còn lại của Bước 6 → Bước 7.
+
+**Ưu tiên khi thiếu giờ:** P1 là Bước 0, 1, 5, 6, 7. P2 là Bước 3, 4. P3 là Bước 2.
+
+**Phụ thuộc:**
+- Bước 1 cần AWS xác minh xong tài khoản. Ngày 09/12 Console vẫn báo "account verification is in progress" (EC2 "Unable to load content").
+- Bước 2, Bước 3 (a) và TC618 cần URL của Bước 1.
+- Bước 5 chạy sau mọi thay đổi của Bước 3, 4. Bước 6 (phần còn lại), Bước 7 cần kết quả của Bước 1–5.
+
+Quy ước chung (giữ từ tuần 8):
+- **Bước 0 là cổng:** chưa có D136 trở đi và ca kiểm thử thì không làm bước nào.
+- Ca đỏ thì dừng và báo người học. Sai ở code thì sửa code (commit `fix:` riêng); sai ở tài liệu thì sửa tài liệu trước. Không sửa test để test xanh; `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` vẫn phải rỗng.
+- Repo chính chạy test theo nhóm lớp, ở tiền cảnh (máy dev thiếu RAM). Riêng TC605 chạy đúng một lệnh như README (D138).
+- Không commit `.env`, `.env.prod`, App Password, file `.pem`, mật khẩu demo của máy chủ. `git add` theo đường dẫn cụ thể (các file `.docx` của tuần 6, 7 cố ý để ngoài git). `Báo cáo tổng.docx` không commit; `Báo cáo tuần 9.docx` thì commit.
+- Báo cáo tổng không ghi việc chưa làm hay tình trạng tiến độ; việc chưa làm chỉ ghi ở báo cáo tuần 9 (D141).
+
+## 1. Việc làm trước (không phải code, tự làm)
+
+| Trước bước | Việc |
+| --- | --- |
+| 3 | Đóng backend dev, Vite và bớt ứng dụng nặng (Bước 3 chạy cả một bộ hệ thống thứ hai trên máy dev) |
+| 4 | Hỏi giảng viên: ngày bảo vệ; thời lượng; demo trực tiếp hay quay video; có cần slide không; phòng có mạng không. **⚠ Chưa có trong kế hoạch:** nếu cần slide thì thêm một bước sau khi có câu trả lời |
+| 1 | Theo dõi email của AWS và trang EC2. Tạo một tên miền con trên DuckDNS (điền IP sau, khi có Elastic IP). Hẹn trước 1 bạn có email trường cho TC526 (từ tuần 8) |
+| 2 | Cài Firefox (Edge có sẵn) |
+
+## 2. Các bước
+
+### Bước 0 – Chốt quyết định, viết ca kiểm thử (tài liệu, không code; 09/12)
+
+**Trạng thái:** Q4–Q8 chốt ngày 2026-12-09: người dùng đồng ý theo gợi ý, kèm gợi ý mới của Q7. Hai chỗ còn hơn một cách làm (phần test của NFR-07 bản dev; nguồn clone) được hỏi riêng và chốt cùng ngày. Q1–Q3 hoãn (D136). **Xong ngày 2026-12-09:** `Quyet_dinh_tuan_9.md` (D136–D141, có bảng tài khoản demo 3.1), `kiem_thu/ca_kiem_thu.md` (TC601–TC635), sửa ngược theo D136.
+
+- **Làm:**
+  1. Chốt Q4–Q8 thành D136 trở đi trong `Quyet_dinh_tuan_9.md`.
+  2. **Sửa ngược trong cùng commit** (D136): spec 7 và TK 7 (dòng NFR-07); quyết định tuần 8, D133 (ghi chú gác lại); kế hoạch tuần 8 (trạng thái Bước 2, Bước 6); CLAUDE.md (dòng tài liệu quyết định tuần 9). Phần lịch ở D116, D128, D133, spec 9 sửa khi chốt Q1–Q3. Không sửa proposal và các báo cáo tuần đã nộp.
+  3. Viết `docs/tuan_9/kiem_thu/ca_kiem_thu.md` (TC601 trở đi), gồm bốn nhóm: A (NFR-07), B (dữ liệu demo), C (kiểm thử cuối), D (kiểm báo cáo bằng lệnh).
+
+- **Câu hỏi:**
+
+  | Mã | Nguồn | Câu hỏi | Chốt | Lý do |
+  | --- | --- | --- | --- | --- |
+  | Q1 | D116, CLAUDE.md "dời việc" | Phần tuần 8 còn lại tính vào tuần nào? | **Chưa chốt (D136).** Gợi ý: dời sang tuần 9 thành Bước 1, 2 ở đây; ca giữ mã TC524–TC534, kết quả ghi ở README kiểm thử tuần 8; sửa lịch ở D116, spec 9, TK 7, kế hoạch tuần 8 | Quy tắc dời việc: dời luôn mục phụ thuộc và sửa mọi chỗ ghi lịch |
+  | Q2 | D133 | AWS hay dự phòng? | **Chưa chốt (D136).** Gợi ý cũ (mốc 10/12 và 12/12) phải viết lại khi quay lại, vì mốc 10/12 tạm không áp dụng | – |
+  | Q3 | D128 | NFR-08 có đủ giờ cho 156 ô không? | **Chưa chốt (D136).** Gợi ý: Chrome đủ 52 ô (Claude kiểm qua Claude in Chrome), Firefox đủ 52 ô, Edge 13 ô ở 360 px chế độ tối; ghi hạn chế | Edge cùng nhân Chromium với Chrome |
+  | Q4 | spec 7 | "Dựng lại trên một máy khác" là máy nào? | D137: (a) bản prod là lần deploy EC2 nếu có; (b) bản dev clone **từ GitHub** vào `C:\nfr07\skill-exchange` trên máy dev, push `main` trước | EC2 là máy Ubuntu sạch; bản dev không phụ thuộc lịch người khác |
+  | Q5 | spec 7, báo cáo tổng 3.3 | Khi nào NFR-07 đạt? | D138: bốn điều; điều (4) **chạy đúng mục "Kiểm thử" của README** (cả bộ test, build, lint), thay cho "chỉ test nhanh" của gợi ý đầu | Gợi ý đầu mâu thuẫn với Q4; người dùng chọn đúng README |
+  | Q6 | Phụ lục báo cáo tổng | Dữ liệu và tài khoản demo? | D139 và mục 3.1: `demo/du_lieu_demo.sql` ngoài Flyway, 6 sinh viên, mật khẩu truyền vào dưới dạng bản băm | Không có 6 email trường thật; không commit mật khẩu của máy chủ |
+  | Q7 | spec 9 | Demo chạy ở đâu? | D140: bản deploy nếu có, dự phòng là bản prod ở laptop; chỉ có tunnel hoặc chưa deploy thì demo trên `http://localhost` của laptop | Mạng ở phòng bảo vệ chưa biết |
+  | Q8 | Lệ các tuần trước | Nhận xét báo cáo tuần 8? | D141: nhận trước hết 12/12 thì sửa ở Bước 6; sau đó thì ngoài kế hoạch này | Ngày 13/12 dành cho dựng docx và nộp |
+
+- **Commit:** `docs: add week-9 decisions (D136-D141)` (gồm kế hoạch và phần sửa ngược); `docs: add week-9 test cases`.
+
+### Bước 1 – Deploy và smoke test (phần tuần 8 còn lại; khi quay lại)
+
+Chốt Q1, Q2 trước. Làm theo Bước 2 của `docs/tuan_8/ke_hoach_tuan_8.md` và `README.md` mục "Triển khai". Thêm: máy chủ clone mới từ GitHub và làm đúng README, mọi chỗ phải làm khác ghi lại ngay (TC607, NFR-07 phần (a)); đổi DuckDNS sang Elastic IP, kiểm bằng `nslookup`.
+
+- **Ca:** TC524–TC530 (tuần 8), TC607. Kết quả ghi ở README kiểm thử tuần 8; trạng thái Bước 2 của kế hoạch tuần 8 cập nhật theo.
+- **Commit:** `docs: record week-8 deploy and smoke test`; sửa README (nếu có) đi cùng commit đó.
+
+### Bước 2 – NFR-08 trên URL thật (phần tuần 8 còn lại; khi quay lại)
+
+Chốt Q3 trước. Làm theo Bước 6 của kế hoạch tuần 8. Ảnh ở `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
+
+- **Ca:** TC531–TC534 (tuần 8).
+- **Commit:** `docs: add week-8 browser checks`.
+
+### Bước 3 – NFR-07: dựng lại từ repo sạch (bản dev 10/12; bản prod cùng Bước 1)
+
+- **(b) Bản dev** (D137, D138):
+  1. Push `main` lên GitHub.
+  2. Tắt backend dev; `docker compose down` ở `C:\DACN`; ghi `docker volume ls` và số người dùng của DB dev.
+  3. `git clone https://github.com/world-ender1/skill-exchange.git C:\nfr07\skill-exchange`.
+  4. Làm đúng mục "Chạy trên máy" (TC602–TC604), rồi đúng mục "Kiểm thử" (TC605) của README.
+  5. Dọn: `docker compose -p skill-exchange down -v`, xóa `C:\nfr07`, `docker compose up -d` ở `C:\DACN` (TC606).
+- **(a) Bản prod:** cùng Bước 1 (TC607).
+- Gặp bước nào phải làm khác README thì ghi lại, sửa README và Phụ lục báo cáo tổng trong cùng commit, rồi chạy lại ca đó. Sửa luôn phiên bản Node.js thành 24 ở README (D138).
+- **Ca:** nhóm A (TC601–TC607).
+- **Commit:** `docs: fix README after clean rebuild` (nếu có lệch; gồm Node.js 24); `docs: record NFR-07 rebuild`.
+
+### Bước 4 – Dữ liệu demo, kịch bản demo (11/12)
+
+- **Tạo** `demo/du_lieu_demo.sql` theo D139 và mục 3.1 của quyết định tuần 9. Đọc lại `V1__init.sql` trước khi viết. Bản băm BCrypt cost 10 của `demo12345` sinh một lần, ghi trong README.
+- **Kiểm** trên DB tạm `skillexchange_demo` (TC611–TC615), rồi nạp vào bản prod trên laptop (TC616). Máy chủ nạp khi có (TC618).
+- **Kịch bản** `docs/tuan_9/kich_ban_demo.md` theo D140; tập hai lần trên bản prod ở laptop, bấm giờ (TC617).
+- README thêm mục "Dữ liệu demo" (lệnh nạp, bản băm mẫu); CLAUDE.md thêm lệnh nạp vào "Lệnh thường dùng".
+- **Ca:** nhóm B (TC611–TC618).
+- **Commit:** `chore(demo): add demo data`; `docs: add demo script`.
+
+### Bước 5 – Kiểm thử cuối (13/12 sáng)
+
+Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có cập nhật trong tuần 9 thì chạy lại TC524–TC530 (D122). Ghi commit đã kiểm (bản dùng để demo) vào README kiểm thử tuần 9.
+
+- **Commit:** `docs: add week-9 test report`.
+
+### Bước 6 – Báo cáo tổng (11–13/12)
+
+- Chép `docs/tuan_8/Noi_dung_bao_cao_rut_gon.md` sang `docs/tuan_9/`, ghi "Cập nhật sau tuần 9" ở đầu file.
+- **Phần làm được ngay** (không cần bản deploy):
+  - 1.3, 3.3: cách kiểm NFR-07 khớp D137, D138;
+  - Phụ lục: Node.js 24, tài khoản demo (D139), khớp README (TC634);
+  - 7.2: hạn chế của NFR-07 (D137);
+  - sửa theo nhận xét tuần 8 (D141);
+  - **tổng hợp kết quả thực nghiệm** (spec 9): đối chiếu mọi số với `docs/ket_qua.md` (TC633). Lệch thì sửa báo cáo, không sửa `ket_qua.md`.
+- **Phần chờ bản deploy:** 5.4 (nơi chạy), 6.1–6.2 (smoke test, NFR-08; Bảng 6.1–6.3), 7.1, 7.2 (theo Q2, Q3), Bảng 5.3 dòng tuần 9.
+- Dựng docx: `python docs/cong_cu/dung_bao_cao_docx.py --nguon docs/tuan_9/Noi_dung_bao_cao_rut_gon.md --khuon "docs/tuan_8/Báo cáo tổng.docx" --ra "docs/tuan_9/Báo cáo tổng.docx"`; mở Word, Update Field cho Mục lục và Danh mục hình, bảng. Điền tay mật khẩu demo của máy chủ vào docx (nếu có).
+- **Ca:** nhóm D (TC631–TC635).
+- **Commit:** `docs: update main report after week 9` (chỉ file md).
+
+### Bước 7 – Báo cáo tuần 9, README (13/12)
+
+- `docs/tuan_9/Bao_cao_tuan_9.md`, cùng dạng báo cáo tuần 8 (khoảng 3 trang): việc đã làm kèm link commit; kết quả chính; trạng thái yêu cầu; điều chỉnh so với mục "Kế hoạch tuần 9" của báo cáo tuần 8 (gác phần tuần 8; NFR-07 bản dev trên máy dev); khó khăn; phần chưa làm (nếu có); hạn chế đã biết. Kết quả deploy và NFR-08 ghi ở đây, vì báo cáo tuần 8 đã nộp.
+- Dựng `Báo cáo tuần 9.docx` như báo cáo tuần 8.
+- `README.md` mục "Tiến độ": ghi đúng trạng thái tuần 8, tuần 9.
+- **Commit:** `docs: add week-9 report`; `docs: add week-9 report docx`.
+
+## 3. Đối chiếu ca kiểm thử
+
+| Bước | Ca | Loại | Quyết định |
+| --- | --- | --- | --- |
+| 0 | – (tài liệu) | – | D136 |
+| 1 | TC524–TC530 (tuần 8), TC607 | Thủ công; lệnh | D119–D122, D133, D137; Q1, Q2 |
+| 2 | TC531–TC534 (tuần 8) | Thủ công | D128; Q3 |
+| 3 | TC601–TC607 | Lệnh; thủ công | D137, D138 |
+| 4 | TC611–TC618 | Lệnh; thủ công | D139, D140 |
+| 5 | TC621–TC624 | Lệnh | D136 |
+| 6 | TC631–TC635 | Lệnh (grep, script) | D138, D139, D141 |
+
+## 4. Sau bước 7 – Kiểm tra cả tuần (13/12)
+
+- Đối chiếu: D136 trở đi → file đã làm; TC → kết quả hoặc ảnh.
+- `docs/tuan_9/kiem_thu/README.md`: cách chạy lại, kết quả, giới hạn; thêm `ket_qua.txt`.
+- README kiểm thử tuần 8: không còn ca "chưa chạy", hoặc lý do ghi ở báo cáo tuần 9.
+- `git status`: không có `.env.prod`, `.pem`, `Báo cáo tổng.docx` trong vùng chờ commit.

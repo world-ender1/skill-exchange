@@ -113,7 +113,7 @@ Quy ước chung:
 
 ### Bước 2 – Deploy lên AWS EC2 và smoke test (trước 10/12)
 
-**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Tài khoản AWS tạo ngày 07/12 đang chờ AWS xác minh (có thể tới 2 ngày); trong lúc chờ, trang EC2 không mở được nên chưa tạo được máy. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit.
+**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Tài khoản AWS tạo ngày 07/12 đang chờ AWS xác minh (có thể tới 2 ngày); trong lúc chờ, trang EC2 không mở được nên chưa tạo được máy. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit. **Gác lại (2026-12-09):** ngày 09/12 AWS vẫn chưa xác minh xong; người dùng gác bước này để làm việc tuần 9 trước (quyết định tuần 9, D136). Mốc 10/12 của dự phòng tạm không áp dụng; lịch và nơi chạy chốt ở Q1, Q2 của `docs/tuan_9/ke_hoach_tuan_9.md` (Bước 1 ở đó).
 
 - **Tạo máy (D133):**
   - EC2 `t3.small`, Ubuntu Server LTS bản x86, vùng `ap-southeast-2` (Sydney, vùng gói Free gán cho tài khoản), ổ gp3 20 GiB;
@@ -197,7 +197,7 @@ Quy ước chung:
 
 ### Bước 6 – NFR-08 trên URL thật (09/12)
 
-**Trạng thái (2026-12-07):** chưa làm, chờ URL thật của Bước 2.
+**Trạng thái (2026-12-07):** chưa làm, chờ URL thật của Bước 2. **Gác lại (2026-12-09)** cùng Bước 2 (quyết định tuần 9, D136); phạm vi chốt ở Q3 của `docs/tuan_9/ke_hoach_tuan_9.md` (Bước 2 ở đó).
 
 - **Kiểm** trên Chrome, Edge, Firefox; ở 1280 px và 360 px; chế độ sáng và tối; đủ 13 màn hình (S01–S10, A01–A03).
 - Ảnh lưu vào `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
