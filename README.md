@@ -56,6 +56,25 @@ cd frontend; npm run build; npm run lint
 
 Ca kiểm thử, cách chạy riêng từng nhóm test và kết quả từng tuần: `docs/tuan_<n>/kiem_thu/`.
 
+## Dữ liệu demo
+
+`demo/du_lieu_demo.sql` tạo 6 sinh viên đã xác thực, có hồ sơ, lịch rảnh và kỹ năng. Đăng nhập bằng `demo.an@student.example.edu.vn` sẽ thấy ngay gợi ý hai chiều (một người khớp thẳng, một người qua kỹ năng liên quan), gợi ý một chiều, và hai người bị loại vì lệch lịch hoặc khác hình thức học. Danh sách và điểm mong đợi: `docs/tuan_9/Quyet_dinh_tuan_9.md`, mục 3.1.
+
+- Email: `demo.an`, `demo.binh`, `demo.chi`, `demo.dung`, `demo.giang`, `demo.ha`, cùng đuôi `@student.example.edu.vn`. Mật khẩu chung: `demo12345`.
+- File nằm ngoài Flyway. Nạp tay một lần, sau khi backend đã chạy lần đầu (Flyway đã tạo bảng). File chạy trong một transaction: thiếu biến, bản băm sai dạng hoặc nạp lần hai (trùng email) thì báo lỗi và DB không đổi.
+
+```powershell
+# Máy dev (PowerShell, thư mục gốc). Bản băm của "demo12345" đặt trong nháy đơn: trong nháy kép PowerShell đọc $ thành biến.
+docker compose cp demo/du_lieu_demo.sql db:/tmp/du_lieu_demo.sql
+docker compose exec -T db psql -U skillexchange -d skillexchange -v mat_khau_bam='$2a$10$PTDkwtqZxQC5EM1.FtW5t.Bxr7EgaKTDl6Ss9Oc/WfLmhD7u6x3N.' -f /tmp/du_lieu_demo.sql
+```
+
+Bản prod: thêm `-f docker-compose.prod.yml` sau `docker compose`, đổi `-U`, `-d` theo `POSTGRES_USER`, `POSTGRES_DB` của `.env.prod`. Trên máy chủ, dùng một mật khẩu khác `demo12345` và không ghi nó vào repo. Sinh bản băm BCrypt cho mật khẩu đó bằng pgcrypto của container Postgres; extension chỉ tạo trong transaction rồi hủy nên DB không đổi (mật khẩu không chứa dấu nháy đơn):
+
+```bash
+docker compose -f docker-compose.prod.yml exec -T db psql -U <user> -d <db> -qtA -c "BEGIN" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto" -c "SELECT crypt('<mật khẩu>', gen_salt('bf', 10))" -c "ROLLBACK"
+```
+
 ## Triển khai (bản prod)
 
 Bản prod gồm ba container trong `docker-compose.prod.yml`: `db` (PostgreSQL 17), `backend` (Spring Boot) và `web` (Caddy: trả trang React, chuyển `/api` sang backend, tự xin và gia hạn chứng chỉ HTTPS). Chỉ `web` mở cổng 80 và 443; từ ngoài máy không vào được 5432 và 8080. Mọi cấu hình đọc từ file `.env.prod` ở thư mục gốc; file compose không đọc `.env` của máy dev. Lý do của từng lựa chọn: quyết định tuần 8, D118–D122 và D133 (máy chủ trên AWS EC2).
