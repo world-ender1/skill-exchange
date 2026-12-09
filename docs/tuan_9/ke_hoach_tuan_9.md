@@ -75,6 +75,8 @@ Chốt Q3 trước. Làm theo Bước 6 của kế hoạch tuần 8. Ảnh ở `
 
 ### Bước 3 – NFR-07: dựng lại từ repo sạch (bản dev 10/12; bản prod cùng Bước 1)
 
+**Trạng thái (2026-12-09 16:41, lần chạy tự động):** chưa chạy. RAM trống 1,72 GB / 15,7 GB, dưới ngưỡng 3 GB. Chưa push, chưa clone, không tạo container hay volume nào. Các cổng 5432, 1025, 8025, 8080, 5173, 80 đều trống.
+
 - **(b) Bản dev** (D137, D138):
   1. Push `main` lên GitHub.
   2. Tắt backend dev; `docker compose down` ở `C:\DACN`; ghi `docker volume ls` và số người dùng của DB dev.
@@ -104,6 +106,8 @@ Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có c
 - **Commit:** `docs: add week-9 test report`.
 
 ### Bước 6 – Báo cáo tổng (11–13/12)
+
+**Trạng thái (2026-12-09 17:03, lần chạy tự động, phần 1):** đã chép sang `docs/tuan_9/Noi_dung_bao_cao_rut_gon.md` và sửa 1.3, 3.3 (dòng NFR-07), 7.2, Phụ lục (Node.js 24; build, lint; tài khoản demo). README sửa hai chỗ theo D138 (Node.js 24; `cd ..\frontend` ở khối "Kiểm thử"), TC605 sửa câu trích lệnh theo. Chưa ghi kết quả NFR-07 (Bước 3 chưa chạy). Chưa có nhận xét báo cáo tuần 8. Nhóm D: TC631 và TC634 đạt; **TC632 và TC633 chờ người dùng chốt**, mỗi ca có một dòng ngoài ý định của ca: "chưa làm tròn" và 0.964 của TC224 (chi tiết ở `kiem_thu/README.md`). Chưa dựng docx.
 
 - Chép `docs/tuan_8/Noi_dung_bao_cao_rut_gon.md` sang `docs/tuan_9/`, ghi "Cập nhật sau tuần 9" ở đầu file.
 - **Phần làm được ngay** (không cần bản deploy):

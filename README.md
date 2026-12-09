@@ -24,7 +24,7 @@ Nền tảng ghép cặp trao đổi kỹ năng giữa sinh viên: mỗi ngườ
 
 ## Chạy trên máy
 
-Yêu cầu: Java 21, Node.js 22+, Docker Desktop. Giá trị mẫu trong `.env.example` chạy được ngay trên máy dev.
+Yêu cầu: Java 21, Node.js 24, Docker Desktop. Giá trị mẫu trong `.env.example` chạy được ngay trên máy dev.
 
 ```powershell
 # Windows (PowerShell), từ thư mục gốc
@@ -51,7 +51,7 @@ cd frontend && npm install && npm run dev
 ```powershell
 docker compose exec db createdb -U skillexchange skillexchange_test   # tạo DB test một lần
 cd backend; .\mvnw.cmd test                                           # 948 test (macOS/Linux: ./mvnw test)
-cd frontend; npm run build; npm run lint
+cd ..\frontend; npm run build; npm run lint                          # sau dòng trên đang ở backend
 ```
 
 Ca kiểm thử, cách chạy riêng từng nhóm test và kết quả từng tuần: `docs/tuan_<n>/kiem_thu/`.
