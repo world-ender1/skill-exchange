@@ -88,6 +88,8 @@ Chốt Q3 trước. Làm theo Bước 6 của kế hoạch tuần 8. Ảnh ở `
 
 ### Bước 4 – Dữ liệu demo, kịch bản demo (11/12)
 
+**Trạng thái (2026-12-09):** làm trước Bước 3 vì máy dev còn 0,6 GB RAM, không đủ dựng bản clone; người dùng chọn làm phần không tốn RAM trước (đảo thứ tự của D136, các việc này không phụ thuộc kết quả NFR-07). **Đã viết** `demo/du_lieu_demo.sql`, mục "Dữ liệu demo" của README (bản băm của `demo12345`; cách sinh bản băm cho máy chủ), `docs/tuan_9/kich_ban_demo.md`. **Chạy thử** trên DB tạm dựng từ V1, V2: đạt sáu tình huống, ghi ở D139. **Chưa chạy** TC611–TC618 (cần backend: chờ đủ RAM); chưa tập demo.
+
 - **Tạo** `demo/du_lieu_demo.sql` theo D139 và mục 3.1 của quyết định tuần 9. Đọc lại `V1__init.sql` trước khi viết. Bản băm BCrypt cost 10 của `demo12345` sinh một lần, ghi trong README.
 - **Kiểm** trên DB tạm `skillexchange_demo` (TC611–TC615), rồi nạp vào bản prod trên laptop (TC616). Máy chủ nạp khi có (TC618).
 - **Kịch bản** `docs/tuan_9/kich_ban_demo.md` theo D140; tập hai lần trên bản prod ở laptop, bấm giờ (TC617).
