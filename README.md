@@ -72,13 +72,16 @@ docker compose exec -T db psql -U skillexchange -d skillexchange -v mat_khau_bam
 
 Bản prod trên máy: thêm `-f docker-compose.prod.yml` sau `docker compose`, đổi `-U`, `-d` theo `POSTGRES_USER`, `POSTGRES_DB` của `.env.prod`.
 
-Trên Heroku (D145): dùng một mật khẩu khác `demo12345` và không ghi nó vào repo. Sinh bản băm BCrypt cho mật khẩu đó bằng pgcrypto của container DB trên máy dev; extension chỉ tạo trong transaction rồi hủy nên DB không đổi (mật khẩu không chứa dấu nháy đơn). Rồi nạp bằng `psql` trong container `postgres:17`, nối thẳng tới DB của Heroku; thư mục `demo/` được gắn vào container nên không cần cài `psql` trên máy:
+Trên Heroku (D145): dùng một mật khẩu khác `demo12345` và không ghi nó vào repo. Sinh bản băm BCrypt cho mật khẩu đó bằng pgcrypto của container DB trên máy dev; extension chỉ tạo trong transaction rồi hủy nên DB không đổi (mật khẩu không chứa dấu nháy đơn). DB của Heroku không nhận kết nối từ ngoài Heroku, nên nạp bằng `heroku run:detached`: Heroku bật một dyno tạm từ image của app (có sẵn `psql` và file `/app/demo/du_lieu_demo.sql`), chạy lệnh rồi tự tắt, tính tiền theo giây. Kết quả nằm trong log của dyno tạm.
 
 ```powershell
 docker compose exec -T db psql -U skillexchange -d skillexchange -qtA -c "BEGIN" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto" -c "SELECT crypt('<mật khẩu>', gen_salt('bf', 10))" -c "ROLLBACK"
-$dbUrl = heroku config:get DATABASE_URL -a skill-exchange
-docker run --rm -v "${PWD}\demo:/demo" postgres:17 psql $dbUrl -v mat_khau_bam='<bản băm>' -f /demo/du_lieu_demo.sql
+heroku run:detached --size=basic -a skill-exchange-app 'psql $DATABASE_URL -v mat_khau_bam=''<bản băm>'' -f /app/demo/du_lieu_demo.sql'
+# Lệnh trên in tên dyno tạm, ví dụ run.1234. Đợi khoảng 20 giây rồi xem log; đạt khi có COMMIT và "Process exited with status 0".
+heroku logs -n 50 --dyno run.1234 -a skill-exchange-app
 ```
+
+Cách viết lệnh cho dyno tạm (D145): Heroku tự thay `$DATABASE_URL`, tách từ theo nháy đơn rồi chạy thẳng `psql`, không qua shell. Vì vậy mỗi lần chỉ một lệnh (không `;`, `&&`, `||`). Cả lệnh là **một** chuỗi trong nháy đơn của PowerShell, nháy đơn bên trong viết thành hai nháy đơn (`''`); không dùng nháy kép, vì PowerShell 5.1 làm mất nháy kép khi truyền cho chương trình ngoài. Lệnh SQL khác trên DB Heroku chạy cùng cách, ví dụ `heroku run:detached --size=basic -a skill-exchange-app 'psql $DATABASE_URL -tAc ''SELECT count(*) FROM users'''`. Không dùng `heroku run` (có gắn terminal): nó nối qua một máy trung gian mà mạng của máy dev không tới được.
 
 ## Triển khai
 
@@ -99,13 +102,13 @@ heroku login         # bấm một phím, đăng nhập trên trình duyệt
 ```powershell
 git clone https://github.com/world-ender1/skill-exchange.git
 cd skill-exchange
-heroku create skill-exchange --stack container --region us     # thêm git remote "heroku"; tên đã có người dùng thì chọn tên khác
-heroku addons:create heroku-postgresql:essential-0 -a skill-exchange --wait -- --version 17
-heroku pg:info -a skill-exchange          # dòng "PG Version" phải là 17.x
-heroku apps:info -a skill-exchange        # dòng "Web URL" là địa chỉ trang
+heroku create skill-exchange-app --stack container --region us # thêm git remote "heroku"; tên đã có người dùng thì chọn tên khác
+heroku addons:create heroku-postgresql:essential-0 -a skill-exchange-app --wait -- --version 17
+heroku pg:info -a skill-exchange-app          # dòng "PG Version" phải là 17.x
+heroku apps:info -a skill-exchange-app        # dòng "Web URL" là địa chỉ trang
 ```
 
-Các lệnh dưới đây ghi `-a skill-exchange`; đặt tên app khác thì thay theo.
+App của dự án tên `skill-exchange-app` (tên `skill-exchange` đã có người dùng), địa chỉ https://skill-exchange-app-0923e9022afc.herokuapp.com. Các lệnh dưới đây ghi `-a skill-exchange-app`; dựng app mới với tên khác thì thay theo.
 
 ### 3. Đặt biến (config var)
 
@@ -128,34 +131,34 @@ Không đặt `DATABASE_URL`, `PORT`: Heroku tự đặt, và `heroku-start.sh` 
 # Sinh JWT_SECRET: 48 byte ngẫu nhiên, mã base64
 $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 # Giá trị có dấu cách thì đặt trong nháy đơn
-heroku config:set -a skill-exchange JWT_SECRET=<chuỗi vừa sinh> ADMIN_EMAIL=<...> ADMIN_PASSWORD=<...> MAIL_HOST=smtp.gmail.com MAIL_PORT=587 MAIL_USERNAME=<...> MAIL_PASSWORD=<...> MAIL_SMTP_AUTH=true MAIL_SMTP_STARTTLS=true MAIL_FROM=<...> ALLOWED_EMAIL_DOMAINS=<...> FRONTEND_URL=<Web URL, bỏ / cuối>
-heroku config -a skill-exchange           # xem lại (lệnh này in cả mật khẩu)
+heroku config:set -a skill-exchange-app JWT_SECRET=<chuỗi vừa sinh> ADMIN_EMAIL=<...> ADMIN_PASSWORD=<...> MAIL_HOST=smtp.gmail.com MAIL_PORT=587 MAIL_USERNAME=<...> MAIL_PASSWORD=<...> MAIL_SMTP_AUTH=true MAIL_SMTP_STARTTLS=true MAIL_FROM=<...> ALLOWED_EMAIL_DOMAINS=<...> FRONTEND_URL=<Web URL, bỏ / cuối>
+heroku config -a skill-exchange-app           # xem lại (lệnh này in cả mật khẩu)
 ```
 
 ### 4. Deploy
 
 ```powershell
 git push heroku main                         # Heroku build image (vài phút) rồi chạy
-heroku ps:scale web=1:basic -a skill-exchange   # một dyno web loại Basic (luôn bật)
-heroku ps -a skill-exchange                  # "web.1: up"
-heroku logs --tail -a skill-exchange         # chờ "Started BackendApplication"; Ctrl+C để thoát
+heroku ps:scale web=1:basic -a skill-exchange-app   # một dyno web loại Basic (luôn bật)
+heroku ps -a skill-exchange-app                  # "web.1: up"
+heroku logs --tail -a skill-exchange-app         # chờ "Started BackendApplication"; Ctrl+C để thoát
 ```
 
 Mở "Web URL". Lần đầu, Flyway tạo bảng và danh mục kỹ năng, `AdminInitializer` tạo tài khoản admin. DB bắt đầu rỗng; không chép dữ liệu của máy dev.
 
-Deploy từ một thư mục khác (ví dụ repo đang làm việc): nối thư mục đó với app bằng `heroku git:remote -a skill-exchange` rồi `git push heroku main`.
+Deploy từ một thư mục khác (ví dụ repo đang làm việc): nối thư mục đó với app bằng `heroku git:remote -a skill-exchange-app` rồi `git push heroku main`.
 
 ### 5. Cập nhật và kiểm tra
 
 ```powershell
 git push heroku main                                       # mã mới: build lại, Flyway chạy migration mới nếu có
-heroku config:set -a skill-exchange <TÊN_BIẾN>=<giá trị>    # đổi biến: dyno tự khởi động lại
-heroku releases -a skill-exchange                           # lịch sử deploy, kèm commit đã build
+heroku config:set -a skill-exchange-app <TÊN_BIẾN>=<giá trị>    # đổi biến: dyno tự khởi động lại
+heroku releases -a skill-exchange-app                           # lịch sử deploy, kèm commit đã build
 ```
 
 Sau lần deploy đầu và sau mỗi lần cập nhật, chạy smoke test TC524–TC530 (`docs/tuan_8/kiem_thu/ca_kiem_thu.md`, nhóm E) và TC645–TC647 (`docs/tuan_9/kiem_thu/ca_kiem_thu.md`, nhóm E): đăng ký bằng email trường thật và nhận thư, F5 ở các đường dẫn sâu, gửi và chấp nhận yêu cầu, admin vào A01–A03, chứng chỉ HTTPS hợp lệ và `http://` chuyển sang `https://`, locale của DB, không có lỗi R10/R14 trong log.
 
-**Dừng tính tiền:** `heroku ps:scale web=0 -a skill-exchange` dừng dyno (trang không mở được nữa). DB vẫn tính tiền tới khi xóa add-on hoặc xóa app (`heroku apps:destroy -a skill-exchange`, **xóa hết dữ liệu**).
+**Dừng tính tiền:** `heroku ps:scale web=0 -a skill-exchange-app` dừng dyno (trang không mở được nữa). DB vẫn tính tiền tới khi xóa add-on hoặc xóa app (`heroku apps:destroy -a skill-exchange-app`, **xóa hết dữ liệu**).
 
 ### Bản prod trên máy (docker compose)
 

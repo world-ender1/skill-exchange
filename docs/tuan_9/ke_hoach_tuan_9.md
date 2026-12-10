@@ -64,9 +64,9 @@ Quy ước chung (giữ từ tuần 8):
 Q2 đã chốt (D142); Q1 chốt trước khi ghi kết quả. Làm theo `README.md` mục "Triển khai" (viết lại cho Heroku theo D145):
 1. Code đóng gói của D143, D144, theo TDD: TC641–TC644 viết trước, đỏ; sửa code tới khi xanh; chạy lại các nhóm test cũ theo nhóm lớp. Commit `feat(deploy): serve frontend from spring boot for heroku`.
 2. Push `main` lên GitHub; lần deploy đầu từ bản clone mới `C:\nfr07\heroku`, làm đúng README; mọi chỗ phải làm khác ghi lại ngay (TC607, NFR-07 phần (a)).
-3. TC645–TC647; smoke test TC524–TC530 trên địa chỉ herokuapp.
+3. TC645–TC648; smoke test TC524–TC530 trên địa chỉ herokuapp.
 
-- **Ca:** TC641–TC647, TC524–TC530 (tuần 8), TC607. Kết quả ghi ở README kiểm thử tuần 8 (theo gợi ý của Q1; đổi nếu Q1 chốt khác); trạng thái Bước 2 của kế hoạch tuần 8 cập nhật theo.
+- **Ca:** TC641–TC648, TC524–TC530 (tuần 8), TC607. Kết quả ghi ở README kiểm thử tuần 8 (theo gợi ý của Q1; đổi nếu Q1 chốt khác); trạng thái Bước 2 của kế hoạch tuần 8 cập nhật theo.
 - **Commit:** `docs: record week-8 deploy and smoke test`; sửa README (nếu có) đi cùng commit đó.
 
 ### Bước 2 – NFR-08 trên URL thật (phần tuần 8 còn lại; khi quay lại)
@@ -136,7 +136,7 @@ Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có c
 | Bước | Ca | Loại | Quyết định |
 | --- | --- | --- | --- |
 | 0 | – (tài liệu) | – | D136 |
-| 1 | TC641–TC647, TC524–TC530 (tuần 8), TC607 | Tự động; thủ công; lệnh | D119–D122, D137, D142–D145; Q1 |
+| 1 | TC641–TC648, TC524–TC530 (tuần 8), TC607 | Tự động; thủ công; lệnh | D119–D122, D137, D142–D145; Q1 |
 | 2 | TC531–TC534 (tuần 8) | Thủ công | D128; Q3 |
 | 3 | TC601–TC607 | Lệnh; thủ công | D137, D138 |
 | 4 | TC611–TC618 | Lệnh; thủ công | D139, D140 |

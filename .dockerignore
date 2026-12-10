@@ -1,5 +1,6 @@
 # Build context của Dockerfile.heroku là cả repo (quyết định tuần 9, D143). Bỏ những gì build không cần:
 # image nhẹ hơn, build nhanh hơn, và không bao giờ chép bí mật vào image.
+# Giữ demo/: image chép demo/du_lieu_demo.sql (file không có mật khẩu hay bản băm, D139, D143).
 # Không ảnh hưởng docker-compose.prod.yml: hai image đó build từ backend/ và frontend/, có .dockerignore riêng.
 .git
 .env
@@ -7,7 +8,6 @@
 docs/
 thuc_nghiem/
 hoc_vibe_coding/
-demo/
 .claude/
 .idea/
 .vscode/

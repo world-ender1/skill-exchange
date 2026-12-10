@@ -32,8 +32,15 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 # Chạy bằng tài khoản thường, không phải root (như backend/Dockerfile).
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
+# psql để chạy SQL trên DB từ một dyno tạm ("heroku run:detached", D145): DB của Heroku không nhận kết nối từ ngoài Heroku.
+# Gói postgresql-client của Ubuntu; --no-install-recommends và xóa danh sách gói để image không phình thêm.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=backend /app.jar app.jar
 COPY heroku-start.sh heroku-start.sh
+# Dữ liệu demo (D139): nạp bằng "heroku run:detached ... psql ... -f /app/demo/du_lieu_demo.sql" (README, mục "Dữ liệu demo").
+COPY demo/du_lieu_demo.sql demo/du_lieu_demo.sql
 # Nén phản hồi (gzip) cho HTML, CSS, JavaScript, JSON từ 2 KB: thay "encode" của Caddy ở bản prod trên laptop.
 ENV SERVER_COMPRESSION_ENABLED=true
 USER app
