@@ -14,7 +14,7 @@ Dự án cá nhân | Thời gian thực hiện: 9 tuần
 
 *Cập nhật 2026-12-04:* theo quyết định tuần 8 (D116–D132): thêm cột "Cách kiểm tra" cho bảng NFR (7, rà soát R49); khảo sát người dùng thật không làm (5.4); latency end-to-end đo qua HTTP ở tuần 8 (5.3); deploy kéo lên tuần 8, các FR "Nên có" FR-12, FR-13, FR-15, FR-16, FR-23 không làm (9).
 
-*Cập nhật 2026-12-07:* nơi deploy ở dòng tuần 8 của mục 9 đổi từ Azure sang AWS EC2 (quyết định tuần 8, D133). *Cập nhật 2026-12-10:* đổi tiếp sang Heroku (quyết định tuần 9, D142).
+*Cập nhật 2026-12-07:* nơi deploy ở dòng tuần 8 của mục 9 đổi từ Azure sang AWS EC2 (quyết định tuần 8, D133). *Cập nhật 2026-12-10:* đổi tiếp sang Heroku (quyết định tuần 9, D142). Cùng ngày: deploy, smoke test và NFR-08 tính vào tuần 9 (D146); phạm vi NFR-08 theo D147 (mục 7, 9).
 
 ## 1. Bối cảnh và mục tiêu
 
@@ -433,7 +433,7 @@ Tài khoản bị khóa hoặc chưa xác thực email không xuất hiện tron
 | NFR-05 Bảo trì | Tách biệt mô-đun lọc cứng (Filtering) và chấm điểm (Ranking); tập trung cấu hình trọng số để dễ phân tích độ nhạy. | Xem xét code: lõi matching là Java thuần, tách lọc cứng, chấm điểm và trọng số thành lớp riêng (quyết định tuần 4, D34). |
 | NFR-06 Tái lập thực nghiệm | Dữ liệu giả lập sinh theo quy tắc cố định với random seed; chạy lại cùng seed cho cùng kết quả. | Unit test cùng seed cho cùng dữ liệu (tuần 5); chạy lại thực nghiệm theo seed (D64). |
 | NFR-07 Khả năng triển khai | Người khác dựng được hệ thống từ mã nguồn theo hướng dẫn; CSDL chạy bằng `docker compose up`, cấu hình bí mật lấy từ biến môi trường. | Dựng lại hệ thống theo README từ bản clone mới lấy trên GitHub (tuần 9; quyết định tuần 9, D137, D138): bản dev ở một thư mục mới trên máy dev, chạy đúng mục "Chạy trên máy" và "Kiểm thử"; bản prod là lần deploy lên máy chủ, dựng theo cùng hướng dẫn (D122). Đạt khi không phải sửa gì ngoài giá trị trong `.env`/`.env.prod`, chạy được luồng đăng ký → gợi ý và admin vào được A01. |
-| NFR-08 Tương thích nền tảng | Giao diện chạy trên phiên bản mới của Chrome, Edge, Firefox và hiển thị được ở màn hình rộng 360 px. | Kiểm tay 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối, trên bản deploy (tuần 8, D128). |
+| NFR-08 Tương thích nền tảng | Giao diện chạy trên phiên bản mới của Chrome, Edge, Firefox và hiển thị được ở màn hình rộng 360 px. | Kiểm tay 13 màn hình trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối, trên bản deploy (quyết định tuần 8, D128; làm ở tuần 9, quyết định tuần 9, D146; phạm vi theo D147: Chrome và Firefox đủ, Edge chỉ ở 360 px chế độ tối). |
 | NFR-09 Khả năng sử dụng | Mỗi gợi ý hiển thị loại đề xuất (hai chiều/một chiều) và lý do phù hợp (kỹ năng khớp, khung giờ trùng, hình thức học). | Unit test nội dung lý do phù hợp của lõi matching: kỹ năng khớp, khung giờ trùng (tuần 4); kiểm tay màn hình gợi ý S05 (tuần 6). |
 
 ### 7.1. Danh mục Unit test cốt lõi
@@ -507,8 +507,8 @@ Kế hoạch này thống nhất với mục 7 của proposal; proposal ghi ở 
 | 5 | Dữ liệu giả lập có nhãn, baseline B0/B1, đo Precision@5/NDCG@5/Coverage/latency, phân tích độ nhạy (FR-11). Các điểm mở ở mục 5.5 đã chốt ngày 2026-11-11 (quyết định tuần 5). Quản trị danh mục kỹ năng và quan hệ liên quan (FR-08, màn hình A01). |
 | 6 | Yêu cầu trao đổi kèm lịch đề xuất, vòng đời phiên, xác nhận hoàn thành, quyền xem liên hệ và địa điểm/link, gửi báo cáo sự cố (FR-05, FR-06, FR-09 phần người dùng). |
 | 7 | Đánh giá sau phiên và Reputation từ dữ liệu thật (FR-07); admin xử lý báo cáo sự cố (FR-09); khóa/mở khóa tài khoản (FR-08); màn hình A02, A03. Lịch sử trao đổi (FR-14) đáp ứng bằng bộ lọc trạng thái của danh sách yêu cầu và phiên (S08, S09), không làm thêm (quyết định tuần 7, D102). |
-| 8 | Tích hợp và kịch bản xuyên tuần; kiểm thử phân quyền và riêng tư trên mọi endpoint (NFR-01, NFR-02); sửa lỗi; đo hiệu năng end-to-end (NFR-03); deploy lên cloud (Heroku, quyết định tuần 9, D142; bản trước: AWS EC2, D133) và smoke test; kiểm NFR-08 trên ba trình duyệt. Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16), ghi vào phần hạn chế (quyết định tuần 8, D116). |
-| 9 | Kiểm NFR-07 (dựng lại từ repo sạch theo hướng dẫn), kiểm thử cuối, tổng hợp kết quả thực nghiệm, hoàn thiện báo cáo và chuẩn bị bảo vệ; demo trên bản đã deploy ở tuần 8. |
+| 8 | Tích hợp và kịch bản xuyên tuần; kiểm thử phân quyền và riêng tư trên mọi endpoint (NFR-01, NFR-02); sửa lỗi; đo hiệu năng end-to-end (NFR-03); deploy lên cloud (Heroku, quyết định tuần 9, D142; bản trước: AWS EC2, D133) và smoke test; kiểm NFR-08 trên ba trình duyệt (deploy, smoke test và NFR-08 không xong trong tuần 8, tính vào tuần 9: quyết định tuần 9, D146). Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16), ghi vào phần hạn chế (quyết định tuần 8, D116). |
+| 9 | Kiểm NFR-07 (dựng lại từ repo sạch theo hướng dẫn), kiểm thử cuối, tổng hợp kết quả thực nghiệm, hoàn thiện báo cáo và chuẩn bị bảo vệ; làm nốt deploy, smoke test và NFR-08 của tuần 8 (quyết định tuần 9, D146, D147); demo trên bản đã deploy (D140). |
 
 ## 10. Tiêu chí hoàn thành tuần 1
 

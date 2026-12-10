@@ -15,6 +15,7 @@ File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước
 | `backend/src/test/java/com/skillexchange/perf/` | Công cụ đo NFR-03 (`PerfSeedWriter`, `PerfMain`, ...) và unit test của nó (nhóm D) |
 | `backend/src/test/java/com/skillexchange/admin/CatalogSnapshots.java` | Mở `CatalogSnapshot` của tuần 5 cho package `common`, vì D117 không cho sửa file test cũ |
 | `ket_qua.txt` | Kết quả lần chạy gần nhất: mỗi lớp test một dòng `Tests run`, cộng dòng tổng |
+| `du_lieu_nfr08.sql` | Dữ liệu cho các ô NFR-08 trên bản Heroku: yêu cầu chờ, phiên ở bốn trạng thái, đánh giá, báo cáo sự cố (quyết định tuần 9, D147); chạy trong dyno tạm trước mỗi lượt trình duyệt |
 | `anh/` | Ảnh của NFR-08 và các ô không đạt (D128); tạo ở Bước 6, **chưa có** |
 
 ## Cách chạy lại

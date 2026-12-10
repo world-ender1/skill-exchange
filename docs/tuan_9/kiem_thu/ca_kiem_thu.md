@@ -2,9 +2,9 @@
 
 Mục đích: liệt kê trước các ca kiểm thử cho tuần 9, viết **chỉ từ tài liệu**, trước khi làm: dựng lại hệ thống từ repo sạch (NFR-07), dữ liệu demo, kiểm thử cuối, kiểm báo cáo bằng lệnh. Tuần 9 không thêm chức năng; phần lớn ca là thủ công hoặc lệnh.
 
-Viết ngày 2026-12-09, sau khi chốt D136–D141. Nhóm E (TC641–TC647) viết ngày 2026-12-10, sau khi chốt D142–D145, trước khi code; TC648 thêm cùng ngày, sau lần deploy đầu, khi D144, D145 sửa vì DB Heroku không nhận kết nối từ ngoài. Mã ca bắt đầu từ TC601, không trùng tuần 3 (TC01–TC93), tuần 4 (TC101–TC185), tuần 5 (TC201–TC264), tuần 6 (TC301–TC361), tuần 7 (TC401–TC445), tuần 8 (TC501–TC544).
+Viết ngày 2026-12-09, sau khi chốt D136–D141. Nhóm E (TC641–TC647) viết ngày 2026-12-10, sau khi chốt D142–D145, trước khi code; TC648 thêm cùng ngày, sau lần deploy đầu, khi D144, D145 sửa vì DB Heroku không nhận kết nối từ ngoài. TC649 thêm cùng ngày khi chốt D147. Mã ca bắt đầu từ TC601, không trùng tuần 3 (TC01–TC93), tuần 4 (TC101–TC185), tuần 5 (TC201–TC264), tuần 6 (TC301–TC361), tuần 7 (TC401–TC445), tuần 8 (TC501–TC544).
 
-Phần tuần 8 còn lại (TC524–TC534: deploy, smoke test, NFR-08) gác lại từ 09/12 (D136). Ngày 10/12 phần deploy làm lại trên Heroku (D142–D145): TC524–TC530 giữ mã ở `docs/tuan_8/kiem_thu/ca_kiem_thu.md`, nội dung sửa theo Heroku; TC531–TC534 (NFR-08) vẫn chờ Q3. Ở đây có TC607, TC618 phụ thuộc vào chúng, và nhóm E cho phần code đóng gói của D143, D144.
+Phần tuần 8 còn lại (TC524–TC534: deploy, smoke test, NFR-08) gác lại từ 09/12 (D136). Ngày 10/12 phần deploy làm lại trên Heroku (D142–D145): TC524–TC530 giữ mã ở `docs/tuan_8/kiem_thu/ca_kiem_thu.md`, nội dung sửa theo Heroku; TC531–TC534 (NFR-08) làm theo D146, D147. Ở đây có TC607, TC618 phụ thuộc vào chúng, và nhóm E cho phần code đóng gói của D143, D144.
 
 ## Nguồn
 
@@ -29,7 +29,7 @@ Khi các nguồn khác nhau, nguồn mới hơn đúng: quyết định tuần 9
 | B. Dữ liệu demo | TC611–TC618 | 4 | Lệnh; thủ công |
 | C. Kiểm thử cuối | TC621–TC624 | 5 | Lệnh |
 | D. Báo cáo | TC631–TC635 | 6, 7 | Lệnh (grep, script) |
-| E. Đóng gói và deploy lên Heroku | TC641–TC648 | 1 | Tự động (TC641–TC644); lệnh |
+| E. Đóng gói và deploy lên Heroku | TC641–TC649 | 1, 2 | Tự động (TC641–TC644); lệnh |
 
 ## A. NFR-07, dựng lại từ repo sạch (bước 3; D137, D138)
 
@@ -85,7 +85,7 @@ Chạy trên repo chính `C:\DACN`, sau mọi thay đổi của Bước 3, 4. Gh
 
 ## E. Đóng gói và deploy lên Heroku (bước 1; D142–D145)
 
-TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` trong `common/`), viết trước code. Test dùng hai file giả trong `src/test/resources/spa/`: `index.html` (có chữ `kiem-thu-index`) và `assets/kiem-thu.js` (có chữ `kiem-thu-js`), thay cho trang React mà jar thật chỉ có khi build bằng `Dockerfile.heroku`. "Vé sinh viên" là vé của một sinh viên `ACTIVE` tạo trong test như các test API khác. TC645–TC648 chạy bằng lệnh khi làm Bước 1.
+TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` trong `common/`), viết trước code. Test dùng hai file giả trong `src/test/resources/spa/`: `index.html` (có chữ `kiem-thu-index`) và `assets/kiem-thu.js` (có chữ `kiem-thu-js`), thay cho trang React mà jar thật chỉ có khi build bằng `Dockerfile.heroku`. "Vé sinh viên" là vé của một sinh viên `ACTIVE` tạo trong test như các test API khác. TC645–TC648 chạy bằng lệnh khi làm Bước 1; TC649 chạy cuối Bước 2.
 
 | Mã | Nguồn | Đầu vào | Mong đợi | Loại |
 | --- | --- | --- | --- | --- |
@@ -97,6 +97,7 @@ TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` tro
 | TC646 | D142, D144, D145 | Lần deploy đầu (TC607): `git push heroku main`; `heroku logs -n 300 -a <app>`; `heroku ps -a <app>`; `heroku pg:info -a <app>` | Build xong, không lỗi. Log có Flyway chạy V1, V2; `AdminInitializer` tạo admin; "Started BackendApplication"; không có R10. `heroku ps`: `web.1` ở trạng thái `up`, loại Basic. `pg:info`: `PG Version` 17.x, gói Essential-0 | Lệnh |
 | TC647 | D144 | Sau smoke test TC524–TC530: `heroku logs -n 1500 -a <app>`, tìm `R10`, `R14`, `R15`, `OutOfMemoryError` | Không có dòng nào | Lệnh |
 | TC648 | D143, D145 | Ba lệnh theo cách của D145, mỗi lệnh một dyno tạm: `heroku run:detached --size=basic -a <app>` với `'psql --version'`, `'psql $DATABASE_URL -tAc ''SELECT count(*) FROM skills'''`, `'ls -l /app/demo'`; đọc log từng dyno bằng `heroku logs --dyno <run.N> -a <app>`; sau đó `heroku ps -a <app>` | In bản `psql`; in số kỹ năng (bằng số dòng V2 tạo, cộng kỹ năng admin đã thêm), tức `$DATABASE_URL` được thay; có `du_lieu_demo.sql`. Cả ba dyno kết thúc với `status 0`; `heroku ps` chỉ còn `web.1` | Lệnh |
+| TC649 | D147, D145 | Sau khi xong TC524–TC534 và TC647: `heroku pg:reset DATABASE_URL -a <app> --confirm <app>`; `heroku ps:restart -a <app>`; `heroku logs -n 300 -a <app>`; nạp lại dữ liệu demo theo D145 với cùng mật khẩu riêng; dyno tạm chạy `'psql $DATABASE_URL -tAc ''SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM exchange_requests), (SELECT count(*) FROM reviews)'''`; người dùng đăng nhập An, Claude mở S05 | Log có Flyway chạy V1, V2 và `AdminInitializer` tạo admin, không có R10. Nạp dữ liệu demo có `COMMIT`, thoát với mã 0. Truy vấn in `7|0|0` (6 tài khoản demo và admin, không còn dữ liệu kiểm thử). S05 của An như TC618 | Lệnh; thủ công |
 
 ## Truy vết quyết định → ca
 
@@ -111,7 +112,9 @@ TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` tro
 | D142 (Heroku, Basic, Postgres 17) | TC646; TC524–TC530 (tuần 8) |
 | D143 (một image, Spring trả trang, HTTPS, `psql` trong image) | TC641–TC645, TC648, TC624; TC525, TC528, TC534 (tuần 8) |
 | D144 (config var, `DATABASE_URL`, bộ nhớ, DB) | TC645–TC647; TC529, TC530 (tuần 8) |
-| D145 (các bước deploy, NFR-07 (a), dữ liệu demo, chạy SQL bằng `heroku run:detached`) | TC607, TC618, TC646, TC648; TC530 (tuần 8) |
+| D145 (các bước deploy, NFR-07 (a), dữ liệu demo, chạy SQL bằng `heroku run:detached`) | TC607, TC618, TC646, TC648, TC649; TC530 (tuần 8) |
+| D146 (phần tuần 8 tính vào tuần 9, nơi ghi kết quả) | TC524–TC534 (tuần 8) |
+| D147 (phạm vi, người kiểm, đăng nhập, dữ liệu của NFR-08; dọn DB) | TC531–TC533 (tuần 8), TC649 |
 | Spec 9: kiểm thử cuối | TC621–TC624 |
 | Spec 9: tổng hợp kết quả thực nghiệm | TC633 |
 | NFR-07 | TC601–TC607 |
@@ -120,7 +123,7 @@ TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` tro
 ## Không kiểm ở tuần 9
 
 - Lệnh macOS/Linux của README; Node.js 22; dựng trên máy chưa cài Java, Node (D137, ghi hạn chế).
-- TC531–TC534 (NFR-08): gác lại cùng phần tuần 8 (D136), chờ Q3; khi quay lại thì chạy theo ca tuần 8. TC524–TC530 chạy ở Bước 1 trên Heroku (D142).
+- TC524–TC534 không có ca mới ở đây: chạy theo ca tuần 8 (D146). TC524–TC530 chạy ở Bước 1 trên Heroku (D142); TC531–TC534 ở Bước 2, phạm vi theo D147. 39 ô Edge (1280 px; 360 px chế độ sáng) không kiểm, ghi hạn chế (D147).
 - Chạy `Dockerfile.heroku` trên máy dev: máy dev thiếu RAM; image chỉ build trên Heroku (D143), kết quả xem ở TC646.
 - Slide bảo vệ: chưa biết có cần không (kế hoạch tuần 9, mục 1).
 - FR-12, FR-13, FR-15, FR-16, FR-23, Playwright: không làm (D116).
@@ -141,3 +144,4 @@ TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` tro
 | ⚠10 | D137 (a) ghi "máy chủ clone mới từ GitHub", mà Heroku không có máy chủ để clone; Heroku build từ mã được push lên | TC607 | **Chốt vào D145:** lần deploy đầu làm từ bản clone mới ở `C:\nfr07\heroku`; commit Heroku build phải trùng `HEAD` của repo chính |
 | ⚠11 | Router của Heroku không chuyển `http://` sang `https://`, mà TC528 đòi chuyển | TC528, TC644 | **Chốt vào D143:** Spring Security chuyển khi chạy trên Heroku và `X-Forwarded-Proto: http` |
 | ⚠12 | Tài liệu Heroku ghi DB Essential nối được từ ngoài Heroku, nên D145 bản đầu nạp dữ liệu demo và TC530 chạy `psql` từ máy dev; đo ngày 2026-12-10 thì cổng 5432 của DB không nhận kết nối từ ngoài | TC529, TC530, TC618, TC648 | **Chốt vào D143–D145:** image có `psql` và file dữ liệu demo; lệnh SQL chạy trong dyno tạm bằng `heroku run:detached` |
+| ⚠13 | Gợi ý của Q3 không nói dữ liệu cho các thao tác ghi (gửi, chấp nhận, bấm nút phiên) lấy ở đâu, mà DB Heroku đã nạp dữ liệu demo; Claude cũng không được đăng nhập trên bản thật | TC525–TC527, TC531–TC533, TC649 | **Chốt vào D147** (người dùng chọn gợi ý): tài khoản demo, dữ liệu dựng bằng `du_lieu_nfr08.sql`, người dùng tự đăng nhập, xong thì xóa sạch DB và nạp lại dữ liệu demo |
