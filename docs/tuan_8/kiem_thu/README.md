@@ -256,12 +256,12 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 | D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
 | D131 | Sửa ngược trong `04a6b44` | Khớp |
 | D132 | Danh sách hạn chế | Ghi vào báo cáo tuần 8 |
-| D133 | Chưa tạo máy: tài khoản AWS (gói Free, vùng Sydney) đang chờ AWS xác minh. `README.md` mục "Triển khai" ghi cách tạo máy EC2 `t3.small`, Elastic IP, tên miền DuckDNS và phương án dự phòng | **Chưa làm** |
+| D133 | Chưa tạo máy: tài khoản AWS (gói Free, vùng Sydney) đang chờ AWS xác minh. **Đã thay bằng D142 của quyết định tuần 9 (Heroku) ngày 2026-12-10**; `README.md` mục "Triển khai" viết lại cho Heroku (D145), phần EC2 bỏ | Thay bằng D142 |
 
 ## Giới hạn
 
 - **Deploy, smoke test và NFR-08 chưa chạy** (TC524–TC534). Bản prod mới chạy trên máy dev (TC523).
-- **Thư xác thực vào mục Spam** ở lần chạy TC523: gửi từ Gmail mới tạo của dự án tới hộp thư `@vnu.edu.vn`. Chưa đo trên máy chủ (TC524). Trang đăng nhập sau khi đăng ký chỉ nhắc "mở hộp thư email trường", chưa nhắc xem mục Spam. Hướng dẫn deploy ở `README.md` viết theo D118–D122 và D133 (AWS EC2), chưa thử trên máy chủ thật.
+- **Thư xác thực vào mục Spam** ở lần chạy TC523: gửi từ Gmail mới tạo của dự án tới hộp thư `@vnu.edu.vn`. Chưa đo trên máy chủ (TC524). Trang đăng nhập sau khi đăng ký chỉ nhắc "mở hộp thư email trường", chưa nhắc xem mục Spam. Hướng dẫn deploy ở `README.md` viết theo D118–D122 và D133 (AWS EC2), chưa thử trên máy chủ thật. Từ 10/12 hướng dẫn viết lại cho Heroku (quyết định tuần 9, D142–D145).
 - **Kiểm tay các điểm giao diện của Bước 7 (TC535–TC544) chạy trên một trình duyệt** (Chrome 158) và dùng các cách thay thế. Cây Accessibility đọc qua extension, không qua bảng của DevTools. Mạng chậm giả bằng cách bọc `fetch`. Bề rộng 360 px và 1280 px giả bằng `iframe`. Bước S07 sang S07 của TC536 giả bằng `pushState`. Sau khi sửa 3 lỗi, chỉ chạy lại các ca chạm tới chỗ sửa (TC537 (a), TC540, TC543, TC544), không chạy lại cả lượt. Frontend vẫn không có test tự động (D132).
 - Toàn bộ test chạy theo 5 nhóm lớp, không chạy một lượt, vì máy dev thiếu RAM. Kết quả tương đương, vì mỗi lớp `@SpringBootTest` tự xóa DB trước mỗi test.
 - Đối chiếu D116–D132 là một lượt do chính phiên đã viết code, chưa có review độc lập.

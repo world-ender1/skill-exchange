@@ -10,7 +10,7 @@ Lập ngày 2026-12-04. Áp dụng `docs/tuan_8/Quyet_dinh_tuan_8.md`: D116 tr�
 
 **Ưu tiên khi thiếu giờ:** P1 là Bước 0, 1, 2, 3, 5. P2 là Bước 4, 6. P3 là Bước 7.
 
-**Phụ thuộc:** Bước 2 cần tài khoản cloud: bản đầu là Azure for Students; từ 07/12 là tài khoản AWS người dùng đã có (D133). Bước 3–5 không cần Bước 2, nên làm trước được. Bước 6 cần URL thật của Bước 2.
+**Phụ thuộc:** Bước 2 cần tài khoản cloud: bản đầu là Azure for Students; từ 07/12 là tài khoản AWS người dùng đã có (D133); từ 10/12 là tài khoản Heroku người dùng đã có (quyết định tuần 9, D142). Bước 3–5 không cần Bước 2, nên làm trước được. Bước 6 cần URL thật của Bước 2.
 
 Quy ước chung:
 - **Bước 0 là cổng:** chưa có D116 trở đi và ca kiểm thử thì không code bước nào.
@@ -25,7 +25,7 @@ Quy ước chung:
 
 | Trước bước | Việc |
 | --- | --- |
-| 0 (ngày 04/12) | Đăng ký Azure for Students bằng email trường. Có thể phải chờ duyệt hoặc nộp giấy tờ chứng minh là sinh viên. **Đổi ngày 07/12 (D133):** dùng tài khoản AWS đã đăng ký, có 100 USD credit; tạo một tên miền con trên DuckDNS |
+| 0 (ngày 04/12) | Đăng ký Azure for Students bằng email trường. Có thể phải chờ duyệt hoặc nộp giấy tờ chứng minh là sinh viên. **Đổi ngày 07/12 (D133):** dùng tài khoản AWS đã đăng ký, có 100 USD credit; tạo một tên miền con trên DuckDNS. **Đổi ngày 10/12 (quyết định tuần 9, D142):** dùng tài khoản Heroku có sẵn; không cần DuckDNS |
 | 1 | Tạo một tài khoản Gmail riêng cho dự án, bật xác minh 2 bước, tạo App Password. Chỉ ghi vào `.env.prod`, không vào repo |
 | 2 | Biết đuôi email trường thật. Nhờ 1–2 bạn có email trường để thử đăng ký thật. Kiểm tra `ssh` chạy được (Windows 11 có sẵn) |
 | 3 | Tự điền bảng phân quyền (endpoint × 6 loại người gọi) ra giấy, theo quyết định tuần 7 bảng 5.3, tuần 6 mục 2.3 và spec 6.3, rồi mới xem ca |
@@ -64,7 +64,7 @@ Quy ước chung:
 
   | Mã | Nguồn | Câu hỏi | Chốt | Lý do |
   | --- | --- | --- | --- | --- |
-  | Q1 | R47 | Deploy ở đâu? | Azure for Students, một máy ảo B2ats v2 (x86) chạy Ubuntu và docker compose. Đến hết 06/12 mà Azure chưa duyệt thì dùng phương án dự phòng: laptop chạy bản prod, mở ra ngoài bằng Cloudflare Quick Tunnel, và ghi vào phần hạn chế. **Đổi ngày 07/12 (D133):** AWS EC2 `t3.small` (x86, 2 GiB RAM) ở Sydney (vùng gói Free gán cho tài khoản), tên miền DuckDNS; dự phòng giữ nguyên, dùng khi hết 10/12 mà chưa chạy được trên EC2 | Miễn phí, không cần thẻ, xác thực bằng email trường. Chạy giống máy dev (NFR-07). x86 cùng kiến trúc với máy dev. Bỏ: Render miễn phí (ngủ sau 15 phút, Postgres hết hạn sau 30 ngày, chặn SMTP 465/587, nên FR-01 hỏng); Oracle (cần thẻ, có thể thu hồi máy rảnh); Heroku (cần thẻ); B2pts v2 (ARM, khác máy dev); B1s (1 vCPU) |
+  | Q1 | R47 | Deploy ở đâu? | Azure for Students, một máy ảo B2ats v2 (x86) chạy Ubuntu và docker compose. Đến hết 06/12 mà Azure chưa duyệt thì dùng phương án dự phòng: laptop chạy bản prod, mở ra ngoài bằng Cloudflare Quick Tunnel, và ghi vào phần hạn chế. **Đổi ngày 07/12 (D133):** AWS EC2 `t3.small` (x86, 2 GiB RAM) ở Sydney (vùng gói Free gán cho tài khoản), tên miền DuckDNS; dự phòng giữ nguyên, dùng khi hết 10/12 mà chưa chạy được trên EC2. **Đổi ngày 10/12 (quyết định tuần 9, D142):** Heroku, một dyno Basic và Heroku Postgres 17; dự phòng giữ nguyên | Miễn phí, không cần thẻ, xác thực bằng email trường. Chạy giống máy dev (NFR-07). x86 cùng kiến trúc với máy dev. Bỏ: Render miễn phí (ngủ sau 15 phút, Postgres hết hạn sau 30 ngày, chặn SMTP 465/587, nên FR-01 hỏng); Oracle (cần thẻ, có thể thu hồi máy rảnh); Heroku (cần thẻ); B2pts v2 (ARM, khác máy dev); B1s (1 vCPU) |
   | Q2 | – | DB đặt ở đâu? | Container `postgres:17` trên cùng máy ảo, kèm swap 2 GB | Giống máy dev, `LC_CTYPE` giống máy dev (README kiểm thử tuần 5). Bỏ: dịch vụ PostgreSQL có sẵn của cloud (Azure PostgreSQL Flexible Server, Amazon RDS), vì khác môi trường dev |
   | Q3 | R48 | FR-12, FR-13, FR-15, FR-23? | Không làm, ghi hạn chế | Tuần 8 dành cho kiểm thử và deploy; còn khoảng 9 ngày tới hết tuần 9 |
   | Q4 | FR-16, spec 5.4 | Khảo sát 15–20 sinh viên? | Không làm, ghi hạn chế | Không đủ thời gian thu và xử lý kết quả; spec 5.4 ghi đây không phải điều kiện bắt buộc |
@@ -113,7 +113,7 @@ Quy ước chung:
 
 ### Bước 2 – Deploy lên AWS EC2 và smoke test (trước 10/12)
 
-**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Tài khoản AWS tạo ngày 07/12 đang chờ AWS xác minh (có thể tới 2 ngày); trong lúc chờ, trang EC2 không mở được nên chưa tạo được máy. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit. **Gác lại (2026-12-09):** ngày 09/12 AWS vẫn chưa xác minh xong; người dùng gác bước này để làm việc tuần 9 trước (quyết định tuần 9, D136). Mốc 10/12 của dự phòng tạm không áp dụng; lịch và nơi chạy chốt ở Q1, Q2 của `docs/tuan_9/ke_hoach_tuan_9.md` (Bước 1 ở đó).
+**Trạng thái (2026-12-07):** đổi nơi chạy từ Azure sang AWS EC2 (D133). Phần tạo máy trong `README.md` đã viết lại cho EC2, nhưng **chưa chạy thật**. Tài khoản AWS tạo ngày 07/12 đang chờ AWS xác minh (có thể tới 2 ngày); trong lúc chờ, trang EC2 không mở được nên chưa tạo được máy. Chưa deploy, chưa chạy TC524–TC530. Khi deploy thật, bước nào khác hướng dẫn thì sửa `README.md` trong cùng commit. **Gác lại (2026-12-09):** ngày 09/12 AWS vẫn chưa xác minh xong; người dùng gác bước này để làm việc tuần 9 trước (quyết định tuần 9, D136). Mốc 10/12 của dự phòng tạm không áp dụng; lịch và nơi chạy chốt ở Q1, Q2 của `docs/tuan_9/ke_hoach_tuan_9.md` (Bước 1 ở đó). **Đổi nơi chạy (2026-12-10):** Q2 chốt là Heroku (quyết định tuần 9, D142–D145). Các mục "Tạo máy" và "Trên máy ảo" dưới đây không còn dùng; làm theo Bước 1 của kế hoạch tuần 9 và `README.md` mục "Triển khai". Ca TC524–TC530 giữ mã, nội dung sửa theo Heroku.
 
 - **Tạo máy (D133):**
   - EC2 `t3.small`, Ubuntu Server LTS bản x86, vùng `ap-southeast-2` (Sydney, vùng gói Free gán cho tài khoản), ổ gp3 20 GiB;

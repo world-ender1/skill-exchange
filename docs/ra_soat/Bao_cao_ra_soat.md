@@ -500,7 +500,7 @@ Nhóm này quyết định thực nghiệm có chứng minh được điều gì
 
 - **Bằng chứng:** Prop:145 và Prop:159 ghi "Deploy cloud". Spec:449 chỉ ghi "Triển khai demo", dù Spec:437 nói "thống nhất với proposal".
 - **Nếu có deploy:** thêm vào tuần 8: Dockerfile, biến môi trường, SMTP thật (Mailpit chỉ dùng khi dev), `FRONTEND_URL`.
-- **Đã chốt (2026-12-04):** có deploy, kéo lên tuần 8: Azure for Students, một máy ảo B2ats v2 chạy docker compose, gửi thư qua Gmail SMTP; dự phòng là laptop cộng Cloudflare Quick Tunnel (quyết định tuần 8, D118–D122). **Đổi 2026-12-07:** AWS EC2 `t3.small` thay Azure, vì người dùng đã có tài khoản AWS kèm credit (D133).
+- **Đã chốt (2026-12-04):** có deploy, kéo lên tuần 8: Azure for Students, một máy ảo B2ats v2 chạy docker compose, gửi thư qua Gmail SMTP; dự phòng là laptop cộng Cloudflare Quick Tunnel (quyết định tuần 8, D118–D122). **Đổi 2026-12-07:** AWS EC2 `t3.small` thay Azure, vì người dùng đã có tài khoản AWS kèm credit (D133). **Đổi 2026-12-10:** Heroku thay AWS EC2 (dyno Basic, Heroku Postgres 17), vì AWS chưa xác minh xong tài khoản và người dùng có sẵn tài khoản Heroku (quyết định tuần 9, D142–D145).
 
 ### R48 🟢 Các chức năng "Nên có" (FR-12, 13, 15, 23) không có tuần làm; người dùng không có cách lấy lại mật khẩu. Chốt: Duyệt
 
@@ -595,7 +595,7 @@ Nhóm này quyết định thực nghiệm có chứng minh được điều gì
 | R43 | Mẫu số CompletionRate | Chỉ phiên đã kết thúc |
 | R44 | Đánh giá trong mentoring | Giữ nguyên, ghi vào hạn chế |
 | R46 | Dàn lại tuần 7 | A01 lên tuần 4–5, liên hệ về tuần 6 |
-| R47 | Deploy cloud | Bạn chọn: Azure for Students, kéo lên tuần 8 (quyết định tuần 8, D118); đổi sang AWS EC2 ngày 2026-12-07 (D133) |
+| R47 | Deploy cloud | Bạn chọn: Azure for Students, kéo lên tuần 8 (quyết định tuần 8, D118); đổi sang AWS EC2 ngày 2026-12-07 (D133); đổi sang Heroku ngày 2026-12-10 (quyết định tuần 9, D142) |
 
 Các mục còn lại (cột "Chốt: Duyệt") sẽ làm theo đề xuất nếu bạn không phản đối.
 

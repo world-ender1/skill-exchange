@@ -14,7 +14,7 @@ Dự án cá nhân | Thời gian thực hiện: 9 tuần
 
 *Cập nhật 2026-12-04:* theo quyết định tuần 8 (D116–D132): thêm cột "Cách kiểm tra" cho bảng NFR (7, rà soát R49); khảo sát người dùng thật không làm (5.4); latency end-to-end đo qua HTTP ở tuần 8 (5.3); deploy kéo lên tuần 8, các FR "Nên có" FR-12, FR-13, FR-15, FR-16, FR-23 không làm (9).
 
-*Cập nhật 2026-12-07:* nơi deploy ở dòng tuần 8 của mục 9 đổi từ Azure sang AWS EC2 (quyết định tuần 8, D133).
+*Cập nhật 2026-12-07:* nơi deploy ở dòng tuần 8 của mục 9 đổi từ Azure sang AWS EC2 (quyết định tuần 8, D133). *Cập nhật 2026-12-10:* đổi tiếp sang Heroku (quyết định tuần 9, D142).
 
 ## 1. Bối cảnh và mục tiêu
 
@@ -507,7 +507,7 @@ Kế hoạch này thống nhất với mục 7 của proposal; proposal ghi ở 
 | 5 | Dữ liệu giả lập có nhãn, baseline B0/B1, đo Precision@5/NDCG@5/Coverage/latency, phân tích độ nhạy (FR-11). Các điểm mở ở mục 5.5 đã chốt ngày 2026-11-11 (quyết định tuần 5). Quản trị danh mục kỹ năng và quan hệ liên quan (FR-08, màn hình A01). |
 | 6 | Yêu cầu trao đổi kèm lịch đề xuất, vòng đời phiên, xác nhận hoàn thành, quyền xem liên hệ và địa điểm/link, gửi báo cáo sự cố (FR-05, FR-06, FR-09 phần người dùng). |
 | 7 | Đánh giá sau phiên và Reputation từ dữ liệu thật (FR-07); admin xử lý báo cáo sự cố (FR-09); khóa/mở khóa tài khoản (FR-08); màn hình A02, A03. Lịch sử trao đổi (FR-14) đáp ứng bằng bộ lọc trạng thái của danh sách yêu cầu và phiên (S08, S09), không làm thêm (quyết định tuần 7, D102). |
-| 8 | Tích hợp và kịch bản xuyên tuần; kiểm thử phân quyền và riêng tư trên mọi endpoint (NFR-01, NFR-02); sửa lỗi; đo hiệu năng end-to-end (NFR-03); deploy lên cloud (AWS EC2, quyết định tuần 8, D133) và smoke test; kiểm NFR-08 trên ba trình duyệt. Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16), ghi vào phần hạn chế (quyết định tuần 8, D116). |
+| 8 | Tích hợp và kịch bản xuyên tuần; kiểm thử phân quyền và riêng tư trên mọi endpoint (NFR-01, NFR-02); sửa lỗi; đo hiệu năng end-to-end (NFR-03); deploy lên cloud (Heroku, quyết định tuần 9, D142; bản trước: AWS EC2, D133) và smoke test; kiểm NFR-08 trên ba trình duyệt. Không làm FR-12, FR-13, FR-15, FR-23 và khảo sát người dùng (FR-16), ghi vào phần hạn chế (quyết định tuần 8, D116). |
 | 9 | Kiểm NFR-07 (dựng lại từ repo sạch theo hướng dẫn), kiểm thử cuối, tổng hợp kết quả thực nghiệm, hoàn thiện báo cáo và chuẩn bị bảo vệ; demo trên bản đã deploy ở tuần 8. |
 
 ## 10. Tiêu chí hoàn thành tuần 1

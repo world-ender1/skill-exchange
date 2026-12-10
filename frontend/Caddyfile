@@ -2,8 +2,8 @@
 #
 # Địa chỉ trang lấy từ biến SITE_ADDRESS trong .env.prod; không đặt thì là ":80".
 #   - ":80": chỉ HTTP, dùng khi chạy thử trên máy dev (http://localhost).
-#   - Tên miền (ví dụ skillexchange.duckdns.org, D133): Caddy tự xin và gia hạn chứng chỉ HTTPS,
-#     tự chuyển http:// sang https://.
+#   - Tên miền: Caddy tự xin và gia hạn chứng chỉ HTTPS, tự chuyển http:// sang https://
+#     (dùng cho máy chủ riêng). Bản deploy trên Heroku không dùng Caddy: Spring Boot trả trang (D143).
 {$SITE_ADDRESS::80} {
 	# Nén phản hồi. Caddy không tự nén; gói JavaScript 564 kB chỉ còn khoảng 172 kB khi nén (D128, Q8).
 	encode zstd gzip

@@ -4,16 +4,16 @@ Lập ngày 2026-12-09. Áp dụng `docs/tuan_9/Quyet_dinh_tuan_9.md`: D136 tr�
 
 **Lịch:** tuần 9 là 11/12–13/12 (tuần 8 kéo tới 10/12, D116). Bước 0 chỉ là tài liệu nên làm ngay ngày 09/12. Giả sử ngày bảo vệ sau 13/12.
 
-**Phạm vi** (spec 9, dòng tuần 9; D116, D136): kiểm NFR-07 (dựng lại từ repo sạch theo README); kiểm thử cuối; tổng hợp kết quả thực nghiệm; hoàn thiện báo cáo tổng; chuẩn bị bảo vệ, demo (D140). **Phần tuần 8 còn lại gác lại** (người dùng chốt 2026-12-09, D136): deploy và smoke test (TC524–TC530), NFR-08 (TC531–TC534); Q1–Q3 chốt khi quay lại làm, chậm nhất trước khi nộp báo cáo tuần 9.
+**Phạm vi** (spec 9, dòng tuần 9; D116, D136): kiểm NFR-07 (dựng lại từ repo sạch theo README); kiểm thử cuối; tổng hợp kết quả thực nghiệm; hoàn thiện báo cáo tổng; chuẩn bị bảo vệ, demo (D140). **Phần tuần 8 còn lại gác lại** (người dùng chốt 2026-12-09, D136): deploy và smoke test (TC524–TC530), NFR-08 (TC531–TC534); Q1–Q3 chốt khi quay lại làm, chậm nhất trước khi nộp báo cáo tuần 9. **Ngày 10/12 quay lại phần deploy:** Q2 chốt là Heroku (D142–D145, mục 5 của quyết định tuần 9); Q1, Q3 vẫn chờ.
 
-**Không làm** (D116): FR-12, FR-13, FR-15, FR-23, khảo sát FR-16, Playwright. Không thêm chức năng, không thêm migration, không đổi lõi `matching/` và `evaluation/`.
+**Không làm** (D116): FR-12, FR-13, FR-15, FR-23, khảo sát FR-16, Playwright. Không thêm chức năng, không thêm migration, không đổi lõi `matching/` và `evaluation/`. Ngoại lệ: code đóng gói cho Heroku (D143).
 
 **Thứ tự làm** (D136): Bước 0 → Bước 3 (b) → Bước 4 → Bước 6 (phần không cần bản deploy) → khi quay lại phần tuần 8: chốt Q1–Q3, Bước 1, Bước 2, Bước 3 (a) → Bước 5 → phần còn lại của Bước 6 → Bước 7.
 
 **Ưu tiên khi thiếu giờ:** P1 là Bước 0, 1, 5, 6, 7. P2 là Bước 3, 4. P3 là Bước 2.
 
 **Phụ thuộc:**
-- Bước 1 cần AWS xác minh xong tài khoản. Ngày 09/12 Console vẫn báo "account verification is in progress" (EC2 "Unable to load content").
+- Bước 1 cần tài khoản Heroku đã gắn thẻ và Heroku CLI đã đăng nhập (có từ 10/12, D142). Bản đầu ghi chờ AWS xác minh tài khoản; ngày 09/12 AWS vẫn chưa xác minh xong, nên bỏ EC2.
 - Bước 2, Bước 3 (a) và TC618 cần URL của Bước 1.
 - Bước 5 chạy sau mọi thay đổi của Bước 3, 4. Bước 6 (phần còn lại), Bước 7 cần kết quả của Bước 1–5.
 
@@ -30,7 +30,7 @@ Quy ước chung (giữ từ tuần 8):
 | --- | --- |
 | 3 | Đóng backend dev, Vite và bớt ứng dụng nặng (Bước 3 chạy cả một bộ hệ thống thứ hai trên máy dev) |
 | 4 | Hỏi giảng viên: ngày bảo vệ; thời lượng; demo trực tiếp hay quay video; có cần slide không; phòng có mạng không. **⚠ Chưa có trong kế hoạch:** nếu cần slide thì thêm một bước sau khi có câu trả lời |
-| 1 | Theo dõi email của AWS và trang EC2. Tạo một tên miền con trên DuckDNS (điền IP sau, khi có Elastic IP). Hẹn trước 1 bạn có email trường cho TC526 (từ tuần 8) |
+| 1 | Cài Heroku CLI và đăng nhập (`heroku login`; xong ngày 10/12). Hẹn trước 1 bạn có email trường cho TC526 (từ tuần 8). Bản đầu: theo dõi AWS, tạo tên miền DuckDNS (bỏ theo D142) |
 | 2 | Cài Firefox (Edge có sẵn) |
 
 ## 2. Các bước
@@ -49,9 +49,9 @@ Quy ước chung (giữ từ tuần 8):
   | Mã | Nguồn | Câu hỏi | Chốt | Lý do |
   | --- | --- | --- | --- | --- |
   | Q1 | D116, CLAUDE.md "dời việc" | Phần tuần 8 còn lại tính vào tuần nào? | **Chưa chốt (D136).** Gợi ý: dời sang tuần 9 thành Bước 1, 2 ở đây; ca giữ mã TC524–TC534, kết quả ghi ở README kiểm thử tuần 8; sửa lịch ở D116, spec 9, TK 7, kế hoạch tuần 8 | Quy tắc dời việc: dời luôn mục phụ thuộc và sửa mọi chỗ ghi lịch |
-  | Q2 | D133 | AWS hay dự phòng? | **Chưa chốt (D136).** Gợi ý cũ (mốc 10/12 và 12/12) phải viết lại khi quay lại, vì mốc 10/12 tạm không áp dụng | – |
+  | Q2 | D133 | AWS hay dự phòng? | **Chốt 2026-12-10 (D142–D145):** không dùng cả hai; deploy lên Heroku, dyno Basic, Postgres Essential-0 bản 17, một app (Spring trả trang), Heroku build khi `git push`. Dự phòng giữ như D133, dùng khi tới lúc nộp báo cáo tuần 9 mà bản Heroku chưa qua TC524–TC530 | Người dùng chọn: tài khoản Heroku có sẵn, AWS chưa xác minh xong |
   | Q3 | D128 | NFR-08 có đủ giờ cho 156 ô không? | **Chưa chốt (D136).** Gợi ý: Chrome đủ 52 ô (Claude kiểm qua Claude in Chrome), Firefox đủ 52 ô, Edge 13 ô ở 360 px chế độ tối; ghi hạn chế | Edge cùng nhân Chromium với Chrome |
-  | Q4 | spec 7 | "Dựng lại trên một máy khác" là máy nào? | D137: (a) bản prod là lần deploy EC2 nếu có; (b) bản dev clone **từ GitHub** vào `C:\nfr07\skill-exchange` trên máy dev, push `main` trước | EC2 là máy Ubuntu sạch; bản dev không phụ thuộc lịch người khác |
+  | Q4 | spec 7 | "Dựng lại trên một máy khác" là máy nào? | D137: (a) bản prod là lần deploy đầu lên Heroku nếu có, làm từ bản clone mới (D145; bản đầu ghi EC2); (b) bản dev clone **từ GitHub** vào `C:\nfr07\skill-exchange` trên máy dev, push `main` trước | Heroku build trên máy build sạch, từ mã đã push; bản dev không phụ thuộc lịch người khác |
   | Q5 | spec 7, báo cáo tổng 3.3 | Khi nào NFR-07 đạt? | D138: bốn điều; điều (4) **chạy đúng mục "Kiểm thử" của README** (cả bộ test, build, lint), thay cho "chỉ test nhanh" của gợi ý đầu | Gợi ý đầu mâu thuẫn với Q4; người dùng chọn đúng README |
   | Q6 | Phụ lục báo cáo tổng | Dữ liệu và tài khoản demo? | D139 và mục 3.1: `demo/du_lieu_demo.sql` ngoài Flyway, 6 sinh viên, mật khẩu truyền vào dưới dạng bản băm | Không có 6 email trường thật; không commit mật khẩu của máy chủ |
   | Q7 | spec 9 | Demo chạy ở đâu? | D140: bản deploy nếu có, dự phòng là bản prod ở laptop; chỉ có tunnel hoặc chưa deploy thì demo trên `http://localhost` của laptop | Mạng ở phòng bảo vệ chưa biết |
@@ -61,9 +61,12 @@ Quy ước chung (giữ từ tuần 8):
 
 ### Bước 1 – Deploy và smoke test (phần tuần 8 còn lại; khi quay lại)
 
-Chốt Q1, Q2 trước. Làm theo Bước 2 của `docs/tuan_8/ke_hoach_tuan_8.md` và `README.md` mục "Triển khai". Thêm: máy chủ clone mới từ GitHub và làm đúng README, mọi chỗ phải làm khác ghi lại ngay (TC607, NFR-07 phần (a)); đổi DuckDNS sang Elastic IP, kiểm bằng `nslookup`.
+Q2 đã chốt (D142); Q1 chốt trước khi ghi kết quả. Làm theo `README.md` mục "Triển khai" (viết lại cho Heroku theo D145):
+1. Code đóng gói của D143, D144, theo TDD: TC641–TC644 viết trước, đỏ; sửa code tới khi xanh; chạy lại các nhóm test cũ theo nhóm lớp. Commit `feat(deploy): serve frontend from spring boot for heroku`.
+2. Push `main` lên GitHub; lần deploy đầu từ bản clone mới `C:\nfr07\heroku`, làm đúng README; mọi chỗ phải làm khác ghi lại ngay (TC607, NFR-07 phần (a)).
+3. TC645–TC647; smoke test TC524–TC530 trên địa chỉ herokuapp.
 
-- **Ca:** TC524–TC530 (tuần 8), TC607. Kết quả ghi ở README kiểm thử tuần 8; trạng thái Bước 2 của kế hoạch tuần 8 cập nhật theo.
+- **Ca:** TC641–TC647, TC524–TC530 (tuần 8), TC607. Kết quả ghi ở README kiểm thử tuần 8 (theo gợi ý của Q1; đổi nếu Q1 chốt khác); trạng thái Bước 2 của kế hoạch tuần 8 cập nhật theo.
 - **Commit:** `docs: record week-8 deploy and smoke test`; sửa README (nếu có) đi cùng commit đó.
 
 ### Bước 2 – NFR-08 trên URL thật (phần tuần 8 còn lại; khi quay lại)
@@ -133,7 +136,7 @@ Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có c
 | Bước | Ca | Loại | Quyết định |
 | --- | --- | --- | --- |
 | 0 | – (tài liệu) | – | D136 |
-| 1 | TC524–TC530 (tuần 8), TC607 | Thủ công; lệnh | D119–D122, D133, D137; Q1, Q2 |
+| 1 | TC641–TC647, TC524–TC530 (tuần 8), TC607 | Tự động; thủ công; lệnh | D119–D122, D137, D142–D145; Q1 |
 | 2 | TC531–TC534 (tuần 8) | Thủ công | D128; Q3 |
 | 3 | TC601–TC607 | Lệnh; thủ công | D137, D138 |
 | 4 | TC611–TC618 | Lệnh; thủ công | D139, D140 |

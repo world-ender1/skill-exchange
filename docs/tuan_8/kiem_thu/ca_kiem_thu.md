@@ -64,7 +64,7 @@ R0 của nhóm B dùng `locationOrLink` "https://meet.google.com/riengtu-r0". Tr
 | B. Quét riêng tư | 3 | 5 | TC508–TC512 | Người thứ ba, người nhận khi `PENDING`, đối chứng sau `ACCEPTED`, admin; hàng đợi báo cáo thôi đọc liên hệ (D124, D125) |
 | C. Kịch bản xuyên tuần | 4 | 4 | TC513–TC516 | K1–K4 (D126) |
 | D. NFR-03 end-to-end | 5 | 5 | TC517–TC521 | Công cụ nạp dữ liệu, p95, thư mục kết quả, lượt đo (D127) |
-| E. Bản prod và smoke test | 1, 2 | 9 | TC522–TC530 | Cấu hình mặc định, bản prod trên máy dev, smoke test trên URL thật (D118–D122, D133) |
+| E. Bản prod và smoke test | 1, 2 | 9 | TC522–TC530 | Cấu hình mặc định, bản prod trên máy dev, smoke test trên URL thật (D118–D122, D133; từ 10/12 URL thật là bản Heroku, quyết định tuần 9, D142–D145) |
 | F. Trình duyệt, điểm nhỏ giao diện | 6, 7 | 14 | TC531–TC544 | NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu; 8 điểm của D129; 3 lỗi tìm ra khi kiểm tay (TC543, TC544, thêm ngày 2026-12-07) |
 | **Tổng** | | **44** | | |
 
@@ -121,9 +121,9 @@ Bước 0 (tài liệu) không có ca.
 | TC525 | D120, FR-02, FR-03 | URL thật. Khai hồ sơ, lịch rảnh, kỹ năng; bấm F5 ở `/profile`, `/skills`, `/matches`, `/requests`, `/sessions` | Lưu được; F5 ở mọi đường dẫn ra đúng trang | Thủ công |
 | TC526 | D122, FR-04–FR-06, NFR-02 | URL thật. Tài khoản A và B (người làm và một bạn có email trường) khai kỹ năng ghép được. A thấy B ở S05, gửi yêu cầu; B mở S08; B chấp nhận; cả hai mở S09 | Gửi, chấp nhận thành công. Trước khi chấp nhận, S08 của B không có địa điểm/link. S09 của mỗi người hiện liên hệ của bên kia và địa điểm/link | Thủ công |
 | TC527 | D121, D4, D76 | URL thật. Admin đăng nhập bằng `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env.prod` của máy chủ; mở A01, A02, A03 | Vào `/admin/skills`; ba trang mở được; A03 có các tài khoản thử | Thủ công |
-| TC528 | D120 | Mở `https://<tên miền>` và `http://<tên miền>`; xem chứng chỉ trong trình duyệt | Chứng chỉ hợp lệ, đúng tên miền, trình duyệt không cảnh báo; `http://` tự chuyển sang `https://` | Thủ công |
-| TC529 | D120, D133 | Từ một máy ở mạng khác (ví dụ laptop dùng 4G của điện thoại): `Test-NetConnection <tên miền> -Port` 5432, 8080, 80, 443; `ssh` vào máy chủ không dùng khóa | 5432, 8080 không kết nối được; 80, 443 kết nối được; SSH không có khóa bị từ chối | Lệnh |
-| TC530 | D119, D74 | Trên máy chủ: `docker compose -f docker-compose.prod.yml exec db psql -U <user> -d <db> -tAc "SELECT datctype FROM pg_database WHERE datname = current_database()"`. Admin thêm kỹ năng "TIẾNG ANH" vào nhóm của "Tiếng Anh" ở A01 | `en_US.utf8`, trùng máy dev. Thêm "TIẾNG ANH": 409 trùng tên (so không phân biệt hoa thường với chữ có dấu chạy đúng trên máy chủ), danh mục không đổi | Lệnh, thủ công |
+| TC528 | D120; tuần 9: D142, D143 | Mở `https://<tên miền>` và `http://<tên miền>/login`; xem chứng chỉ trong trình duyệt. Tên miền là địa chỉ herokuapp (D142) | Chứng chỉ hợp lệ (của Heroku, `*.herokuapp.com`), trình duyệt không cảnh báo; `http://` tự chuyển sang `https://` (Spring Security chuyển, D143) | Thủ công |
+| TC529 | D120, D133; tuần 9: D142, D144 | Từ một máy ở mạng khác (ví dụ laptop dùng 4G của điện thoại): `Test-NetConnection <tên miền> -Port` 5432, 8080, 80, 443. Lấy host DB từ `heroku pg:credentials:url -a <app>`, chạy `Test-NetConnection <host DB> -Port 5432`; nối bằng `psql` trong container `postgres:17` với mật khẩu sai. Bản đầu có thêm "`ssh` vào máy chủ không dùng khóa"; bỏ vì Heroku không có SSH | Trên tên miền của app: 5432, 8080 không kết nối được; 80, 443 kết nối được. Host DB: cổng 5432 kết nối được (Heroku Postgres mở ra Internet, ghi vào hạn chế, D132); mật khẩu sai bị từ chối | Lệnh |
+| TC530 | D119, D74; tuần 9: D144, D145 | Trên máy dev: `docker run --rm postgres:17 psql "<DATABASE_URL>" -tAc "SELECT datctype FROM pg_database WHERE datname = current_database()"`, với `<DATABASE_URL>` lấy bằng `heroku config:get DATABASE_URL -a <app>`. Admin thêm kỹ năng "TIẾNG ANH" vào nhóm của "Tiếng Anh" ở A01 | Locale `en_US` UTF-8 (`en_US.UTF-8` hoặc `en_US.utf8`, hai cách viết tên cùng một locale của glibc), không phải `C`. Thêm "TIẾNG ANH": 409 trùng tên (so không phân biệt hoa thường với chữ có dấu chạy đúng trên Heroku Postgres), danh mục không đổi | Lệnh, thủ công |
 
 ## F. Trình duyệt và điểm nhỏ giao diện (bước 6, 7)
 
@@ -152,7 +152,7 @@ Bước 0 (tài liệu) không có ca.
 | --- | --- |
 | D116 (phạm vi) | Cả bộ ca; phần không làm ở mục "Không kiểm ở tuần 8" |
 | D117 (quy ước kiểm thử) | TC522; mọi lớp test mới có ít nhất một lần làm hỏng code (README kiểm thử tuần 8) |
-| D118, D133 (nơi chạy) | TC529 |
+| D118, D133 (nơi chạy; từ 10/12 là D142 của tuần 9) | TC529 |
 | D119 (DB, `LC_CTYPE`) | TC530 |
 | D120 (đóng gói) | TC523, TC525, TC528, TC529, TC534 |
 | D121 (cấu hình, bí mật) | TC522, TC523, TC524, TC527 |
