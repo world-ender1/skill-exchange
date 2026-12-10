@@ -73,6 +73,18 @@ Q1, Q2 đã chốt (D146, D142). Làm theo `README.md` mục "Triển khai" (vi�
 
 Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạm vi, người kiểm và dữ liệu của D147: trước mỗi lượt trình duyệt chạy `docs/tuan_8/kiem_thu/du_lieu_nfr08.sql`; xong TC524–TC534 và TC647 thì chạy TC649 (xóa sạch DB Heroku, nạp lại dữ liệu demo). Ảnh ở `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
 
+**Thứ tự chạy** (lập 2026-12-10, sau khi chốt D147). Phần giao diện của Bước 1 (TC525–TC527, TC530) chạy chung lượt Chrome với TC531, vì cùng cần người dùng đăng nhập. "Người dùng" làm trong tab Claude điều khiển; Claude bật hoặc tắt chế độ tối và đăng xuất giữa các lượt.
+
+1. Claude chạy `du_lieu_nfr08.sql` cho lượt Chrome (đã chạy 10/12).
+2. Người dùng mở DevTools, bật thanh thiết bị `Responsive` 1280 × 720, đăng nhập admin (ô S01 1280 sáng). Claude: A01–A03 ở 1280 sáng và tối; TC527; phần giao diện TC530; đăng xuất; S02 ở 1280 sáng và tối.
+3. Người dùng đăng nhập An khi Claude đã bật chế độ tối (ô S01 1280 tối). Claude: S03–S10 ở 1280 sáng và tối; TC525; S07 gửi cho Bình là bước đầu của TC526.
+4. Người dùng đổi sang 360 × 720. Claude: S03–S08, S10 của An ở 360 sáng và tối, trừ S08 360 sáng; ảnh S05 360 tối; đăng xuất.
+5. Người dùng đăng nhập Bình (ô S01 360 sáng). Claude: TC526 phía Bình (S08 trước khi chấp nhận không có địa điểm/link; chấp nhận, tính là ô S08 360 sáng; S09); đăng xuất.
+6. Người dùng đăng nhập An khi Claude đã bật chế độ tối (ô S01 360 tối). Claude: S09 360 sáng và tối, TC526 phía An; ảnh S09 360 tối; đăng xuất.
+7. Người dùng đăng nhập admin (không tính ô). Claude: A01–A03 ở 360 sáng và tối; S02 ở 360 sáng và tối sau khi đăng xuất. Người dùng đóng DevTools.
+8. Lượt của người dùng, mỗi lượt Claude chạy lại `du_lieu_nfr08.sql` trước: Firefox 52 ô (TC533), rồi Edge 13 ô (TC532). Thao tác chính theo TC531, dùng dữ liệu của file: S06 mở hồ sơ Bình (2 đánh giá); S07 An gửi cho Bình, Chi, Dũng, Giang, mỗi ô một người; S08 An chấp nhận một trong 4 yêu cầu chờ; S09 mỗi ô bấm nút của một phiên (Bắt đầu, Hoàn thành, Báo cáo, Đánh giá); A02 mở báo cáo của Hà. TC528, TC529, TC534 làm lúc nào cũng được, trước bước 9.
+9. Claude: TC647; ghi kết quả (D146); TC649; commit và push.
+
 - **Ca:** TC531–TC534 (tuần 8), TC649.
 - **Commit:** `docs: add week-8 browser checks`.
 
