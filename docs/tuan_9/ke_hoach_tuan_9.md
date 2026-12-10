@@ -6,7 +6,7 @@ Lập ngày 2026-12-09. Áp dụng `docs/tuan_9/Quyet_dinh_tuan_9.md`: D136 tr�
 
 **Phạm vi** (spec 9, dòng tuần 9; D116, D136): kiểm NFR-07 (dựng lại từ repo sạch theo README); kiểm thử cuối; tổng hợp kết quả thực nghiệm; hoàn thiện báo cáo tổng; chuẩn bị bảo vệ, demo (D140). **Phần tuần 8 còn lại gác lại** (người dùng chốt 2026-12-09, D136): deploy và smoke test (TC524–TC530), NFR-08 (TC531–TC534); Q1–Q3 chốt khi quay lại làm, chậm nhất trước khi nộp báo cáo tuần 9. **Ngày 10/12 quay lại phần deploy:** Q2 chốt là Heroku (D142–D145, mục 5 của quyết định tuần 9); Q1, Q3 chốt cùng ngày (D146, D147, mục 6).
 
-**Không làm** (D116): FR-12, FR-13, FR-15, FR-23, khảo sát FR-16, Playwright. Không thêm chức năng, không thêm migration, không đổi lõi `matching/` và `evaluation/`. Ngoại lệ: code đóng gói cho Heroku (D143).
+**Không làm** (D116): FR-12, FR-13, FR-15, FR-23, khảo sát FR-16, Playwright. Không thêm chức năng, không thêm migration, không đổi lõi `matching/` và `evaluation/`. Ngoại lệ (D136): code đóng gói cho Heroku (D143); sửa lỗi tìm thấy khi chạy ca kiểm thử, mỗi lỗi một commit `fix:` có ca riêng (TC650: ô giờ ở S07).
 
 **Thứ tự làm** (D136): Bước 0 → Bước 3 (b) → Bước 4 → Bước 6 (phần không cần bản deploy) → khi quay lại phần tuần 8: chốt Q1–Q3, Bước 1, Bước 2, Bước 3 (a) → Bước 5 → phần còn lại của Bước 6 → Bước 7.
 

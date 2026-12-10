@@ -232,7 +232,9 @@ function RequestForm({ data, initialType }: { data: PageData; initialType: Reque
             </Field>
           )}
 
-          {/* Thời điểm: hai ô của trình duyệt (không thêm thư viện lịch) cùng chung một lỗi proposedStartAt. */}
+          {/* Thời điểm: hai ô của trình duyệt (không thêm thư viện lịch) cùng chung một lỗi proposedStartAt.
+              Ô giờ vẽ theo ngôn ngữ của trình duyệt: en-US hiện "09:00 AM" kèm biểu tượng đồng hồ, 8rem thì bị che chữ
+              (TC650). Màn hẹp: ô giờ tối thiểu 9rem nên xuống hàng riêng và giãn bằng ô ngày; từ sm: cố định 10rem. */}
           <FieldSet className="gap-2 sm:col-span-2" data-invalid={startAtError ? true : undefined}>
             <FieldLegend variant="label">Thời điểm</FieldLegend>
             <div className="flex flex-wrap gap-2">
@@ -240,7 +242,8 @@ function RequestForm({ data, initialType }: { data: PageData; initialType: Reque
                      min={today} value={date} onChange={(e) => setDate(e.target.value)}
                      aria-invalid={startAtError ? true : undefined}
                      aria-describedby={startAtError ? startAtMessageId : undefined} />
-              <Input type="time" aria-label="Giờ" className="w-32" value={time}
+              <Input type="time" aria-label="Giờ" className="w-auto min-w-0 flex-1 basis-36 sm:w-40 sm:flex-none"
+                     value={time}
                      onChange={(e) => setTime(e.target.value)}
                      aria-invalid={startAtError ? true : undefined}
                      aria-describedby={startAtError ? startAtMessageId : undefined} />

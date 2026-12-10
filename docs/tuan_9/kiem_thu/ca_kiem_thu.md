@@ -2,7 +2,7 @@
 
 Mục đích: liệt kê trước các ca kiểm thử cho tuần 9, viết **chỉ từ tài liệu**, trước khi làm: dựng lại hệ thống từ repo sạch (NFR-07), dữ liệu demo, kiểm thử cuối, kiểm báo cáo bằng lệnh. Tuần 9 không thêm chức năng; phần lớn ca là thủ công hoặc lệnh.
 
-Viết ngày 2026-12-09, sau khi chốt D136–D141. Nhóm E (TC641–TC647) viết ngày 2026-12-10, sau khi chốt D142–D145, trước khi code; TC648 thêm cùng ngày, sau lần deploy đầu, khi D144, D145 sửa vì DB Heroku không nhận kết nối từ ngoài. TC649 thêm cùng ngày khi chốt D147. Mã ca bắt đầu từ TC601, không trùng tuần 3 (TC01–TC93), tuần 4 (TC101–TC185), tuần 5 (TC201–TC264), tuần 6 (TC301–TC361), tuần 7 (TC401–TC445), tuần 8 (TC501–TC544).
+Viết ngày 2026-12-09, sau khi chốt D136–D141. Nhóm E (TC641–TC647) viết ngày 2026-12-10, sau khi chốt D142–D145, trước khi code; TC648 thêm cùng ngày, sau lần deploy đầu, khi D144, D145 sửa vì DB Heroku không nhận kết nối từ ngoài. TC649 thêm cùng ngày khi chốt D147. Nhóm F (TC650) thêm cùng ngày, khi lượt Chrome của NFR-08 tìm thấy lỗi ô giờ, trước khi sửa code. Mã ca bắt đầu từ TC601, không trùng tuần 3 (TC01–TC93), tuần 4 (TC101–TC185), tuần 5 (TC201–TC264), tuần 6 (TC301–TC361), tuần 7 (TC401–TC445), tuần 8 (TC501–TC544).
 
 Phần tuần 8 còn lại (TC524–TC534: deploy, smoke test, NFR-08) gác lại từ 09/12 (D136). Ngày 10/12 phần deploy làm lại trên Heroku (D142–D145): TC524–TC530 giữ mã ở `docs/tuan_8/kiem_thu/ca_kiem_thu.md`, nội dung sửa theo Heroku; TC531–TC534 (NFR-08) làm theo D146, D147. Ở đây có TC607, TC618 phụ thuộc vào chúng, và nhóm E cho phần code đóng gói của D143, D144.
 
@@ -30,6 +30,7 @@ Khi các nguồn khác nhau, nguồn mới hơn đúng: quyết định tuần 9
 | C. Kiểm thử cuối | TC621–TC624 | 5 | Lệnh |
 | D. Báo cáo | TC631–TC635 | 6, 7 | Lệnh (grep, script) |
 | E. Đóng gói và deploy lên Heroku | TC641–TC649 | 1, 2 | Tự động (TC641–TC644); lệnh |
+| F. Lỗi tìm thấy khi chạy NFR-08 | TC650 | 2 | Thủ công |
 
 ## A. NFR-07, dựng lại từ repo sạch (bước 3; D137, D138)
 
@@ -69,7 +70,7 @@ Chạy trên repo chính `C:\DACN`, sau mọi thay đổi của Bước 3, 4. Gh
 | TC621 | Spec 9 (kiểm thử cuối) | `.\mvnw.cmd test` theo nhóm lớp, ở tiền cảnh (máy dev thiếu RAM); cộng `Tests run` của các nhóm | Tổng bằng 948 cộng số test thêm ở tuần 9 (test của TC641–TC644, D143); `Failures: 0, Errors: 0` ở mọi nhóm | Lệnh |
 | TC622 | Spec 9 | `npm run build`; `npm run lint` | Không lỗi | Lệnh |
 | TC623 | Spec 9; TK 3 | Bộ kiểm thử ràng buộc tuần 2, đúng các lệnh ở `docs/tuan_2/kiem_thu/README.md` | Mọi ca in PASS, số ca bằng `docs/tuan_2/kiem_thu/ket_qua.txt` | Lệnh |
-| TC624 | D136 | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test`; `git diff 76c935f HEAD -- backend/src/main frontend/src` (`76c935f` là commit cuối trước tuần 9) | Lệnh đầu rỗng (không sửa test cũ). Lệnh sau chỉ gồm commit `feat(deploy):` của D143 (`SpaWebConfig`, `SecurityConfig` trong `common/`) và các commit `fix:` nếu có; mỗi commit có ghi ở README kiểm thử. Không có file nào trong `matching/`, `evaluation/`, `db/migration/`, `frontend/src` | Lệnh |
+| TC624 | D136 | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test`; `git diff 76c935f HEAD -- backend/src/main frontend/src` (`76c935f` là commit cuối trước tuần 9) | Lệnh đầu rỗng (không sửa test cũ). Lệnh sau chỉ gồm commit `feat(deploy):` của D143 (`SpaWebConfig`, `SecurityConfig` trong `common/`) và các commit `fix:` nếu có; mỗi commit có ca riêng và ghi ở README kiểm thử. Không có file nào trong `matching/`, `evaluation/`, `db/migration/`; `frontend/src` chỉ đổi trong commit `fix:` của TC650 | Lệnh |
 
 ## D. Báo cáo (bước 6, 7; D141)
 
@@ -99,11 +100,19 @@ TC641–TC644 là test tự động `@SpringBootTest` (lớp `HerokuWebTest` tro
 | TC648 | D143, D145 | Ba lệnh theo cách của D145, mỗi lệnh một dyno tạm: `heroku run:detached --size=basic -a <app>` với `'psql --version'`, `'psql $DATABASE_URL -tAc ''SELECT count(*) FROM skills'''`, `'ls -l /app/demo'`; đọc log từng dyno bằng `heroku logs --dyno <run.N> -a <app>`; sau đó `heroku ps -a <app>` | In bản `psql`; in số kỹ năng (bằng số dòng V2 tạo, cộng kỹ năng admin đã thêm), tức `$DATABASE_URL` được thay; có `du_lieu_demo.sql`. Cả ba dyno kết thúc với `status 0`; `heroku ps` chỉ còn `web.1` | Lệnh |
 | TC649 | D147, D145 | Sau khi xong TC524–TC534 và TC647: `heroku pg:reset DATABASE_URL -a <app> --confirm <app>`; `heroku ps:restart -a <app>`; `heroku logs -n 300 -a <app>`; nạp lại dữ liệu demo theo D145 với cùng mật khẩu riêng; dyno tạm chạy `'psql $DATABASE_URL -tAc ''SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM exchange_requests), (SELECT count(*) FROM reviews)'''`; người dùng đăng nhập An, Claude mở S05 | Log có Flyway chạy V1, V2 và `AdminInitializer` tạo admin, không có R10. Nạp dữ liệu demo có `COMMIT`, thoát với mã 0. Truy vấn in `7|0|0` (6 tài khoản demo và admin, không còn dữ liệu kiểm thử). S05 của An như TC618 | Lệnh; thủ công |
 
+## F. Lỗi tìm thấy khi chạy NFR-08 (bước 2; D136, D147)
+
+Lượt Chrome của TC531 (2026-12-10, Chrome 158, ngôn ngữ trình duyệt `en-US`): ở S07 360 px, ô giờ rộng cố định 8rem (128 px); trình duyệt hiện giờ dạng 12 giờ "09:00 AM" theo ngôn ngữ của trình duyệt (không theo `lang="vi"` của trang), chữ "AM" bị biểu tượng đồng hồ che một phần.
+
+| Mã | Nguồn | Đầu vào | Mong đợi | Loại |
+| --- | --- | --- | --- | --- |
+| TC650 | TC531 (tuần 8), D136 | Sau khi deploy bản sửa: Chrome ngôn ngữ `en-US`, DevTools `Responsive` 360 × 720; người dùng đăng nhập An; mở S07 gửi cho Giang (không có khung trùng), nhập giờ 09:00; đo độ rộng ô ngày và ô giờ; đổi sang 1280 × 720 rồi đo lại | Ở 360 px ô giờ xuống hàng riêng dưới ô ngày và rộng bằng ô ngày; thấy đủ "09:00 AM", biểu tượng đồng hồ không che chữ. Ở 1280 px hai ô cùng một hàng, ô giờ rộng 10rem (160 px). Cả hai độ rộng: không cuộn ngang, Console không lỗi. `npm run build`, `npm run lint` không lỗi | Thủ công (Claude; người dùng đăng nhập) |
+
 ## Truy vết quyết định → ca
 
 | Quyết định | Ca |
 | --- | --- |
-| D136 (phạm vi, gác phần tuần 8, không đổi code) | TC624 |
+| D136 (phạm vi, gác phần tuần 8, không đổi code trừ đóng gói và sửa lỗi) | TC624, TC650 |
 | D137 (dựng ở đâu, lấy mã ở đâu) | TC601, TC606, TC607 |
 | D138 (khi nào NFR-07 đạt, Node.js 24) | TC602–TC605, TC607, TC634 |
 | D139 (dữ liệu demo) | TC611–TC616, TC618, TC635 |
