@@ -7,9 +7,13 @@ import java.time.Duration;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.cloud.CloudPlatform;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -47,7 +51,8 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             ProblemAuthenticationEntryPoint authenticationEntryPoint,
                                             ProblemAccessDeniedHandler accessDeniedHandler,
-                                            UserRepository userRepository) throws Exception {
+                                            UserRepository userRepository,
+                                            Environment environment) throws Exception {
         http
                 // API REST dùng vé JWT trong header, không dùng cookie phiên → không cần CSRF,
                 // không tạo session, không có form đăng nhập hay HTTP Basic.
@@ -66,7 +71,10 @@ public class SecurityConfig {
                         // "/**" khớp cả chính đường dẫn gốc, ví dụ POST /api/requests.
                         .requestMatchers("/api/matches/**", "/api/users/**", "/api/requests/**", "/api/sessions/**")
                                 .hasAuthority(AccountStatusFilter.ACTIVE_STUDENT)
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**").authenticated()
+                        // Ngoài /api chỉ có trang React (file tĩnh và đường dẫn của React Router, D143):
+                        // ai cũng mở được; dữ liệu vẫn chỉ đi qua /api, nơi các luật ở trên đã chặn.
+                        .anyRequest().permitAll())
 
                 // Đọc "Authorization: Bearer <JWT>", kiểm chữ ký và hạn bằng JwtDecoder bên dưới,
                 // rồi biến claim "role" thành quyền ROLE_STUDENT / ROLE_ADMIN.
@@ -86,7 +94,23 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler));
 
+        // Trên Heroku (D143): router giữ chứng chỉ HTTPS rồi chuyển request sang ứng dụng bằng HTTP, kèm header
+        // X-Forwarded-Proto ghi giao thức gốc của trình duyệt, nhưng không tự chuyển http:// sang https://.
+        // Spring Boot nhận ra Heroku qua biến môi trường DYNO. Máy dev, test và bản prod trên laptop không có
+        // biến này nên không chuyển (Caddy trên laptop chạy HTTP và cũng gửi X-Forwarded-Proto: http).
+        if (CloudPlatform.HEROKU.isActive(environment)) {
+            http.redirectToHttps(https -> https.requestMatchers(SecurityConfig::cameOverHttp));
+        }
+
         return http.build();
+    }
+
+    /**
+     * Trình duyệt gọi bằng http:// (router của Heroku ghi "http" vào X-Forwarded-Proto).
+     * Request đến qua https:// có giá trị "https", nên không bao giờ bị chuyển vòng.
+     */
+    private static boolean cameOverHttp(HttpServletRequest request) {
+        return "http".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto"));
     }
 
     /**

@@ -1,0 +1,6 @@
+# Heroku build image từ file này mỗi lần "git push heroku main" (quyết định tuần 9, D143).
+# App phải ở stack "container" (heroku create --stack container). Không có mục "run":
+# Heroku chạy lệnh CMD của image, tức heroku-start.sh (D144).
+build:
+  docker:
+    web: Dockerfile.heroku

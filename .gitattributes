@@ -1,0 +1,3 @@
+# Script chạy trong image Linux (heroku-start.sh của Dockerfile.heroku, quyết định tuần 9, D143): luôn xuống dòng LF,
+# kể cả khi checkout trên Windows, vì sh không chạy được file có CRLF.
+*.sh text eol=lf

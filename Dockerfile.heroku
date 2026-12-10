@@ -1,0 +1,41 @@
+# Image của bản deploy trên Heroku (quyết định tuần 9, D143, D144): một image gồm backend Spring Boot và trang React
+# đã build; Spring trả luôn trang (SpaWebConfig). Heroku build file này mỗi lần "git push heroku main" (heroku.yml).
+#
+# File nằm ở thư mục gốc vì Heroku lấy thư mục chứa Dockerfile làm build context, mà image cần cả frontend/ lẫn
+# backend/. Những gì không cần cho build bị loại ở .dockerignore cùng thư mục.
+# Bản prod trên laptop dùng các file khác: docker-compose.prod.yml, backend/Dockerfile, frontend/Dockerfile (D120).
+# Không dùng "RUN --mount=type=cache" như backend/Dockerfile: chưa chắc máy build của Heroku bật BuildKit.
+
+# ---------- Giai đoạn 1: build trang React ----------
+# Node 24, cùng phiên bản chính với máy dev (D138).
+FROM node:24-alpine AS frontend
+WORKDIR /src
+# Chép package.json và package-lock.json trước, rồi mới chép mã nguồn: sửa mã nguồn mà không đổi thư viện
+# thì Docker dùng lại lớp đã cài, không cài lại.
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# ---------- Giai đoạn 2: build file jar, có trang React bên trong ----------
+FROM eclipse-temurin:21-jdk AS backend
+WORKDIR /src
+COPY backend/ ./
+# SpaWebConfig trả trang từ classpath:/spa/ (D143): chép bản build của React vào đó trước khi đóng jar.
+COPY --from=frontend /src/dist/ src/main/resources/spa/
+# Bỏ qua test: test cần DB skillexchange_test, chạy ở máy dev trước khi deploy (như D120).
+RUN ./mvnw -q -DskipTests package \
+    && cp target/backend-*.jar /app.jar
+
+# ---------- Giai đoạn 3: chạy ----------
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+# Chạy bằng tài khoản thường, không phải root (như backend/Dockerfile).
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+COPY --from=backend /app.jar app.jar
+COPY heroku-start.sh heroku-start.sh
+# Nén phản hồi (gzip) cho HTML, CSS, JavaScript, JSON từ 2 KB: thay "encode" của Caddy ở bản prod trên laptop.
+ENV SERVER_COMPRESSION_ENABLED=true
+USER app
+# heroku-start.sh đổi DATABASE_URL thành cấu hình DB của Spring rồi chạy java ở cổng $PORT (D144).
+CMD ["sh", "/app/heroku-start.sh"]
