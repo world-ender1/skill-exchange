@@ -82,7 +82,7 @@ Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạ
 5. Người dùng đăng nhập Bình (ô S01 360 sáng). Claude: TC526 phía Bình (S08 trước khi chấp nhận không có địa điểm/link; chấp nhận, tính là ô S08 360 sáng; S09); đăng xuất.
 6. Người dùng đăng nhập An khi Claude đã bật chế độ tối (ô S01 360 tối). Claude: S09 360 sáng và tối, TC526 phía An; ảnh S09 360 tối; đăng xuất.
 7. Người dùng đăng nhập admin (không tính ô). Claude: A01–A03 ở 360 sáng và tối; S02 ở 360 sáng và tối sau khi đăng xuất. Người dùng đóng DevTools.
-8. Lượt của người dùng, mỗi lượt Claude chạy lại `du_lieu_nfr08.sql` trước: Firefox 52 ô (TC533), rồi Edge 13 ô (TC532). Thao tác chính theo TC531, dùng dữ liệu của file: S06 mở hồ sơ Bình (2 đánh giá); S07 An gửi cho Bình, Chi, Dũng, Giang, mỗi ô một người; S08 An chấp nhận một trong 4 yêu cầu chờ; S09 mỗi ô bấm nút của một phiên (Bắt đầu, Hoàn thành, Báo cáo, Đánh giá); A02 mở báo cáo của Hà. TC528, TC529, TC534 làm lúc nào cũng được, trước bước 9.
+8. Lượt của người dùng: Firefox 13 ô (TC533) và Edge 13 ô (TC532), cùng ở 360 px chế độ tối; Claude chạy `du_lieu_nfr08.sql` một lần trước cả hai (sửa 2026-12-11: máy chưa có Firefox, người dùng chọn cài Firefox và kiểm 13 ô thay vì 52, D147). Thao tác chính theo TC531; mỗi lượt dùng mục riêng của file. Firefox: S07 An gửi cho Dũng, S08 chấp nhận yêu cầu của Bình, S09 bấm Bắt đầu ở phiên với Dũng. Edge: S07 gửi cho Chi, S08 chấp nhận yêu cầu của Giang, S09 bấm Đánh giá ở phiên với Hà. Cả hai: S06 mở hồ sơ Bình (2 đánh giá); A02 mở báo cáo của Hà. TC528, TC529, TC534 làm lúc nào cũng được, trước bước 9.
 9. Claude: TC647; ghi kết quả (D146); TC649; commit và push.
 
 - **Ca:** TC531–TC534 (tuần 8), TC649.

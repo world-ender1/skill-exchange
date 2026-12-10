@@ -197,7 +197,7 @@ Quy ước chung:
 
 ### Bước 6 – NFR-08 trên URL thật (09/12)
 
-**Trạng thái (2026-12-07):** chưa làm, chờ URL thật của Bước 2. **Gác lại (2026-12-09)** cùng Bước 2 (quyết định tuần 9, D136); phạm vi chốt ở Q3 của `docs/tuan_9/ke_hoach_tuan_9.md` (Bước 2 ở đó). **Chốt 2026-12-10:** tính vào tuần 9 (quyết định tuần 9, D146); phạm vi, người kiểm và dữ liệu theo D147: Chrome (Claude kiểm) và Firefox đủ 52 ô, Edge 13 ô; trước mỗi lượt trình duyệt chạy `kiem_thu/du_lieu_nfr08.sql`; xong thì xóa sạch DB Heroku và nạp lại dữ liệu demo (TC649 của tuần 9).
+**Trạng thái (2026-12-07):** chưa làm, chờ URL thật của Bước 2. **Gác lại (2026-12-09)** cùng Bước 2 (quyết định tuần 9, D136); phạm vi chốt ở Q3 của `docs/tuan_9/ke_hoach_tuan_9.md` (Bước 2 ở đó). **Chốt 2026-12-10:** tính vào tuần 9 (quyết định tuần 9, D146); phạm vi, người kiểm và dữ liệu theo D147: Chrome (Claude kiểm) đủ 52 ô, Firefox và Edge mỗi trình duyệt 13 ô (sửa 2026-12-11; bản đầu: Firefox đủ 52 ô); chạy `kiem_thu/du_lieu_nfr08.sql` trước lượt Chrome và một lần trước hai lượt Firefox, Edge; xong thì xóa sạch DB Heroku và nạp lại dữ liệu demo (TC649 của tuần 9).
 
 - **Kiểm** trên Chrome, Edge, Firefox; ở 1280 px và 360 px; chế độ sáng và tối; đủ 13 màn hình (S01–S10, A01–A03).
 - Ảnh lưu vào `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.

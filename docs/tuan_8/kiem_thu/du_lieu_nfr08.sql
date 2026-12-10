@@ -2,7 +2,8 @@
 -- du_lieu_nfr08.sql – Dữ liệu cho các ô NFR-08 trên bản Heroku
 -- (quyết định tuần 9, D147; ca TC531–TC533 của tuần 8).
 --
--- Chạy trước mỗi lượt trình duyệt (Chrome, Firefox, Edge), sau khi đã
+-- Chạy trước lượt Chrome, và một lần trước hai lượt Firefox, Edge (mỗi
+-- lượt 13 ô, dùng mục riêng; D147 sửa 2026-12-11), sau khi đã
 -- nạp dữ liệu demo (D139). Xong mọi ca trên Heroku thì DB được xóa sạch
 -- và nạp lại dữ liệu demo (TC649), nên dữ liệu ở đây không còn lúc demo.
 --

@@ -782,7 +782,7 @@ Cột "Kiểm thử" trỏ tới nhóm unit test ở spec mục 7.1 (N1–N5) ho
 | NFR-05 Bảo trì | – | Tách lọc cứng và chấm điểm, trọng số tập trung | – | Xem xét code | 4 |
 | NFR-06 Tái lập thực nghiệm | – | Module `evaluation` | – | N4, `tuan_5/kiem_thu` (quyết định tuần 5, D64) | 5 |
 | NFR-07 Khả năng triển khai | `docker-compose.yml`, `docker-compose.prod.yml` | – | – | Dựng lại theo README từ bản clone mới trên GitHub: bản dev ở thư mục mới trên máy dev, bản prod là lần deploy dựng theo cùng hướng dẫn (quyết định tuần 8, D122; tuần 9, D137, D138); `tuan_9/kiem_thu` nhóm A | 8, 9 |
-| NFR-08 Tương thích nền tảng | – | – | Mọi màn hình | Kiểm tay trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối: `tuan_8/kiem_thu` nhóm F (quyết định tuần 8, D128; phạm vi theo quyết định tuần 9, D147: Edge chỉ ở 360 px chế độ tối) | 9 (dời từ tuần 8, D146) |
+| NFR-08 Tương thích nền tảng | – | – | Mọi màn hình | Kiểm tay trên Chrome, Edge, Firefox, ở 1280 px và 360 px, chế độ sáng và tối: `tuan_8/kiem_thu` nhóm F (quyết định tuần 8, D128; phạm vi theo quyết định tuần 9, D147: Firefox và Edge chỉ ở 360 px chế độ tối) | 9 (dời từ tuần 8, D146) |
 | NFR-09 Khả năng sử dụng | – | Trường lý do trong `/matches` | S05 | N1–N3 (TC144 ở `tuan_4/kiem_thu`); kiểm tay S05 ở `tuan_6/kiem_thu` | 4, 6 |
 
 ## 8. Giả định thiết kế (đã chốt hết)
