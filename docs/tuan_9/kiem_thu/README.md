@@ -55,6 +55,8 @@ File kiểm: `docs/tuan_9/Noi_dung_bao_cao_rut_gon.md` sau khi sửa 1.3, 3.3, 7
 **Chạy lại 2026-12-11** sau phần 2a (5.4, Bảng 5.5, Phụ lục viết lại cho Heroku): TC631 0 dòng. TC632, TC633: xem đoạn "Chốt TC632, TC633" bên dưới. TC634: 25 dòng lệnh trong các khối của Phụ lục; 5 lệnh của khối triển khai Heroku mới đều có nguyên văn trong README. Các dòng không có trong README vẫn là những dòng ghi ở đoạn dưới. Phần thân không có mã D, R.
 
 **Chốt TC632, TC633 (2026-12-11, người dùng chọn đúng gợi ý).** TC632 sửa mẫu: bỏ qua các dòng có "chưa làm tròn". TC633 thêm loại ngoại lệ thứ ba: ví dụ tính tay mà câu chứa nó ghi mã ca kiểm thử. Chạy lại trên bản sau phần 2a:
+
+**Chạy lại 2026-12-11 sau phần 2b** (TÓM TẮT, Bảng 5.3, 6.1, 6.2, Bảng 6.1, 6.2, Hình 6.1, 7.1, 7.2): TC631 0 dòng; TC632 0 dòng; phần thân không có mã D, R; TC633 334 số, 333 có nguyên văn trong `ket_qua.md`, số còn lại là 0.964 của TC224 (ngoại lệ đã chốt), **đạt**. Phụ lục không đổi nên TC634 giữ kết quả trên. Số mới ở 6.2 (1.87 s, 355 kB, 170 kB) lấy từ TC534 trong README kiểm thử tuần 8, không thuộc các mục TC633 quét.
 - TC632: 0 dòng. **Đạt.**
 - TC633: 334 số; 333 có nguyên văn trong `ket_qua.md`; số còn lại là 0.964 ("NDCG@5 ≈ 0.964 (TC224)", 7.1), thuộc ngoại lệ mới. **Đạt.**
 

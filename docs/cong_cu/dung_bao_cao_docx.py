@@ -60,6 +60,7 @@ ANH_RONG = {
     "h5_18_a02.png": 5.51,
     "h5_19_a03_360.png": 5.12,
     "h6_6_test_tuan_7.png": 6.30,
+    "h6_7_test_tuan_9.png": 6.30,
 }
 ANH_MAC_DINH = 5.5
 

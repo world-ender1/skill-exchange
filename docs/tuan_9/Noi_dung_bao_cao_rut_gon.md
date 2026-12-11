@@ -12,6 +12,8 @@
 
 **Cập nhật sau tuần 9 (11/12/2026, phần 2a):** bản triển khai đã chạy trên Heroku (quyết định tuần 9, D142–D145), nên sửa các chỗ tả nơi chạy. Bảng 5.1, dòng đóng gói: Heroku, bản trên máy là bản chạy thử. Câu dẫn của Bảng 5.2: thêm file đóng gói cho Heroku. 5.4: viết lại cho Heroku; bản Docker Compose trên máy thành bản chạy thử và dự phòng. Bảng 5.5: thêm `DATABASE_URL`, `PORT`, ghi biến nào chỉ dùng cho bản trên máy. Phụ lục: thêm khối lệnh triển khai lên Heroku (nguyên văn README); đổi "bản thật" thành "bản đóng gói trên máy"; câu nạp dữ liệu demo trên Heroku. Chưa sửa 6.1–6.2, 7.1, 7.2, Bảng 5.3: chờ xong smoke test và NFR-08 (phần 2b).
 
+**Cập nhật sau tuần 9 (11/12/2026, phần 2b):** TÓM TẮT (953 test, đã triển khai lên Heroku). Bảng 5.3: dòng tuần 9. 6.1: thêm mức kiểm bản triển khai và dựng lại từ mã nguồn; công cụ. 6.2: số test 953/953 (61 lớp, một lệnh, trên bản lấy mới từ GitHub); Bảng 6.1 thêm dòng tuần 9; đoạn kết quả bản triển khai (smoke test, NFR-08 trên Chrome, tải trang đầu) và dựng lại (NFR-07), dữ liệu demo; Bảng 6.2 thêm TC605, TC531; ba phát hiện mới; Hình 6.1 thay bằng lần chạy 953 test (`h6_7_test_tuan_9.png`, vẽ lại từ log). 7.1: mục tiêu 1 và 5. 7.2: NFR-07 kiểm qua API; giao diện kiểm bằng chế độ thiết bị; tải trang đầu đo từ một máy; Heroku một dyno; thư vào Spam. Số lấy từ `docs/tuan_8/kiem_thu/README.md` (mục Heroku) và `docs/tuan_9/kiem_thu/README.md`. **Còn thêm khi có kết quả:** Edge, Firefox (6.1, 6.2, hạn chế 39 ô mỗi trình duyệt ở 7.2 theo D147); kiểm thử cuối (lược đồ 94 ca, số test nếu đổi); commit cuối của dòng tuần 9 ở Bảng 5.3 (phải push trước khi nộp).
+
 ## Cách rút gọn, rút ra từ báo cáo mẫu
 
 1. **Viết theo chủ đề, không theo tuần.** Báo cáo mẫu tả một sản phẩm đã xong, không có câu "tuần này thêm…". Bản cũ cộng dồn theo tuần: 5.1 có bốn câu "Tuần 4/5/6/7 không thêm thư viện", 6.1 và 6.2 lặp năm khối "Kiểm thử tuần N" (bảng ca tiêu biểu, bảng làm hỏng code, phát hiện, ảnh chạy test). Bản mới gom kiểm thử theo loại (như mẫu chia luồng dữ liệu / API / giao diện), mỗi loại một lần. Riêng Bảng 5.3 (commit theo tuần) giữ vì giảng viên yêu cầu.
@@ -80,7 +82,7 @@ Sinh viên muốn học kỹ năng từ bạn bè thường tìm người qua b�
 
 Đề tài xây dựng Skill Exchange, ứng dụng web cho sinh viên đã xác thực email trường. Hệ thống lọc cứng các ứng viên vi phạm điều kiện bắt buộc, rồi xếp hạng bằng hàm điểm theo kỹ năng, trình độ, lịch rảnh, hình thức học và uy tín; trao đổi hai chiều xếp riêng theo trung bình nhân điểm hai phía. Sau khi ghép, hai bên trao đổi qua yêu cầu, phiên và đánh giá; liên hệ chỉ mở khi yêu cầu được chấp nhận.
 
-Hệ thống có đủ chức năng mức Bắt buộc trên 13 màn hình và 948 test tự động ở backend, kể cả quét phân quyền 45 API với 6 loại người gọi. Trên dữ liệu giả lập 50–1.000 người dùng, chỉ xếp theo kỹ năng đã cách xa xếp ngẫu nhiên (NDCG@5 0.5858 so với 0.4776 ở N = 500); phương án đầy đủ chỉ hơn thêm 0.0152 (p = 0.0339 sau hiệu chỉnh Holm). Tạo Top-5 trên 1.000 hồ sơ có p95 43.133 ms qua HTTP.
+Hệ thống có đủ chức năng mức Bắt buộc trên 13 màn hình, đã triển khai lên Heroku, và có 953 test tự động ở backend, kể cả quét phân quyền 45 API với 6 loại người gọi. Trên dữ liệu giả lập 50–1.000 người dùng, chỉ xếp theo kỹ năng đã cách xa xếp ngẫu nhiên (NDCG@5 0.5858 so với 0.4776 ở N = 500); phương án đầy đủ chỉ hơn thêm 0.0152 (p = 0.0339 sau hiệu chỉnh Holm). Tạo Top-5 trên 1.000 hồ sơ có p95 43.133 ms qua HTTP.
 
 Nhãn đánh giá do người thiết kế dựng từ chính các tiêu chí của hàm điểm và chỉ xét lợi ích người học, nên các số trên chỉ cho thấy thuật toán khớp quy tắc đó, chưa chứng minh chất lượng gợi ý ngoài đời hay lợi ích hai chiều. Công thức điểm lịch rảnh ảnh hưởng tới sự công bằng giữa người khai nhiều và người khai ít khung giờ.
 
@@ -647,6 +649,7 @@ Mỗi package backend chia tầng Controller → Service → Repository → Enti
 | 6 | Giao diện Tailwind CSS + shadcn/ui; yêu cầu trao đổi, phiên, báo cáo sự cố (S07–S09) | https://github.com/world-ender1/skill-exchange/compare/baa1831...afe2f99 |
 | 7 | Đánh giá sau phiên; quản trị viên xử lý báo cáo sự cố, khóa / mở khóa tài khoản; giao diện S06, S09, A02, A03 | https://github.com/world-ender1/skill-exchange/compare/955e9f1...872ea75 |
 | 8 | Kiểm thử phân quyền, riêng tư và kịch bản xuyên chức năng; đo NFR-03 qua HTTP; đóng gói Docker; sửa giao diện | https://github.com/world-ender1/skill-exchange/compare/09913ee...f890a35 |
+| 9 | Dựng lại hệ thống từ mã nguồn; dữ liệu và kịch bản demo; đóng gói và triển khai lên Heroku; kiểm thử trên bản triển khai; sửa giao diện | https://github.com/world-ender1/skill-exchange/compare/76c935f...ab53769 |
 
 Phiên bản code dùng để chạy thực nghiệm được gắn tag v1.0-thuc-nghiem: https://github.com/world-ender1/skill-exchange/tree/v1.0-thuc-nghiem
 
@@ -795,12 +798,14 @@ Kiểm thử làm cùng lúc với từng phần, không dồn về cuối. Trư
 - **Kiểm tra chất lượng bộ test:** cố ý làm hỏng code (đột biến) rồi xác nhận có test đỏ; mỗi lượt có một lần đối chứng không sửa gì phải ra 0 test đỏ. Thêm hai lượt đối chiếu: code với từng quyết định triển khai, và mọi số trong file tổng hợp kết quả thực nghiệm với dữ liệu thô bằng script.
 - **Phân quyền, riêng tư và tích hợp toàn hệ thống:** một test gọi mọi API (45) với 6 loại người gọi (khách, chưa xác thực email, bị khóa, chủ sở hữu, sinh viên khác, quản trị viên) và so mã trả về với bảng phân quyền theo từng API, lập từ ma trận ở Bảng 3.7. Test này còn đọc danh sách API của chính ứng dụng, nên một API mới mà quên khai quyền sẽ làm test đỏ. Một test khác đọc mọi API dưới góc nhìn của từng người, tìm số điện thoại, liên hệ và địa điểm/link của người khác trong phản hồi. Bốn kịch bản đi qua nhiều chức năng liền nhau, từ đăng ký tới đánh giá, khóa tài khoản và chốt phiên.
 - **Hiệu năng qua HTTP:** đo API gợi ý với 1.000 hồ sơ trong CSDL (NFR-03, mục 6.3).
+- **Bản triển khai:** sau lần triển khai đầu lên Heroku, kiểm nhanh trên địa chỉ thật: đăng ký bằng email trường thật và bấm link trong thư; dữ liệu còn sau khi tải lại trang; luồng hai tài khoản từ yêu cầu tới phiên; các trang quản trị; chứng chỉ HTTPS và chuyển hướng từ http; CSDL không nhận kết nối từ ngoài; so sánh tên kỹ năng không phân biệt hoa thường với chữ có dấu. Giao diện (NFR-08) kiểm 13 màn hình ở hai độ rộng 360 px và 1280 px, chế độ sáng và tối, bằng chế độ thiết bị của công cụ phát triển trong trình duyệt. Mỗi ô phải không có lỗi ở Console, không cuộn ngang, đọc được và làm được thao tác chính. Đo thêm thời gian tải trang đầu và việc nén file.
+- **Dựng lại từ mã nguồn (NFR-07):** lấy mã mới từ GitHub vào một thư mục trống, chạy đúng từng lệnh ở Phụ lục cho tới khi đăng ký, nhận gợi ý và chạy hết bộ test; lần triển khai đầu lên Heroku cũng làm từ một bản lấy mới như vậy. Dữ liệu demo được kiểm trên một CSDL tạm: nạp, nạp lại, nạp một bản cố ý sai, rồi so gợi ý của tài khoản demo với điểm tính trước.
 
-**Công cụ:** JUnit Jupiter và bộ Spring Boot Test khai báo trong file cấu hình Maven (MockMvc, Spring Security Test); script SQL chạy bằng công cụ dòng lệnh của PostgreSQL; Node 24 cho luật hiển thị của giao diện.
+**Công cụ:** JUnit Jupiter và bộ Spring Boot Test khai báo trong file cấu hình Maven (MockMvc, Spring Security Test); script SQL chạy bằng công cụ dòng lệnh của PostgreSQL; Node 24 cho luật hiển thị của giao diện; công cụ dòng lệnh của Heroku, curl và openssl cho bản triển khai.
 
 ## 6.2. Kết quả kiểm thử
 
-Kiểm thử lược đồ CSDL đạt **94/94 ca** (lần chạy gần nhất ngày 27/11/2026; lược đồ không đổi từ đó). Backend đạt **948/948 test** (59 lớp test, chạy ngày 07/12/2026). Bảng 6.1 tổng hợp theo từng phần của hệ thống; danh sách đầy đủ các ca và bảng làm hỏng code nằm trong thư mục kiểm thử của từng tuần trong kho mã. Mọi ca tự động đều có test tương ứng; các ca thủ công đã chạy đều đạt, một số ca đạt sau khi sửa lỗi giao diện tìm ra trong lúc kiểm.
+Kiểm thử lược đồ CSDL đạt **94/94 ca** (lần chạy gần nhất ngày 27/11/2026; lược đồ không đổi từ đó). Backend đạt **953/953 test** (61 lớp test, chạy bằng một lệnh ngày 11/12/2026, trên bản mã lấy mới từ GitHub khi kiểm khả năng dựng lại). Bảng 6.1 tổng hợp theo từng phần của hệ thống; danh sách đầy đủ các ca và bảng làm hỏng code nằm trong thư mục kiểm thử của từng tuần trong kho mã. Mọi ca tự động đều có test tương ứng; các ca thủ công đã chạy đều đạt, một số ca đạt sau khi sửa lỗi giao diện tìm ra trong lúc kiểm.
 
 *Bảng 6.1: Tổng hợp kiểm thử theo phần*
 
@@ -813,9 +818,16 @@ Kiểm thử lược đồ CSDL đạt **94/94 ca** (lần chạy gần nhất n
 | Đánh giá, xử lý báo cáo sự cố, khóa tài khoản | 45 (38 tích hợp, 7 thủ công) | 54 (50 tích hợp, 4 kiểm ánh xạ Entity với bảng) | 23 backend, 15 frontend |
 | Phân quyền, riêng tư, kịch bản xuyên chức năng, hiệu năng, cấu hình | 44 (19 tích hợp, 25 thủ công hoặc chạy bằng lệnh) | 391 (368 lượt quét phân quyền, 4 riêng tư, 4 kịch bản, 13 công cụ đo, 2 cấu hình) | 9 |
 | Lượt thực nghiệm bổ sung | – | 6 | – |
-| **Tổng** | **394** | **948** | **151** |
+| Dựng lại từ mã nguồn, dữ liệu demo, triển khai lên Heroku | 34 (4 tự động, 30 thủ công hoặc chạy bằng lệnh) | 5 (trả trang React từ backend, chuyển http sang https) | – |
+| **Tổng** | **428** | **953** | **151** |
 
-Ngoài ra, luật hiển thị của giao diện có 33 ca kiểm bằng Node cho phần yêu cầu và phiên, 38 ca cho phần đánh giá và quản trị. Bảng 6.2 trích một số ca tiêu biểu.
+Ngoài ra, luật hiển thị của giao diện có 33 ca kiểm bằng Node cho phần yêu cầu và phiên, 38 ca cho phần đánh giá và quản trị.
+
+Trên bản triển khai, các ca kiểm nhanh đều đạt. Thư xác thực tới hộp thư trường sau khoảng 1 phút nhưng nằm trong mục Spam. Chứng chỉ HTTPS hợp lệ, request http được chuyển sang https; CSDL không nhận kết nối từ mạng của máy phát triển. Thêm "TIẾNG ANH" khi đã có "Tiếng Anh" bị báo trùng, tức CSDL trên Heroku đổi chữ hoa sang chữ thường đúng với chữ có dấu. Trên Chrome, cả 52 ô (13 màn hình × 2 độ rộng × 2 chế độ) đạt, sau khi sửa một lỗi ở ô nhập giờ. Trang đăng nhập tải lần đầu, không dùng bộ nhớ đệm, mất trung vị 1.87 s cho 355 kB qua mạng; file JavaScript được nén gzip từ 564 kB còn 170 kB khi tải.
+
+Dựng lại từ mã lấy mới từ GitHub, làm đúng Phụ lục, không có bước nào phải làm khác hướng dẫn. Hệ thống chạy với file cấu hình mẫu giữ nguyên. Hai tài khoản mới đăng ký, xác thực qua thư và thấy nhau trong gợi ý hai chiều; quản trị viên mở được danh mục 26 kỹ năng (hai bước này kiểm qua API). Cả bộ 953 test chạy một lần đều đạt, build và lint frontend không lỗi. Lần triển khai đầu lên Heroku, cũng từ một bản lấy mới, chỉ lệch tên app vì tên định dùng đã có người đăng ký; hướng dẫn đã sửa theo tên thật. Dữ liệu demo nạp đúng số dòng; nạp lại bị chặn vì trùng email; một bản cố ý sai một tên kỹ năng bị bước đếm lại cuối file hủy cả lần nạp. Gợi ý của tài khoản demo khớp điểm tính trước, ở cả CSDL tạm và bản trên Heroku: hai chiều 0.75 và 0.552 (qua kỹ năng liên quan), một chiều 0.625.
+
+Bảng 6.2 trích một số ca tiêu biểu.
 
 *Bảng 6.2: Một số ca kiểm thử tiêu biểu*
 
@@ -830,6 +842,8 @@ Ngoài ra, luật hiển thị của giao diện có 33 ca kiểm bằng Node ch
 | TC505 | NFR-01 | 14 API quản trị, mỗi API gọi bằng 6 loại người gọi | Khách 401; bốn loại sinh viên 403; quản trị viên nhận đúng mã của API; danh mục kỹ năng không đổi | Đạt |
 | TC521 | NFR-03 | GET /api/matches qua HTTP, 1.000 hồ sơ trong CSDL, mỗi người một lần | p95 ≤ 2 giây | Đạt: p95 43.133 ms |
 | TC308 | NFR-08 | 12 màn hình ở 360 px, tên 100 ký tự không có dấu cách | Không cuộn ngang | Đạt sau khi sửa (lần đầu S10 rộng 1146 px) |
+| TC531 | NFR-08 | 13 màn hình × 360 / 1280 px × sáng / tối trên bản Heroku, Chrome | Không lỗi Console, không cuộn ngang, đọc được, làm được thao tác chính | Đạt sau khi sửa (lần đầu ô giờ ở 360 px bị biểu tượng che chữ) |
+| TC605 | NFR-07 | Mã lấy mới từ GitHub; chạy đúng các lệnh kiểm thử ở Phụ lục | Toàn bộ test đạt bằng một lệnh; build, lint không lỗi | Đạt: 953/953 |
 
 Để chắc bộ test bắt được lỗi thật, các quy tắc quan trọng được làm hỏng tạm thời rồi chạy lại test; Bảng 6.3 trích các lần đáng chú ý.
 
@@ -855,14 +869,16 @@ Các phát hiện đáng chú ý:
 - **"Test xanh" chưa đủ.** Điều kiện "link chưa dùng" không kiểm được qua API vì sau lần bấm đầu tài khoản đã kích hoạt và bị chặn ở lớp thứ hai. Bộ gán nhãn có 16 test vẫn để lọt một bản sai, vì không test nào có hai kỹ năng trùng chính xác, một đạt một không. Mỗi chỗ đã thêm test, và bảng làm hỏng code phải chạy lại mỗi khi bộ test thay đổi.
 - **Chạy chồng tìm ra lỗ hổng mà quy tắc trên giấy không chặn.** "An gửi báo cáo đúng lúc Bình xác nhận hoàn thành" cho cả hai cùng thành công, nên phiên đã hoàn thành mà báo cáo vẫn mở; đã sửa bằng cách cho lệnh gửi báo cáo tăng version của phiên (mục 4.5). Lệnh khóa và lệnh lưu hồ sơ đổi hai cột khác nhau nhưng vẫn ghi đè nhau, vì công cụ ánh xạ CSDL mặc định ghi lại mọi cột (TC438 đỏ trước khi sửa).
 - **Thư viện tự sửa dữ liệu sai mà không báo.** Ô số nguyên nhận 4.5 thành 4 sao; trọng số NaN lọt qua điều kiện "nhỏ hơn 0 hoặc lớn hơn 1" vì mọi phép so sánh với NaN đều sai. Cả hai đã có test ghim lại.
-- **Đo thật trên trình duyệt tìm ra lỗi mà test backend không thấy:** tương phản nhãn trạng thái chỉ 3.82–4.37:1 vì chữ màu nằm trên nền nhạt cùng màu; màn hình tìm kiếm ở 360 px bị kéo rộng tới 1146 px; ô nhập nhiều dòng làm hộp thoại tràn màn hình. Ngược lại, review đọc code tìm ra việc mất tiêu đề cấp 1, cấp 2, điều không nhìn thấy trên màn hình. Kiểm tay còn tìm ra: ở hộp yêu cầu, mỗi lần đổi tab ghi hai mục vào lịch sử trình duyệt vì component tab gọi hàm đổi tab hai lần; chọn kỹ năng tên dài làm vỡ form tìm kiếm vì cột lưới không hẹp hơn nội dung dài nhất. Tất cả đã sửa và kiểm lại.
+- **Đo thật trên trình duyệt tìm ra lỗi mà test backend không thấy:** tương phản nhãn trạng thái chỉ 3.82–4.37:1 vì chữ màu nằm trên nền nhạt cùng màu; màn hình tìm kiếm ở 360 px bị kéo rộng tới 1146 px; ô nhập nhiều dòng làm hộp thoại tràn màn hình. Ngược lại, review đọc code tìm ra việc mất tiêu đề cấp 1, cấp 2, điều không nhìn thấy trên màn hình. Kiểm tay còn tìm ra: ở hộp yêu cầu, mỗi lần đổi tab ghi hai mục vào lịch sử trình duyệt vì component tab gọi hàm đổi tab hai lần; chọn kỹ năng tên dài làm vỡ form tìm kiếm vì cột lưới không hẹp hơn nội dung dài nhất. Trên bản triển khai, ô nhập giờ ở 360 px chỉ rộng 128 px; trình duyệt để ngôn ngữ tiếng Anh hiện giờ dạng 12 giờ ("09:00 AM") và biểu tượng đồng hồ che một phần chữ; ở màn hẹp ô giờ nay xuống hàng riêng. Tất cả đã sửa và kiểm lại.
+- **Test quét phân quyền bắt được một API thật bị quên khai.** Khi cho backend trả trang React, bản đầu phục vụ đường dẫn "/" bằng một API GET mới; test so danh sách API của ứng dụng với bảng phân quyền đỏ ngay. Đường dẫn này đã chuyển sang cùng cơ chế trả file tĩnh, không thêm API, không sửa bảng hay test.
+- **Hướng dẫn cài đặt cũng cần kiểm.** Đọc đối chiếu Phụ lục với hướng dẫn trong kho mã tìm ra lệnh `cd frontend` chạy ngay sau `cd backend` sẽ tìm sai thư mục: từng lệnh đúng khi chạy riêng, sai khi chạy liền nhau. Lệnh đã sửa trước lần dựng lại từ mã sạch, và lần dựng đó không gặp chỗ lệch nào khác.
 - **Lỗi riêng tư không thấy qua phản hồi API.** Hàng đợi báo cáo sự cố trả đúng các trường, nhưng câu SQL vẫn đọc số điện thoại, liên hệ và địa điểm/link của hai người. Test trên phản hồi không bắt được; phải bật log SQL để so trước và sau khi sửa (TC512).
 - **Dữ liệu mẫu của test lệch thực tế.** Kịch bản khóa rồi mở khóa đỏ ở lần chạy đầu: mở khóa đưa tài khoản về Chưa xác thực. Code đúng; dữ liệu mẫu tạo tài khoản đang hoạt động mà không ghi thời điểm xác thực email. Kịch bản tự ghi thời điểm này, không sửa dữ liệu mẫu dùng chung.
 - **Số trong báo cáo khớp dữ liệu thô:** script tính lại 476/476 ô của 7 bảng trong file tổng hợp kết quả thực nghiệm đều khớp.
 
-Hình 6.1 là kết quả chạy toàn bộ kiểm thử backend ngày 28/11/2026, trước khi thêm các test toàn hệ thống: 52 lớp test, 557 test đều đạt. Lần chạy 948 test ngày 07/12/2026 chia thành 5 nhóm lớp vì máy phát triển thiếu RAM, nên không có một log chung để vẽ lại. Ảnh vẽ lại từ log của lần chạy đó, giữ nguyên chữ, chỉ trích dòng kết quả của từng lớp và phần tổng kết; 5 lớp tô vàng là test của phần đánh giá, xử lý báo cáo và khóa tài khoản.
+Hình 6.1 là kết quả chạy toàn bộ kiểm thử backend ngày 11/12/2026, trên bản mã lấy mới từ GitHub khi kiểm khả năng dựng lại: 61 lớp test, 953 test đều đạt trong một lần chạy (5 phút 41 giây). Ảnh vẽ lại từ log của lần chạy đó, giữ nguyên chữ, chỉ trích dòng kết quả của từng lớp và phần tổng kết; 2 lớp tô vàng là test của phần đóng gói cho Heroku.
 
-![](../hinh/h6_6_test_tuan_7.png)
+![](../hinh/h6_7_test_tuan_9.png)
 
 *Hình 6.1: Kết quả chạy kiểm thử backend (trích phần kết quả của lệnh mvnw test)*
 
@@ -1016,11 +1032,11 @@ Bảng 7.1 đối chiếu kết quả với năm mục tiêu ở mục 1.2, theo
 
 | Mục tiêu | Mức | Căn cứ |
 | --- | --- | --- |
-| 1. Ứng dụng web cho trọn luồng | Đạt | Đủ các chức năng mức Bắt buộc trên 13 màn hình (Bảng 3.1). Một kịch bản tự động đi trọn luồng từ đăng ký, xác thực email tới gợi ý, yêu cầu, phiên và hai bên đánh giá nhau (TC513). Hai kịch bản khác đi qua báo cáo sự cố, quản trị viên chốt phiên, và quản trị viên ẩn một kỹ năng đang có người dùng (TC515, TC516). |
+| 1. Ứng dụng web cho trọn luồng | Đạt | Đủ các chức năng mức Bắt buộc trên 13 màn hình (Bảng 3.1). Một kịch bản tự động đi trọn luồng từ đăng ký, xác thực email tới gợi ý, yêu cầu, phiên và hai bên đánh giá nhau (TC513). Hai kịch bản khác đi qua báo cáo sự cố, quản trị viên chốt phiên, và quản trị viên ẩn một kỹ năng đang có người dùng (TC515, TC516). Bản triển khai chạy trên Heroku qua HTTPS: thư xác thực tới hộp thư trường thật, luồng hai tài khoản và các trang quản trị chạy đúng, 13 màn hình hiển thị đúng ở 360 px và 1280 px. Hệ thống dựng lại được từ mã lấy mới từ GitHub theo đúng Phụ lục (mục 6.2). |
 | 2. Thuật toán gợi ý Top-k hai giai đoạn | Đạt | Kiểm thuộc tính trên 50 hồ sơ ngẫu nhiên: không ứng viên vi phạm lọc cứng nào lọt vào Top-k, mọi điểm thuộc [0, 1], không có NaN (TC141). Hai chiều và một chiều xếp riêng; S05 hiển thị loại đề xuất và lý do do API trả về (mục 5.3). |
 | 3. Đánh giá bằng thực nghiệm | Đạt | Đủ 4 quy mô, 3 seed báo cáo và 2 seed chọn cấu hình; 4 bộ trọng số, 3 công thức ScheduleFit, 3 mức nhiễu; bỏ từng thành phần kèm khoảng tin cậy và p-value (mục 6.3). Top-5 trên 1.000 hồ sơ: trung bình 1.258 ms trong bộ nhớ, p95 43.133 ms qua HTTP. Về nội dung, P chỉ hơn B1 một khoảng nhỏ về thứ tự; phần hơn này chủ yếu do nhãn dựng từ cùng tiêu chí với P, và nhãn không đo lợi ích hai chiều (mục 7.2). |
 | 4. Phân quyền và quyền riêng tư ở backend | Đạt | Quét 45 API với 6 loại người gọi: cả 368 lượt đúng bảng phân quyền, lệnh ghi bị chặn không làm đổi dữ liệu. Quét riêng tư không thấy số điện thoại, liên hệ hay địa điểm/link ở API nào ngoài chi tiết phiên và chi tiết báo cáo sự cố, kể cả khi yêu cầu còn đang chờ. Lỗi hàng đợi báo cáo đọc thừa dữ liệu riêng tư trong câu SQL đã sửa (mục 6.2). |
-| 5. Kiểm thử tự động | Đạt | 948/948 test backend đạt, có unit test cho từng nhóm quy tắc trong tiêu chí. Code khớp hai ví dụ tính tay: D = 0.94 (TC135) và NDCG@5 ≈ 0.964 (TC224). 151 lần cố ý làm hỏng code để kiểm bộ test (Bảng 6.1). |
+| 5. Kiểm thử tự động | Đạt | 953/953 test backend đạt trong một lần chạy trên mã lấy mới từ GitHub, có unit test cho từng nhóm quy tắc trong tiêu chí. Code khớp hai ví dụ tính tay: D = 0.94 (TC135) và NDCG@5 ≈ 0.964 (TC224). 151 lần cố ý làm hỏng code để kiểm bộ test (Bảng 6.1). |
 
 ## 7.2. Hạn chế
 
@@ -1030,12 +1046,12 @@ Bảng 7.1 đối chiếu kết quả với năm mục tiêu ở mục 1.2, theo
 - **Thực nghiệm không đo lợi ích hai chiều**, điểm cốt lõi của đề tài. Nhãn chỉ xét người học có học được từ ứng viên không, không xét chiều ngược lại, nên không đánh giá được MutualScore hay việc đặt nhóm hai chiều lên trước. Số liệu của nhóm hai chiều (Bảng 6.9) chỉ cho biết thứ tự trong tab hai chiều hợp với lợi ích của người học tới đâu, và mới đo ở N = 500. Phần hai chiều mới được kiểm là phân loại và xếp đúng định nghĩa, bằng unit test.
 - Chỉ có 3 seed báo cáo, người dùng trong cùng một bộ dữ liệu không hoàn toàn độc lập; hai mức nhiễu khác mặc định chưa có kiểm định; các phép của lượt bổ sung là kết quả thăm dò. Phần hơn của P so với B1 trên NDCG@5 ở N = 500 có ý nghĩa sau hiệu chỉnh trong 8 phép đặt trước (p = 0.0339) nhưng không còn khi tính chung với 38 phép thăm dò (p = 0.0904).
 - Reputation không đánh giá được vì mọi người giả lập bằng 0.5.
-- NFR-03 đo trên máy phát triển: một seed, đơn luồng, backend và CSDL cùng máy, không có lịch sử phiên và đánh giá; chưa đo nhiều người dùng gọi cùng lúc.
+- NFR-03 đo trên máy phát triển: một seed, đơn luồng, backend và CSDL cùng máy, không có lịch sử phiên và đánh giá; chưa đo nhiều người dùng gọi cùng lúc, kể cả trên bản Heroku.
 
 **Tài khoản và bảo mật.**
 
 - Đăng ký lại một email chưa xác thực ghi đè mật khẩu: ai đăng ký sau cùng trước khi link được bấm thì mật khẩu của người đó có hiệu lực. Đăng ký bằng email đã kích hoạt bị báo trùng (409), nên người ngoài biết được email đó đã đăng ký.
-- Thư xác thực gửi qua Gmail có thể rơi vào mục Spam của hộp thư trường; thông báo sau khi đăng ký chưa nhắc xem mục này.
+- Thư xác thực gửi qua Gmail rơi vào mục Spam của hộp thư trường, ở cả bản đóng gói trên máy và bản trên Heroku; thông báo sau khi đăng ký chưa nhắc xem mục này.
 - JWT chưa có refresh token và chưa thu hồi được từng token; token lưu trong bộ nhớ cục bộ của trình duyệt nên có rủi ro nếu trang bị XSS.
 - Khóa tài khoản không lưu lý do, không báo cho người bị khóa; danh sách tài khoản tối đa 50 dòng, không phân trang.
 
@@ -1049,7 +1065,9 @@ Bảng 7.1 đối chiếu kết quả với năm mục tiêu ở mục 1.2, theo
 **Kỹ thuật và giao diện.**
 
 - Frontend chưa có test tự động; giao diện chưa thử với trình đọc màn hình thật. Gói JavaScript 564 kB (172 kB khi nén), vượt ngưỡng cảnh báo 500 kB của Vite.
-- Khả năng dựng lại bản phát triển (Bảng 3.2) kiểm trên chính máy phát triển, trong thư mục và CSDL riêng. Java 21, Node.js 24, bộ nhớ đệm thư viện Maven và các image Docker đã có sẵn, nên cách kiểm này không phát hiện được lỗi chỉ gặp ở lần cài đặt đầu tiên và không đo được thời gian cài từ đầu. Chỉ chạy các lệnh PowerShell; các lệnh cho macOS / Linux trong hướng dẫn không được chạy thử.
+- Khả năng dựng lại bản phát triển (Bảng 3.2) kiểm trên chính máy phát triển, trong thư mục và CSDL riêng. Java 21, Node.js 24, bộ nhớ đệm thư viện Maven và các image Docker đã có sẵn, nên cách kiểm này không phát hiện được lỗi chỉ gặp ở lần cài đặt đầu tiên và không đo được thời gian cài từ đầu. Chỉ chạy các lệnh PowerShell; các lệnh cho macOS / Linux trong hướng dẫn không được chạy thử. Bước đăng ký, nhận gợi ý và mở danh mục kỹ năng của lần dựng lại được kiểm qua API, không mở trên trình duyệt; giao diện của các màn hình này được kiểm trên bản Heroku.
+- Giao diện ở 360 px kiểm bằng chế độ thiết bị của công cụ phát triển trên máy tính, chưa thử trên điện thoại thật. Thời gian tải trang đầu đo ba lần từ một máy, một mạng, không giả lập mạng chậm.
+- Bản triển khai chạy một dyno 512 MB, không tự mở rộng khi đông người dùng. CSDL trên Heroku chỉ nhận kết nối từ bên trong Heroku, nên nạp hay sửa dữ liệu phải chạy qua một dyno tạm.
 - Lượt đối chiếu code với tài liệu cho phần đánh giá, xử lý báo cáo, khóa tài khoản, kiểm thử toàn hệ thống và đóng gói do chính người làm thực hiện, chưa có review độc lập như các phần trước.
 
 ## 7.3. Hướng phát triển
