@@ -79,8 +79,8 @@ Chạy trên repo chính `C:\DACN`, sau mọi thay đổi của Bước 3, 4. Gh
 | Mã | Nguồn | Đầu vào | Mong đợi | Loại |
 | --- | --- | --- | --- | --- |
 | TC631 | Phụ lục báo cáo tổng | Tìm chuỗi `Cần bổ sung` trong phần thân | Không có dòng nào | Lệnh |
-| TC632 | D141 | Tìm `chưa làm`, `chưa deploy`, `chưa triển khai` (không phân biệt hoa thường) trong phần thân | Không có dòng nào | Lệnh |
-| TC633 | Spec 9 (tổng hợp kết quả thực nghiệm), D72 | Script ở thư mục tạm: lấy mọi số có từ 3 chữ số thập phân trở lên trong TÓM TẮT, 1.2, 6.3, 6.4, 7.1; tìm từng số trong `docs/ket_qua.md` | Mọi số có trong `ket_qua.md`, trừ số tính từ số của `ket_qua.md` mà câu chứa nó ghi cách tính (ví dụ hiệu `P` − `B1`). Danh sách số không tìm thấy ghi ở README kiểm thử, kèm lý do từng số | Lệnh |
+| TC632 | D141 | Tìm `chưa làm`, `chưa deploy`, `chưa triển khai` (không phân biệt hoa thường) trong phần thân, bỏ qua các dòng có `chưa làm tròn` (*sửa 2026-12-11, người dùng chốt:* lần chạy đầu bắt nhầm câu "điểm chưa làm tròn" ở 5.3, nói về số chứ không phải việc chưa làm) | Không có dòng nào | Lệnh |
+| TC633 | Spec 9 (tổng hợp kết quả thực nghiệm), D72 | Script ở thư mục tạm: lấy mọi số có từ 3 chữ số thập phân trở lên trong TÓM TẮT, 1.2, 6.3, 6.4, 7.1; tìm từng số trong `docs/ket_qua.md` | Mọi số có trong `ket_qua.md`, trừ số tính từ số của `ket_qua.md` mà câu chứa nó ghi cách tính (ví dụ hiệu `P` − `B1`), và ví dụ tính tay mà câu chứa nó ghi mã ca kiểm thử (ví dụ "NDCG@5 ≈ 0.964 (TC224)"; *thêm 2026-12-11, người dùng chốt*). Danh sách số không tìm thấy ghi ở README kiểm thử, kèm lý do từng số | Lệnh |
 | TC634 | D138 | So Phụ lục với README: dòng yêu cầu phần mềm; các lệnh của khối "Chạy trên máy" và khối chạy bản prod | Cùng ghi "Java 21, Node.js 24, Docker Desktop"; mỗi lệnh của hai khối trong Phụ lục có nguyên văn trong README | Lệnh |
 | TC635 | D139; CLAUDE.md | `git ls-files` tìm `.env`, `.env.prod`, `.pem`, `docs/tuan_9/Báo cáo tổng.docx`; `git grep` bản băm của mật khẩu máy chủ (lấy từ lệnh nạp ở TC618) | Không có file nào trong danh sách; không thấy bản băm của máy chủ. Bản băm của `demo12345` chỉ có ở README | Lệnh |
 

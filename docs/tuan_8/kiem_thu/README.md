@@ -161,8 +161,8 @@ Các điều kiện của cả tuần (kế hoạch tuần 8, mục 4), kiểm 2
 | Không thêm migration | `git diff 09913ee HEAD -- backend/src/main/resources/db` rỗng; vẫn chỉ có `V1__init.sql`, `V2__seed_skills.sql`. Bộ kiểm thử ràng buộc tuần 2 không chạy lại vì lược đồ không đổi so với mốc (94/94) |
 | Truy vết ca → test | Đủ 19/19 ca tự động (TC501–TC511, TC513–TC520), bảng dưới |
 | Làm hỏng code thì test đỏ | 9/9 lần; cả 7 lớp test mới đều có ít nhất một lần (mục "Làm hỏng code") |
-| Ca thủ công, ca lệnh | Đạt: TC512, TC521, TC522, TC523, TC535–TC544 (TC540 đạt khi chạy lại, sau khi sửa lỗi tìm ra ở lượt đầu). **Chưa chạy:** TC524–TC534 (mục "Kiểm thủ công") |
-| Đối chiếu code với D116–D133 | Code khớp; D122, D133 (deploy) và D128 (trình duyệt) chưa chạy được (mục "Đối chiếu") |
+| Ca thủ công, ca lệnh | Đạt: TC512, TC521, TC522, TC523, TC535–TC544 (TC540 đạt khi chạy lại, sau khi sửa lỗi tìm ra ở lượt đầu). **Chưa chạy:** TC524–TC534. Từ 2026-12-10 các ca này chạy ở tuần 9 trên Heroku (D146), kết quả ở mục "Kiểm thủ công" |
+| Đối chiếu code với D116–D133 | Code khớp; D122, D133 (deploy) và D128 (trình duyệt) chưa chạy được (mục "Đối chiếu"; cập nhật từ 2026-12-10 theo D146) |
 
 ### Truy vết ca → test (tuần 8)
 
@@ -230,9 +230,40 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 2. **S10: chọn kỹ năng tên dài làm vỡ form lọc.** Dưới 640 px, form là `grid` không khai cột. Lưới tự tạo một cột `auto`, mà cột `auto` không hẹp hơn nội dung dài nhất của nó (`min-content`). Từ 640 px, cột `1fr` cũng giữ mức tối thiểu đó. `truncate` giữ tên trên một dòng, nên nội dung dài nhất là cả tên, rộng 778 px; dấu "…" không bao giờ được dùng tới. Hậu quả đo được: ở 360 px form tràn và bị cắt; ở 640 px và 1280 px ô "Tên" chỉ còn 41–50 px, dòng gợi ý xuống từng chữ; ở 1024 px cả trang cuộn ngang. S04 dùng cùng ô chọn trong một hàng `flex` nên vẫn cắt đúng bằng dấu "…".
 3. **Danh sách của ô chọn kỹ năng (S04, S10) cắt từ dài.** Dòng chọn rộng 280 px mà chữ cần 513 px. Từ 63 ký tự bị cắt ở "…EnvoyPromet", nên lúc chọn không đọc được hết tên. Badge ở kết quả S10 đã có `wrap-anywhere` (D129 (4)); dòng chọn thì chưa.
 
-**Chưa chạy** (2026-12-07):
-- **TC524–TC530** (smoke test trên URL thật): chưa deploy (Bước 2).
-- **TC531–TC534** (NFR-08 trên Chrome, Edge, Firefox; thời gian tải trang đầu): cần URL thật.
+### Smoke test và NFR-08 trên Heroku (chạy ở tuần 9, D146)
+
+Ngày 2026-12-07 các ca TC524–TC534 chưa chạy vì chưa có URL thật. Từ 2026-12-10 chúng chạy trên bản deploy ở Heroku: https://skill-exchange-app-0923e9022afc.herokuapp.com (quyết định tuần 9, D142–D145). Các bản:
+- deploy lần đầu là release v5 (`596b3bb`);
+- v6 (`3044a26`) thêm `psql` vào image;
+- v7 (`677f247`) sửa ô giờ ở S07.
+
+Kết quả các ca mới của tuần 9 cho phần này (TC607, TC618, TC641–TC650) ghi ở README kiểm thử tuần 9.
+
+Claude không đăng nhập trên bản Heroku. Khi cần một tài khoản, người dùng tự đăng nhập trong tab Chrome mà Claude điều khiển (D147).
+
+Dữ liệu dùng để kiểm:
+- 6 tài khoản demo và admin;
+- `du_lieu_nfr08.sql`, chạy trong dyno tạm hai lần: trước lượt Chrome (2026-12-10), và một lần chung cho hai lượt Firefox, Edge (2026-12-11 01:07, dyno `run.5677`).
+
+| Ca | Ngày | Cách chạy | Kết quả |
+| --- | --- | --- | --- |
+| TC524 | 2026-12-10 | Người dùng đăng ký trên bản Heroku bằng email trường thật, mở thư, bấm link | Thư tới sau khoảng 1 phút, **nằm trong mục Spam** (như TC523). Link mở trang `verify-email` trên địa chỉ Heroku và báo xác thực thành công; đăng nhập được. **Đạt** |
+| TC525 | 2026-12-10, 2026-12-11 | Chrome, An (người dùng đăng nhập): sửa giới thiệu và tick thêm buổi Sáng CN ở S03, bấm F5 ở `/profile`; thêm C++ ở S04, bấm F5 ở `/skills`. Lệnh `curl` tới 5 đường dẫn của ca | `PUT /api/me` và `PUT /api/me/availability` đều 200. Sau F5, giới thiệu và 4 buổi rảnh còn nguyên; C++ vẫn còn. `/profile`, `/skills`, `/matches`, `/requests`, `/sessions` đều trả 200 `text/html` là trang của app (có `<div id="root">`), đo ngày 2026-12-11; `/sessions/1` cũng 200 (đo ngày 2026-12-10). Xong lượt, hồ sơ, lịch và kỹ năng của An trả về như dữ liệu demo. **Đạt** |
+| TC526 | 2026-12-10 | Bước 1, An ở 1280 px tối: gửi Bình yêu cầu `TWO_WAY` (học Tiếng Anh, dạy Java, 19:00 T2 14/12, trực tuyến). Bước 2, Bình ở 360 px sáng: mở S08, chấp nhận, mở S09. Bước 3, An ở 360 px tối: mở S09 | `POST /api/requests` 201; người gửi thấy link. Trước khi chấp nhận, thẻ ở S08 của Bình ghi "Hiện sau khi bạn chấp nhận", không lộ link. `POST /api/requests/12/accept` 200, sau đó thẻ hiện link. `/sessions/11`: Bình thấy link, điện thoại và Zalo của An; An thấy điện thoại và Zalo của Bình. **Đạt** |
+| TC527 | 2026-12-10 | Người dùng đăng nhập admin; Claude mở A01, A02, A03 | Sau khi đăng nhập vào `/admin/skills`. Ba trang đều mở được. A03 tìm "demo" ra 6 tài khoản demo. **Đạt** |
+| TC528 | 2026-12-10, 2026-12-11 | `curl -I http://<app>/login`; `curl` và `openssl s_client` tới cổng 443; Chrome 158 mở `https://<app>/login` (cách kiểm sửa theo D147 ngày 2026-12-11) | Chuyển hướng: 302, `Location: https://<app>/login` (đo cả hai ngày). Chứng chỉ: `CN=*.herokuapp.com`, do `Amazon RSA 2048 M01` (Amazon) cấp, hiệu lực từ 26/10/2026 tới 11/05/2027. `curl` xác minh chuỗi thành công (`ssl_verify_result=0`, trả 200). Chrome mở thẳng trang đăng nhập, không có trang cảnh báo (`isSecureContext` là `true`). **Đạt** |
+| TC529 | 2026-12-10 | Từ mạng của máy dev: `Test-NetConnection <host DB> -Port 5432`; đối chứng `hh-pgsql-public.ebi.ac.uk` cổng 5432 | Host DB không kết nối được (hết giờ chờ); máy đối chứng kết nối được. **Chưa chạy:** đo từ một mạng khác, gồm cả 4 cổng của tên miền app |
+| TC530 | 2026-12-10 | Dyno tạm chạy câu `datctype` của ca. Chrome: admin thêm "TIẾNG ANH" vào nhóm Ngoại ngữ ở A01 | `datctype` = `en_US.UTF-8`; trong dyno, `lower('Ế')` cho `ế`. Giao diện: `POST /api/admin/skills` trả 409, trang hiện "Tên kỹ năng đã tồn tại", danh mục vẫn 26 kỹ năng. **Đạt** |
+| TC531 | 2026-12-10 | Chrome 158 trên máy dev, Heroku v6 (`3044a26`), cách kiểm theo D147: người dùng bật DevTools `Responsive` (1280 × 720, 360 × 720); Claude bật chế độ tối bằng cách đổi điều kiện `prefers-color-scheme`. Bấm bằng `element.click()`, vì bấm bằng chuột ảo bị treo khi DevTools mở. Mỗi ô được kiểm bốn điều: Console không lỗi; không cuộn ngang (`scrollWidth` bằng `clientWidth`; riêng 360 px kiểm thêm không phần tử nào vượt mép phải); ảnh chụp đọc được; thao tác chính làm được | **52/52 ô đạt** (26 ô ở 1280 px, 26 ô ở 360 px). Thao tác chính trả mã mong đợi: S03, S04 và A01 `PUT` 200; S07 `POST` 201; S08 `accept` 200; S09 `start` và `complete` 200, đánh giá và báo cáo sự cố 201; S10 `GET search` 200. Ảnh: `anh/TC531_S05_360_toi_chrome.png`, `anh/TC531_S09_360_toi_chrome.png`. **Một lỗi hiển thị** (mục dưới, lỗi 4): ô giờ ở S07 360 px. Đã sửa ở v7, kiểm lại bằng TC650 (tuần 9): đạt. Hai ghi chú không tính là lỗi: nhãn tab "Tìm người hướng dẫn" ở S05 1280 px xuống 2 dòng; nút thanh bên ở vài trang có `aria-label` tiếng Anh "Toggle Sidebar" (mặc định của shadcn), trang khác ghi "Mở menu". Xong lượt: đăng xuất, xóa token; tên Ukulele đã đổi lại như cũ |
+| TC532 | – | Edge, 13 ô ở 360 px tối (người dùng) | **Chưa chạy** |
+| TC533 | – | Firefox, 13 ô ở 360 px tối (người dùng) | **Chưa chạy** |
+| TC534 | 2026-12-10, 2026-12-11 | 2026-12-10: `curl` file JavaScript chính, có gửi `Accept-Encoding`. 2026-12-11 (cách đo sửa theo D147): Chrome 158 qua extension, chưa đăng nhập, mạng của máy dev, không giả lập mạng chậm, Heroku v7. Mở `/login`, rồi tải lại bỏ qua cache (Ctrl+Shift+R) 3 lần; mỗi lần đọc Navigation Timing và Resource Timing | Nén: `Content-Encoding: gzip` (đo cả hai ngày). File JS tải 170.4 kB thay cho 563.9 kB. Ba lần: Load 2.033 s, 1.870 s, 1.868 s, **trung vị 1.870 s**. Mỗi lần: transferred 355.4 kB (dữ liệu sau khi giải nén 837.1 kB), 7 yêu cầu, không tài nguyên nào lấy từ cache. **Đạt** (ca chỉ đòi ghi số; tiêu chí nén đạt) |
+
+**Lỗi 4 (tìm ra ở TC531, đã sửa).** Ở S07 360 px, ô giờ (`<input type="time">`) chỉ rộng 128 px. Ngôn ngữ của trang là tiếng Việt, nhưng Chrome để ngôn ngữ en-US nên ô hiện giờ dạng 12 giờ ("09:00 AM"), và biểu tượng đồng hồ che mất một phần chữ "AM". Sửa ở `677f247`: dưới 640 px ô giờ xuống hàng riêng, rộng bằng ô ngày; từ 640 px thì nằm cùng hàng, rộng 10rem. TC650 được viết trước khi sửa, theo D136 (một lỗi một commit `fix:` có ca riêng). Kết quả kiểm lại ở README kiểm thử tuần 9.
+
+**Chưa chạy** (cập nhật 2026-12-11):
+- **TC529** phần đo từ mạng khác: người dùng chuyển laptop sang mạng 4G, Claude chạy lệnh đo.
+- **TC532** (Edge, 13 ô): Claude làm qua extension Claude trên Edge; người dùng bật DevTools và đăng nhập (D147, sửa 2026-12-11). **TC533** (Firefox, 13 ô): người dùng làm. Dữ liệu đã nạp ngày 2026-12-11. Bốn yêu cầu đang chờ chỉ chấp nhận được trước giờ đề xuất, sớm nhất khoảng 9 giờ sáng 12/12; quá mốc đó thì phải chạy lại `du_lieu_nfr08.sql`.
 
 ## Đối chiếu code với quyết định (D116–D133)
 
@@ -240,19 +271,19 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 
 | D | Đã làm ở đâu | Kết quả |
 | --- | --- | --- |
-| D116 | Làm: kịch bản xuyên tuần, quét phân quyền và riêng tư, NFR-03 end-to-end, đóng gói, điểm nhỏ D113. Không có code nào cho FR-12, FR-13, FR-15, FR-16, FR-23, Playwright | Khớp; deploy và NFR-08 chưa xong |
+| D116 | Làm: kịch bản xuyên tuần, quét phân quyền và riêng tư, NFR-03 end-to-end, đóng gói, điểm nhỏ D113. Không có code nào cho FR-12, FR-13, FR-15, FR-16, FR-23, Playwright | Khớp. Deploy và NFR-08 làm ở tuần 9 (D146) |
 | D117 | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test` rỗng; hàm dựng dữ liệu mới ở file mới (`PermissionWorld`, `CatalogSnapshots`); mỗi test có `@DisplayName("TCxxx ...")` hoặc `"D121 ..."`; mọi lớp test mới có lần làm hỏng code | Khớp, sau khi làm bù lần làm hỏng của `ConfigFromEnvTest` (2026-12-07) |
 | D118 | Đã thay bằng D133 (2026-12-07) | – |
-| D119 | `docker-compose.prod.yml`: `postgres:17`, volume `pgdata`, không có `ports`. Hướng dẫn thêm swap 2 GB ở `README.md` | Code khớp; TC530 chưa chạy |
+| D119 | `docker-compose.prod.yml`: `postgres:17`, volume `pgdata`, không có `ports`. Hướng dẫn thêm swap 2 GB ở `README.md` | Code khớp. Bản deploy chạy trên Heroku (D144 thay phần DB của D119); TC530 đạt trên Heroku Postgres (2026-12-10) |
 | D120 | `backend/Dockerfile` (JDK 21 build bỏ test, JRE 21, `-XX:MaxRAMPercentage=60`, chạy bằng tài khoản thường); `frontend/Dockerfile` (`npm ci`, `npm run build`, Caddy); `Caddyfile` (`encode zstd gzip`, `/api/*` sang `backend:8080`, `try_files {path} /index.html`, `{$SITE_ADDRESS::80}`); compose có `name: skillexchange-prod`, `mem_limit: 512m`, `restart: unless-stopped`, `db` có healthcheck, `backend` chờ `service_healthy`, Caddy giữ chứng chỉ trong volume, chỉ `web` mở 80 và 443; hai `.dockerignore` | Khớp |
 | D121 | `application.yml`: `POSTGRES_HOST`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM`, `ALLOWED_EMAIL_DOMAINS` đều có giá trị mặc định; `env_file: .env.prod` ở cả ba service, file compose không có `${...}`; `.gitignore` chặn `.env.*` trừ `.env.example`; `.env.example` có các biến mới; không có `application-prod.yml` | Khớp |
-| D122 | `README.md` mục "Triển khai": từng bước, cập nhật bằng `git pull` rồi `up -d --build`, build trên máy dev rồi chuyển bằng `docker save`, `scp`, `docker load` (dùng file thay vì dấu `|` vì PowerShell 5.1) | Code khớp; bản prod chạy đúng trên máy dev (TC523); phần tạo máy chủ của hướng dẫn chưa chạy thật |
+| D122 | `README.md` mục "Triển khai": từng bước, cập nhật bằng `git pull` rồi `up -d --build`, build trên máy dev rồi chuyển bằng `docker save`, `scp`, `docker load` (dùng file thay vì dấu `|` vì PowerShell 5.1) | Code khớp; bản prod chạy đúng trên máy dev (TC523). Phần máy chủ thay bằng D145 (Heroku); deploy làm đúng README ngày 2026-12-10, chỉ lệch tên app (TC607, README kiểm thử tuần 9) |
 | D123 | `PermissionMatrixTest`: 45 dòng × 6 người gọi theo bảng 5.1, Problem Details cho 401, 403, `detail` của `LOCKED`; TC506 so với `RequestMappingHandlerMapping` theo hai chiều; TC507 kiểm lệnh ghi bị chặn không đổi dữ liệu; khôi phục danh mục bằng `CatalogSnapshots` | Khớp |
 | D124 | `PrivacySweepTest`: dấu hiệu riêng tư, kiểm trên body JSON thô, tự kiểm dấu hiệu không là chuỗi con của dữ liệu công khai; bốn phần (a)–(d) ứng với TC508–TC511 | Khớp |
 | D125 | `IncidentReportRepository`: câu danh sách thay 5 cột riêng tư bằng `CAST(NULL AS String)`, dùng chung phần FROM/JOIN với câu chi tiết; TC512 (log SQL) | Khớp |
 | D126 | `ScenarioTest` K1–K4; K1 lấy mã xác thực từ thư trong mock `JavaMailSender` | Khớp |
 | D127 | `perf/`: `PerfSeedWriter` ánh xạ kỹ năng theo tên, ghi giá trị tự khai; `PerfMain` đo `GET /api/matches?type=TWO_WAY&limit=5`, làm nóng, K = 1000, đơn luồng, dừng khi thư mục đã có; p95 theo thứ hạng gần nhất | Khớp |
-| D128 | – | **Chưa làm** (cần URL thật) |
+| D128 | Cách kiểm sửa theo D147 (Chrome 52 ô, Edge và Firefox mỗi trình duyệt 13 ô) | Chrome 52/52 đạt (TC531). Thời gian tải đạt (TC534, trung vị 1.870 s). Edge, Firefox (TC532, TC533) chưa chạy |
 | D129 | 8 commit `fix(ui)` (`477e5f1` tới `aace3ac`), mỗi ca TC535–TC542 một commit, cộng `ec49c56` tìm ra ở TC542; cách sửa chốt trước ở kế hoạch Bước 7 (`63efe45`) | Code khớp. Kiểm tay TC535–TC540 tìm thêm 3 lỗi, đã sửa ở `681bf1d`, `ccf4c4a`, `838d5d0` theo cách chốt ở kế hoạch Bước 7; TC540, TC543, TC544 đạt sau khi sửa (mục "Kiểm thủ công") |
 | D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
 | D131 | Sửa ngược trong `04a6b44` | Khớp |
@@ -261,13 +292,15 @@ Cả ba sửa ngày 2026-12-07 theo cách đã chốt ở kế hoạch Bước 7
 
 ## Giới hạn
 
-- **Deploy, smoke test và NFR-08 chưa chạy** (TC524–TC534). Bản prod mới chạy trên máy dev (TC523).
-- **Thư xác thực vào mục Spam** ở lần chạy TC523: gửi từ Gmail mới tạo của dự án tới hộp thư `@vnu.edu.vn`. Chưa đo trên máy chủ (TC524). Trang đăng nhập sau khi đăng ký chỉ nhắc "mở hộp thư email trường", chưa nhắc xem mục Spam. Hướng dẫn deploy ở `README.md` viết theo D118–D122 và D133 (AWS EC2), chưa thử trên máy chủ thật. Từ 10/12 hướng dẫn viết lại cho Heroku (quyết định tuần 9, D142–D145).
+- **Deploy, smoke test và NFR-08 chạy ở tuần 9 trên Heroku** (D146), không phải trên máy chủ EC2 như kế hoạch tuần 8. Còn chưa chạy: TC529 phần đo từ mạng khác, TC532, TC533 (mục "Kiểm thủ công").
+- **NFR-08 trên Chrome (TC531) dùng các cách thay thế:** bề rộng 360 px và 1280 px là giả lập thiết bị của DevTools; chế độ tối bật bằng cách đổi điều kiện `prefers-color-scheme` của CSS trong trang, không bật ở hệ điều hành; Claude bấm bằng `element.click()`. Edge và Firefox chỉ kiểm 13 ô ở 360 px tối; 1280 px và chế độ sáng chỉ kiểm trên Chrome (D147).
+- **Thư xác thực vào mục Spam** ở lần chạy TC523: gửi từ Gmail mới tạo của dự án tới hộp thư `@vnu.edu.vn`. Trên bản Heroku thư cũng vào mục Spam (TC524, 2026-12-10). Trang đăng nhập sau khi đăng ký chỉ nhắc "mở hộp thư email trường", chưa nhắc xem mục Spam. Hướng dẫn deploy ở `README.md` viết theo D118–D122 và D133 (AWS EC2), chưa thử trên máy chủ thật. Từ 10/12 hướng dẫn viết lại cho Heroku (quyết định tuần 9, D142–D145).
 - **Kiểm tay các điểm giao diện của Bước 7 (TC535–TC544) chạy trên một trình duyệt** (Chrome 158) và dùng các cách thay thế. Cây Accessibility đọc qua extension, không qua bảng của DevTools. Mạng chậm giả bằng cách bọc `fetch`. Bề rộng 360 px và 1280 px giả bằng `iframe`. Bước S07 sang S07 của TC536 giả bằng `pushState`. Sau khi sửa 3 lỗi, chỉ chạy lại các ca chạm tới chỗ sửa (TC537 (a), TC540, TC543, TC544), không chạy lại cả lượt. Frontend vẫn không có test tự động (D132).
 - Toàn bộ test chạy theo 5 nhóm lớp, không chạy một lượt, vì máy dev thiếu RAM. Kết quả tương đương, vì mỗi lớp `@SpringBootTest` tự xóa DB trước mỗi test.
 - Đối chiếu D116–D132 là một lượt do chính phiên đã viết code, chưa có review độc lập.
 - Bảng "Làm hỏng code" chạy rải rác trong lúc làm từng bước, chưa chạy lại cả bảng một lượt.
 - NFR-03 end-to-end đo trên máy dev, một seed, đơn luồng, backend và DB cùng máy, không có lịch sử phiên và đánh giá; không đo tải đồng thời (D132).
-- Gói JavaScript 564 kB (gzip 172 kB) không tách theo trang (D128); thời gian tải trang đầu chờ đo trên URL thật (TC534).
+- Gói JavaScript 564 kB (gzip 172 kB) không tách theo trang (D128). Thời gian tải trang đầu (TC534) chỉ đo từ một máy, qua mạng của máy dev, tới dyno ở vùng `us` của Heroku: trung vị 1.870 s. Số này đọc bằng Performance API của trang, không đọc từ tab Network của DevTools (D147). Chưa đo qua mạng chậm hay trên điện thoại.
+- TC528 xem chứng chỉ bằng lệnh `curl`, `openssl`, cộng với việc Chrome không cảnh báo, chứ không mở hộp xem chứng chỉ của trình duyệt (D147).
 - Hai tình huống chạy đồng thời của D74 giữ là hạn chế (D130).
 - Chưa đo độ phủ mã (coverage).

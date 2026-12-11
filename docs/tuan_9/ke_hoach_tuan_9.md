@@ -61,6 +61,8 @@ Quy ước chung (giữ từ tuần 8):
 
 ### Bước 1 – Deploy và smoke test (phần tuần 8 còn lại; khi quay lại)
 
+**Trạng thái (2026-12-11):** đã deploy lên Heroku (v5 ngày 2026-12-10; nay là v7 `677f247`). Đạt: TC641–TC646, TC648; TC524–TC527, TC530 (README kiểm thử tuần 8); TC618. TC528 đạt ngày 2026-12-11. TC607 chưa đạt trọn vì còn chờ TC529 phần đo từ mạng khác (người dùng). TC647 chạy giữa chừng hai lần, đều sạch; lần chính thức chạy ở bước 9 của "Thứ tự chạy". Bản clone `C:\nfr07\heroku` chưa xóa (người dùng tự xóa).
+
 Q1, Q2 đã chốt (D146, D142). Làm theo `README.md` mục "Triển khai" (viết lại cho Heroku theo D145):
 1. Code đóng gói của D143, D144, theo TDD: TC641–TC644 viết trước, đỏ; sửa code tới khi xanh; chạy lại các nhóm test cũ theo nhóm lớp. Commit `feat(deploy): serve frontend from spring boot for heroku`.
 2. Push `main` lên GitHub; lần deploy đầu từ bản clone mới `C:\nfr07\heroku`, làm đúng README; mọi chỗ phải làm khác ghi lại ngay (TC607, NFR-07 phần (a)).
@@ -70,6 +72,8 @@ Q1, Q2 đã chốt (D146, D142). Làm theo `README.md` mục "Triển khai" (vi�
 - **Commit:** `docs: record week-8 deploy and smoke test`; sửa README (nếu có) đi cùng commit đó.
 
 ### Bước 2 – NFR-08 trên URL thật (phần tuần 8 còn lại; khi quay lại)
+
+**Trạng thái (2026-12-11):** bước 1–7 của "Thứ tự chạy" xong ngày 2026-12-10: Chrome 52/52 ô đạt (TC531). Lỗi ô giờ sửa ở `677f247`, TC650 đạt ngày 2026-12-11. Dữ liệu cho bước 8 đã nạp (`run.5677`, 2026-12-11 01:07); hạn chấp nhận các yêu cầu đang chờ là khoảng 9 giờ sáng 12/12. TC528, TC534 đạt ngày 2026-12-11 (Claude làm, D147). Còn lại: bước 8 (Edge: Claude làm, người dùng đăng nhập; Firefox và TC529: người dùng làm) và bước 9.
 
 Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạm vi, người kiểm và dữ liệu của D147: trước mỗi lượt trình duyệt chạy `docs/tuan_8/kiem_thu/du_lieu_nfr08.sql`; xong TC524–TC534 và TC647 thì chạy TC649 (xóa sạch DB Heroku, nạp lại dữ liệu demo). Ảnh ở `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
 
@@ -82,7 +86,7 @@ Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạ
 5. Người dùng đăng nhập Bình (ô S01 360 sáng). Claude: TC526 phía Bình (S08 trước khi chấp nhận không có địa điểm/link; chấp nhận, tính là ô S08 360 sáng; S09); đăng xuất.
 6. Người dùng đăng nhập An khi Claude đã bật chế độ tối (ô S01 360 tối). Claude: S09 360 sáng và tối, TC526 phía An; ảnh S09 360 tối; đăng xuất.
 7. Người dùng đăng nhập admin (không tính ô). Claude: A01–A03 ở 360 sáng và tối; S02 ở 360 sáng và tối sau khi đăng xuất. Người dùng đóng DevTools.
-8. Lượt của người dùng: Firefox 13 ô (TC533) và Edge 13 ô (TC532), cùng ở 360 px chế độ tối; Claude chạy `du_lieu_nfr08.sql` một lần trước cả hai (sửa 2026-12-11: máy chưa có Firefox, người dùng chọn cài Firefox và kiểm 13 ô thay vì 52, D147). Thao tác chính theo TC531; mỗi lượt dùng mục riêng của file. Firefox: S07 An gửi cho Dũng, S08 chấp nhận yêu cầu của Bình, S09 bấm Bắt đầu ở phiên với Dũng. Edge: S07 gửi cho Chi, S08 chấp nhận yêu cầu của Giang, S09 bấm Đánh giá ở phiên với Hà. Cả hai: S06 mở hồ sơ Bình (2 đánh giá); A02 mở báo cáo của Hà. TC528, TC529, TC534 làm lúc nào cũng được, trước bước 9.
+8. Lượt của người dùng: Firefox 13 ô (TC533) và Edge 13 ô (TC532), cùng ở 360 px chế độ tối; Claude chạy `du_lieu_nfr08.sql` một lần trước cả hai (sửa 2026-12-11: máy chưa có Firefox, người dùng chọn cài Firefox và kiểm 13 ô thay vì 52, D147). Thao tác chính theo TC531; mỗi lượt dùng mục riêng của file. Firefox: S07 An gửi cho Dũng, S08 chấp nhận yêu cầu của Bình, S09 bấm Bắt đầu ở phiên với Dũng. Edge: S07 gửi cho Chi, S08 chấp nhận yêu cầu của Giang, S09 bấm Đánh giá ở phiên với Hà. Cả hai: S06 mở hồ sơ Bình (2 đánh giá); A02 mở báo cáo của Hà. TC528, TC529, TC534 làm lúc nào cũng được, trước bước 9. *Sửa 2026-12-11 (D147):* Claude làm TC528, TC534 (đã xong 2026-12-11) và Edge (qua extension Claude trên Edge; người dùng bật DevTools và đăng nhập); người dùng làm Firefox và TC529.
 9. Claude: TC647; ghi kết quả (D146); TC649; commit và push.
 
 - **Ca:** TC531–TC534 (tuần 8), TC649.
@@ -122,7 +126,7 @@ Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có c
 
 ### Bước 6 – Báo cáo tổng (11–13/12)
 
-**Trạng thái (2026-12-09 17:03, lần chạy tự động, phần 1):** đã chép sang `docs/tuan_9/Noi_dung_bao_cao_rut_gon.md` và sửa 1.3, 3.3 (dòng NFR-07), 7.2, Phụ lục (Node.js 24; build, lint; tài khoản demo). README sửa hai chỗ theo D138 (Node.js 24; `cd ..\frontend` ở khối "Kiểm thử"), TC605 sửa câu trích lệnh theo. Chưa ghi kết quả NFR-07 (Bước 3 chưa chạy). Chưa có nhận xét báo cáo tuần 8. Nhóm D: TC631 và TC634 đạt; **TC632 và TC633 chờ người dùng chốt**, mỗi ca có một dòng ngoài ý định của ca: "chưa làm tròn" và 0.964 của TC224 (chi tiết ở `kiem_thu/README.md`). Chưa dựng docx.
+**Trạng thái (2026-12-09 17:03, lần chạy tự động, phần 1):** đã chép sang `docs/tuan_9/Noi_dung_bao_cao_rut_gon.md` và sửa 1.3, 3.3 (dòng NFR-07), 7.2, Phụ lục (Node.js 24; build, lint; tài khoản demo). README sửa hai chỗ theo D138 (Node.js 24; `cd ..\frontend` ở khối "Kiểm thử"), TC605 sửa câu trích lệnh theo. Chưa ghi kết quả NFR-07 (Bước 3 chưa chạy). Chưa có nhận xét báo cáo tuần 8. **Phần 2a (2026-12-11):** có bản Heroku nên sửa Bảng 5.1 (dòng triển khai), câu dẫn Bảng 5.2, 5.4, Bảng 5.5, Phụ lục (khối triển khai Heroku nguyên văn README; "bản thật" đổi thành "bản đóng gói trên máy"). Chạy lại TC631, TC634: vẫn đạt; 5 lệnh Heroku mới đều có nguyên văn trong README. Phần 2b (6.1–6.2, 7.1, 7.2, Bảng 5.3) chờ xong smoke test và NFR-08. TC632, TC633 chốt 2026-12-11 theo gợi ý (thu hẹp mẫu; thêm ngoại lệ ví dụ tính tay có mã ca), chạy lại: đạt. Ghi chú gốc ngày 09/12: Nhóm D: TC631 và TC634 đạt; **TC632 và TC633 chờ người dùng chốt**, mỗi ca có một dòng ngoài ý định của ca: "chưa làm tròn" và 0.964 của TC224 (chi tiết ở `kiem_thu/README.md`). Chưa dựng docx.
 
 - Chép `docs/tuan_8/Noi_dung_bao_cao_rut_gon.md` sang `docs/tuan_9/`, ghi "Cập nhật sau tuần 9" ở đầu file.
 - **Phần làm được ngay** (không cần bản deploy):

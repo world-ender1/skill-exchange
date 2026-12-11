@@ -10,6 +10,8 @@
 
 **Cập nhật sau tuần 9 (09/12/2026, phần 1):** chép từ `docs/tuan_8/Noi_dung_bao_cao_rut_gon.md`. Sửa phần không cần bản triển khai: 1.3 (thêm giả định về cách kiểm khả năng dựng lại), 3.3 (Bảng 3.2, cách kiểm NFR-07 theo quyết định tuần 9), 7.2 (hạn chế của cách kiểm đó), Phụ lục (yêu cầu phần mềm ghi Node.js 24 như README; thêm build, lint frontend vào khối kiểm thử và lệnh trả lại môi trường phát triển vào khối bản thật; sửa lệnh `cd frontend` chạy sau `cd backend`; tài khoản demo và cách nạp, chỉ có mật khẩu mẫu). Kết quả NFR-07 chưa có nên chưa ghi. Phần 2 sau khi có bản triển khai: 5.4, 6.1–6.2, 7.1, 7.2, Bảng 5.3. Chưa có nhận xét báo cáo tuần 8. Đối chiếu số thực nghiệm với `docs/ket_qua.md` (TC633): kết quả ở `docs/tuan_9/kiem_thu/README.md`.
 
+**Cập nhật sau tuần 9 (11/12/2026, phần 2a):** bản triển khai đã chạy trên Heroku (quyết định tuần 9, D142–D145), nên sửa các chỗ tả nơi chạy. Bảng 5.1, dòng đóng gói: Heroku, bản trên máy là bản chạy thử. Câu dẫn của Bảng 5.2: thêm file đóng gói cho Heroku. 5.4: viết lại cho Heroku; bản Docker Compose trên máy thành bản chạy thử và dự phòng. Bảng 5.5: thêm `DATABASE_URL`, `PORT`, ghi biến nào chỉ dùng cho bản trên máy. Phụ lục: thêm khối lệnh triển khai lên Heroku (nguyên văn README); đổi "bản thật" thành "bản đóng gói trên máy"; câu nạp dữ liệu demo trên Heroku. Chưa sửa 6.1–6.2, 7.1, 7.2, Bảng 5.3: chờ xong smoke test và NFR-08 (phần 2b).
+
 ## Cách rút gọn, rút ra từ báo cáo mẫu
 
 1. **Viết theo chủ đề, không theo tuần.** Báo cáo mẫu tả một sản phẩm đã xong, không có câu "tuần này thêm…". Bản cũ cộng dồn theo tuần: 5.1 có bốn câu "Tuần 4/5/6/7 không thêm thư viện", 6.1 và 6.2 lặp năm khối "Kiểm thử tuần N" (bảng ca tiêu biểu, bảng làm hỏng code, phát hiện, ảnh chạy test). Bản mới gom kiểm thử theo loại (như mẫu chia luồng dữ liệu / API / giao diện), mỗi loại một lần. Riêng Bảng 5.3 (commit theo tuần) giữ vì giảng viên yêu cầu.
@@ -601,7 +603,8 @@ Bảng 5.1 liệt kê ngôn ngữ, framework và công cụ phát triển; phiê
 | Gửi thư | spring-boot-starter-mail; khi phát triển dùng Mailpit v1.31.6 (Docker) để bắt thư, không gửi ra ngoài; bản chạy thật gửi qua SMTP của Gmail |
 | Kiểm thử | JUnit 5, Spring Boot Test, MockMvc, Spring Security Test; CSDL kiểm thử riêng skillexchange_test |
 | Cơ sở dữ liệu | PostgreSQL 17 chạy bằng Docker Compose; Flyway quản lý lược đồ |
-| Đóng gói bản chạy thật | Docker: image backend build bằng JDK 21, chạy bằng JRE 21; image frontend build bằng Node 24, phục vụ bằng Caddy 2; Docker Compose ghép CSDL, backend và Caddy |
+| Triển khai | Heroku: một image Docker (trang React build bằng Node 24, backend build bằng JDK 21, chạy bằng JRE 21; Spring Boot trả cả trang React), một dyno Basic 512 MB; CSDL Heroku Postgres 17 |
+| Bản đóng gói chạy trên máy | Docker Compose ghép PostgreSQL 17, image backend và image frontend phục vụ bằng Caddy 2; dùng để chạy thử cấu hình thật và làm phương án dự phòng |
 | Frontend | React 19, TypeScript 6, Vite 8, React Router 8.5, oxlint; Tailwind CSS 4.3, shadcn/ui 4.23 (component trên Radix UI 1.8), icon lucide-react; font Be Vietnam Pro và Inter đóng gói qua @fontsource |
 | Quản lý mã nguồn | Git |
 | Công cụ phát triển | IntelliJ IDEA, Docker Desktop |
@@ -616,7 +619,7 @@ Lõi matching và module thực nghiệm chỉ dùng thư viện chuẩn của J
 
 Mã nguồn: https://github.com/world-ender1/skill-exchange
 
-Dự án gồm hai thư mục chính: backend/ (Spring Boot) và frontend/ (React); docker-compose.yml ở thư mục gốc chạy PostgreSQL và Mailpit cho môi trường phát triển, docker-compose.prod.yml chạy bản thật (mục 5.4). Bảng 5.2 mô tả các thư mục và package.
+Dự án gồm hai thư mục chính: backend/ (Spring Boot) và frontend/ (React); docker-compose.yml ở thư mục gốc chạy PostgreSQL và Mailpit cho môi trường phát triển; Dockerfile.heroku, heroku.yml và heroku-start.sh đóng gói bản triển khai trên Heroku; docker-compose.prod.yml chạy bản đóng gói trên một máy (mục 5.4). Bảng 5.2 mô tả các thư mục và package.
 
 *Bảng 5.2: Tổ chức mã nguồn*
 
@@ -753,22 +756,28 @@ Trên giao diện, S07 gợi ý thời điểm bằng chip khung trùng: bấm "
 
 ## 5.4. Triển khai
 
-Bản chạy thật gồm ba container trên một máy chủ, ghép bằng Docker Compose:
+Bản triển khai chạy trên Heroku, địa chỉ https://skill-exchange-app-0923e9022afc.herokuapp.com, gồm một dyno web loại Basic (512 MB, luôn bật) và một CSDL Heroku Postgres 17 (gói Essential-0, 1 GB). Chọn Heroku vì tài khoản dùng được ngay và không phải tự quản máy chủ (bộ nhớ swap, SSH, tường lửa, chứng chỉ). Dyno loại rẻ hơn tự ngủ sau 30 phút không có request, lần mở sau phải chờ Spring Boot khởi động lại, nên không dùng.
 
-- **CSDL:** PostgreSQL 17, chỉ mở trong mạng nội bộ của Compose.
-- **Backend:** build bằng JDK 21, chạy bằng JRE 21 dưới tài khoản thường; giới hạn 512 MB bộ nhớ, heap tối đa 60%; cổng 8080 chỉ mở nội bộ.
-- **Web:** Caddy trả frontend đã build, chuyển /api sang backend, nén phản hồi và tự lấy chứng chỉ HTTPS cho tên miền đã cấu hình. Đường dẫn không ứng với file nào trả về trang của ứng dụng, nên bấm F5 không ra lỗi 404.
+- **Đóng gói:** một image Docker build trên máy của Heroku mỗi lần đẩy mã lên (git push). Image dựng qua ba bước: build trang React bằng Node 24; build backend bằng JDK 21, kèm trang React vừa build; chạy bằng JRE 21 dưới tài khoản thường.
+- **Trả trang:** Spring Boot trả cả trang React, không cần máy chủ web riêng. Đường dẫn ứng với một file đã build thì trả file đó. Đường dẫn khác không bắt đầu bằng /api thì trả trang chính của ứng dụng, nên bấm F5 ở một trang con không ra lỗi 404. Đường dẫn /api không có API vẫn trả lỗi 404 dạng Problem Details.
+- **HTTPS:** Heroku cấp chứng chỉ cho địa chỉ của app. Request đi qua bộ định tuyến của Heroku; request đến bằng http được backend chuyển sang https, theo header X-Forwarded-Proto mà bộ định tuyến gửi kèm.
+- **Khởi động:** một script tách địa chỉ CSDL Heroku cấp (DATABASE_URL) thành cấu hình kết nối của Spring, bắt buộc SSL, rồi chạy backend ở cổng Heroku chỉ định (PORT). Heap giới hạn 300 MB cho vừa dyno 512 MB. Lần chạy đầu, Flyway tạo bảng và danh mục kỹ năng, tài khoản quản trị được tạo theo biến môi trường.
+- **CSDL:** chỉ nhận kết nối từ bên trong Heroku. Lệnh SQL (ví dụ nạp dữ liệu demo) chạy trong một dyno tạm dựng từ chính image của app, nên image có kèm psql.
 
-Cấu hình đọc từ biến môi trường (Bảng 5.5): bản phát triển đọc .env, bản thật đọc .env.prod (mẫu chung ở .env.example); biến không đặt thì giữ giá trị mặc định của môi trường phát triển. Báo cáo không ghi giá trị thật. Hướng dẫn chạy ở Phụ lục.
+Bản đóng gói chạy trên một máy gồm ba container ghép bằng Docker Compose: PostgreSQL 17 (chỉ mở trong mạng nội bộ của Compose), backend (giới hạn 512 MB, cổng 8080 chỉ mở nội bộ) và Caddy (trả trang React, chuyển /api sang backend, nén phản hồi). Bản này dùng để chạy thử cấu hình thật, kể cả gửi thư qua Gmail, và làm phương án dự phòng khi Heroku không mở được.
+
+Cấu hình đọc từ biến môi trường (Bảng 5.5): bản phát triển đọc .env, bản đóng gói trên máy đọc .env.prod (mẫu chung ở .env.example), bản trên Heroku đặt bằng biến cấu hình của Heroku. Biến không đặt thì giữ giá trị mặc định của môi trường phát triển. Báo cáo không ghi giá trị thật. Hướng dẫn chạy ở Phụ lục.
 
 *Bảng 5.5: Biến môi trường*
 
 | Biến | Ý nghĩa |
 | --- | --- |
-| POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_PORT | Kết nối PostgreSQL |
+| POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_PORT | Kết nối PostgreSQL (máy phát triển, bản trên máy) |
+| DATABASE_URL, PORT | Địa chỉ CSDL và cổng chạy backend; Heroku tự đặt |
 | JWT_SECRET | Khóa ký JWT, tối thiểu 32 byte |
 | MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD | Máy chủ gửi thư (khi phát triển: Mailpit) |
-| FRONTEND_URL, SITE_ADDRESS | Địa chỉ frontend dùng trong link xác thực; tên miền để Caddy lấy HTTPS |
+| FRONTEND_URL | Địa chỉ frontend dùng trong link xác thực |
+| SITE_ADDRESS | Địa chỉ Caddy phục vụ (bản trên máy) |
 | ADMIN_EMAIL, ADMIN_PASSWORD | Tài khoản quản trị tạo lúc khởi động lần đầu; thiếu hoặc sai thì ứng dụng dừng |
 | MAIL_SMTP_AUTH, MAIL_SMTP_STARTTLS, MAIL_FROM | Đăng nhập, mã hóa SMTP, địa chỉ người gửi |
 | ALLOWED_EMAIL_DOMAINS | Đuôi email trường được đăng ký |
@@ -1112,13 +1121,23 @@ cd frontend; npm install; npm run dev     # http://localhost:5173 (mở terminal
 
 Đăng ký bằng email có đuôi @student.example.edu.vn; thư xác thực nằm ở Mailpit (http://localhost:8025). Tài khoản quản trị tạo lúc khởi động theo ADMIN_EMAIL, ADMIN_PASSWORD trong .env (mẫu: admin@student.example.edu.vn / change-me).
 
-Chạy bản thật bằng Docker Compose (tắt backend và Compose của môi trường phát triển trước, vì dùng chung cổng). Tạo file .env.prod theo mẫu .env.example, điền theo Bảng 5.5, rồi:
+Chạy bản đóng gói trên máy bằng Docker Compose (tắt backend và Compose của môi trường phát triển trước, vì dùng chung cổng). Tạo file .env.prod theo mẫu .env.example, điền theo Bảng 5.5, rồi:
 
 ```
 docker compose down
 docker compose -f docker-compose.prod.yml up -d --build   # http://localhost
 docker compose -f docker-compose.prod.yml down             # xong thì tắt
 docker compose up -d                                       # trả lại môi trường phát triển
+```
+
+Triển khai lên Heroku (cần tài khoản Heroku đã gắn thẻ và Heroku CLI). Sau bước tạo CSDL, đặt các biến của Bảng 5.5 bằng heroku config:set, trừ DATABASE_URL, PORT, POSTGRES_* và SITE_ADDRESS (lệnh đầy đủ trong README của repo, mục "Triển khai"):
+
+```
+heroku login
+heroku create skill-exchange-app --stack container --region us
+heroku addons:create heroku-postgresql:essential-0 -a skill-exchange-app --wait -- --version 17
+git push heroku main                         # Heroku build image rồi chạy
+heroku ps:scale web=1:basic -a skill-exchange-app
 ```
 
 Chạy bộ kiểm thử (cần PostgreSQL đang chạy; tạo CSDL kiểm thử một lần):
@@ -1165,4 +1184,4 @@ docker compose cp demo/du_lieu_demo.sql db:/tmp/du_lieu_demo.sql
 docker compose exec -T db psql -U skillexchange -d skillexchange -v mat_khau_bam='<bản băm ghi ở README>' -f /tmp/du_lieu_demo.sql
 ```
 
-Với bản thật, thêm -f docker-compose.prod.yml sau docker compose và đổi -U, -d theo POSTGRES_USER, POSTGRES_DB của .env.prod; máy chủ dùng mật khẩu khác mật khẩu mẫu.
+Với bản đóng gói trên máy, thêm -f docker-compose.prod.yml sau docker compose và đổi -U, -d theo POSTGRES_USER, POSTGRES_DB của .env.prod. Trên Heroku, file nạp bằng một dyno tạm (lệnh trong README của repo, mục "Dữ liệu demo"). Bản triển khai dùng mật khẩu khác mật khẩu mẫu.
