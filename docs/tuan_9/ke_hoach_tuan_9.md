@@ -96,6 +96,8 @@ Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạ
 
 **Trạng thái (2026-12-09 16:41, lần chạy tự động):** chưa chạy. RAM trống 1,72 GB / 15,7 GB, dưới ngưỡng 3 GB. Chưa push, chưa clone, không tạo container hay volume nào. Các cổng 5432, 1025, 8025, 8080, 5173, 80 đều trống.
 
+**Trạng thái (2026-12-11):** TC601 đạt: đã push `main` (`5386599`) và clone vào `C:\nfr07\skill-exchange`, HEAD trùng; DB dev có 6 người dùng; đã gỡ `pgcrypto` còn sót. Dừng trước TC602 vì sau khi bật Docker, RAM trống chỉ còn 0,35–0,44 GB. Chạy tiếp từ TC602 khi người dùng đóng bớt ứng dụng. **Chạy tiếp cùng ngày (RAM trống 6,12 GB): TC602–TC606 đạt.** TC603, TC604 kiểm qua API vì extension Chrome không kết nối. Cả bộ 953/953 chạy một lượt trong bản clone. Không có chỗ nào phải làm khác README; dòng `cd ..\frontend` sửa ngày 09/12 chạy đúng. Còn thư mục `C:\nfr07\heroku` của TC607, người dùng tự xóa.
+
 - **(b) Bản dev** (D137, D138):
   1. Push `main` lên GitHub.
   2. Tắt backend dev; `docker compose down` ở `C:\DACN`; ghi `docker volume ls` và số người dùng của DB dev.
@@ -109,7 +111,7 @@ Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạ
 
 ### Bước 4 – Dữ liệu demo, kịch bản demo (11/12)
 
-**Trạng thái (2026-12-09):** làm trước Bước 3 vì máy dev còn 0,6 GB RAM, không đủ dựng bản clone; người dùng chọn làm phần không tốn RAM trước (đảo thứ tự của D136, các việc này không phụ thuộc kết quả NFR-07). **Đã viết** `demo/du_lieu_demo.sql`, mục "Dữ liệu demo" của README (bản băm của `demo12345`; cách sinh bản băm cho máy chủ), `docs/tuan_9/kich_ban_demo.md`. **Chạy thử** trên DB tạm dựng từ V1, V2: đạt sáu tình huống, ghi ở D139. **Chưa chạy** TC611–TC618 (cần backend: chờ đủ RAM); chưa tập demo.
+**Trạng thái (2026-12-09):** làm trước Bước 3 vì máy dev còn 0,6 GB RAM, không đủ dựng bản clone; người dùng chọn làm phần không tốn RAM trước (đảo thứ tự của D136, các việc này không phụ thuộc kết quả NFR-07). **Đã viết** `demo/du_lieu_demo.sql`, mục "Dữ liệu demo" của README (bản băm của `demo12345`; cách sinh bản băm cho máy chủ), `docs/tuan_9/kich_ban_demo.md`. **Chạy thử** trên DB tạm dựng từ V1, V2: đạt sáu tình huống, ghi ở D139. **Chưa chạy** TC611–TC618 (cần backend: chờ đủ RAM); chưa tập demo. **Cập nhật 2026-12-11:** TC611–TC616 đạt (TC614–TC616 kiểm qua API, vì extension Chrome không kết nối); TC618 đạt ngày 2026-12-10 trên Heroku (README kiểm thử tuần 9). Còn TC617: người dùng tập demo hai lần, bấm giờ.
 
 - **Tạo** `demo/du_lieu_demo.sql` theo D139 và mục 3.1 của quyết định tuần 9. Đọc lại `V1__init.sql` trước khi viết. Bản băm BCrypt cost 10 của `demo12345` sinh một lần, ghi trong README.
 - **Kiểm** trên DB tạm `skillexchange_demo` (TC611–TC615), rồi nạp vào bản prod trên laptop (TC616). Máy chủ nạp khi có (TC618).
