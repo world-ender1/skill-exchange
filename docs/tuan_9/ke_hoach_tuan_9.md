@@ -144,6 +144,8 @@ Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có c
 
 ### Bước 7 – Báo cáo tuần 9, README (13/12)
 
+**Trạng thái (2026-12-11):** `Bao_cao_tuan_9.md` viết với kết quả tới 11/12 (commit `682658b`, khoảng 1.170 từ ngoài bảng commit); README mục "Tiến độ" sửa dòng tuần 8, tuần 9. Mục 6 "Phần chưa làm" liệt kê Edge, Firefox, TC529 từ mạng khác, kiểm thử cuối, TC649, TC617; xong việc nào thì chuyển sang mục 2 và sửa mục 3 (dòng NFR-08). Chưa dựng `Báo cáo tuần 9.docx` (dựng sau khi chốt nội dung). Link commit `ab53769`, `bfd0cc5` chưa push.
+
 - `docs/tuan_9/Bao_cao_tuan_9.md`, cùng dạng báo cáo tuần 8 (khoảng 3 trang): việc đã làm kèm link commit; kết quả chính; trạng thái yêu cầu; điều chỉnh so với mục "Kế hoạch tuần 9" của báo cáo tuần 8 (gác phần tuần 8; NFR-07 bản dev trên máy dev); khó khăn; phần chưa làm (nếu có); hạn chế đã biết. Kết quả deploy và NFR-08 ghi ở đây, vì báo cáo tuần 8 đã nộp.
 - Dựng `Báo cáo tuần 9.docx` như báo cáo tuần 8.
 - `README.md` mục "Tiến độ": ghi đúng trạng thái tuần 8, tuần 9.
