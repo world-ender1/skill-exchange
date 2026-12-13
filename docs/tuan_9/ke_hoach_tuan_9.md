@@ -75,6 +75,8 @@ Q1, Q2 đã chốt (D146, D142). Làm theo `README.md` mục "Triển khai" (vi�
 
 **Trạng thái (2026-12-11):** bước 1–7 của "Thứ tự chạy" xong ngày 2026-12-10: Chrome 52/52 ô đạt (TC531). Lỗi ô giờ sửa ở `677f247`, TC650 đạt ngày 2026-12-11. Dữ liệu cho bước 8 đã nạp (`run.5677`, 2026-12-11 01:07); hạn chấp nhận các yêu cầu đang chờ là khoảng 9 giờ sáng 12/12. TC528, TC534 đạt ngày 2026-12-11 (Claude làm, D147). Còn lại: bước 8 (Edge: Claude làm, người dùng đăng nhập; Firefox và TC529: người dùng làm) và bước 9.
 
+**Trạng thái (2026-12-13):** bước 8 xong, trừ TC529. Edge 159 (TC532) và Firefox 162 (TC533) đều 13/13 ô đạt; người dùng tự kiểm cả hai ngày 12/12 và 13/12, trên dữ liệu nạp lại lúc 09:17 ngày 12/12. Ảnh S05, S09 tối chụp lại ngày 13/12. Cách hiểu "Console không có lỗi" ở S02 (phản hồi 400 do ô cố ý gây ra) chốt vào D147. Còn lại: TC529 (người dùng, mạng 4G) và bước 9.
+
 Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạm vi, người kiểm và dữ liệu của D147: trước mỗi lượt trình duyệt chạy `docs/tuan_8/kiem_thu/du_lieu_nfr08.sql`; xong TC524–TC534 và TC647 thì chạy TC649 (xóa sạch DB Heroku, nạp lại dữ liệu demo). Ảnh ở `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
 
 **Thứ tự chạy** (lập 2026-12-10, sau khi chốt D147). Phần giao diện của Bước 1 (TC525–TC527, TC530) chạy chung lượt Chrome với TC531, vì cùng cần người dùng đăng nhập. "Người dùng" làm trong tab Claude điều khiển; Claude bật hoặc tắt chế độ tối và đăng xuất giữa các lượt.

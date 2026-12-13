@@ -16,7 +16,7 @@ File này viết ở Bước 0 (2026-12-04) với hai phần: **mốc** trước
 | `backend/src/test/java/com/skillexchange/admin/CatalogSnapshots.java` | Mở `CatalogSnapshot` của tuần 5 cho package `common`, vì D117 không cho sửa file test cũ |
 | `ket_qua.txt` | Kết quả lần chạy gần nhất: mỗi lớp test một dòng `Tests run`, cộng dòng tổng |
 | `du_lieu_nfr08.sql` | Dữ liệu cho các ô NFR-08 trên bản Heroku: yêu cầu chờ, phiên ở bốn trạng thái, đánh giá, báo cáo sự cố (quyết định tuần 9, D147); chạy trong dyno tạm trước mỗi lượt trình duyệt |
-| `anh/` | Ảnh của NFR-08 và các ô không đạt (D128); tạo ở Bước 6, **chưa có** |
+| `anh/` | Ảnh của NFR-08 (D128): S05, S09 ở 360 px chế độ tối của Chrome (TC531), Edge (TC532), Firefox (TC533). Không có ô nào không đạt |
 
 ## Cách chạy lại
 
@@ -243,7 +243,7 @@ Claude không đăng nhập trên bản Heroku. Khi cần một tài khoản, ng
 
 Dữ liệu dùng để kiểm:
 - 6 tài khoản demo và admin;
-- `du_lieu_nfr08.sql`, chạy trong dyno tạm hai lần: trước lượt Chrome (2026-12-10), và một lần chung cho hai lượt Firefox, Edge (2026-12-11 01:07, dyno `run.5677`).
+- `du_lieu_nfr08.sql`, chạy trong dyno tạm trước lượt Chrome (2026-12-10) và trước hai lượt Firefox, Edge (2026-12-11 01:07, dyno `run.5677`). Lần nạp sau quá hạn chấp nhận yêu cầu (khoảng 9 giờ sáng 12/12), nên được chạy lại lúc 2026-12-12 09:17 (giờ Việt Nam), ngay trước hai lượt; số dyno của lần này không được ghi lại. Mốc của lần nạp đọc được từ `created_at` của yêu cầu id 38–48 (câu SELECT ngày 2026-12-13, dyno `run.1712`).
 
 | Ca | Ngày | Cách chạy | Kết quả |
 | --- | --- | --- | --- |
@@ -255,15 +255,14 @@ Dữ liệu dùng để kiểm:
 | TC529 | 2026-12-10 | Từ mạng của máy dev: `Test-NetConnection <host DB> -Port 5432`; đối chứng `hh-pgsql-public.ebi.ac.uk` cổng 5432 | Host DB không kết nối được (hết giờ chờ); máy đối chứng kết nối được. **Chưa chạy:** đo từ một mạng khác, gồm cả 4 cổng của tên miền app |
 | TC530 | 2026-12-10 | Dyno tạm chạy câu `datctype` của ca. Chrome: admin thêm "TIẾNG ANH" vào nhóm Ngoại ngữ ở A01 | `datctype` = `en_US.UTF-8`; trong dyno, `lower('Ế')` cho `ế`. Giao diện: `POST /api/admin/skills` trả 409, trang hiện "Tên kỹ năng đã tồn tại", danh mục vẫn 26 kỹ năng. **Đạt** |
 | TC531 | 2026-12-10 | Chrome 158 trên máy dev, Heroku v6 (`3044a26`), cách kiểm theo D147: người dùng bật DevTools `Responsive` (1280 × 720, 360 × 720); Claude bật chế độ tối bằng cách đổi điều kiện `prefers-color-scheme`. Bấm bằng `element.click()`, vì bấm bằng chuột ảo bị treo khi DevTools mở. Mỗi ô được kiểm bốn điều: Console không lỗi; không cuộn ngang (`scrollWidth` bằng `clientWidth`; riêng 360 px kiểm thêm không phần tử nào vượt mép phải); ảnh chụp đọc được; thao tác chính làm được | **52/52 ô đạt** (26 ô ở 1280 px, 26 ô ở 360 px). Thao tác chính trả mã mong đợi: S03, S04 và A01 `PUT` 200; S07 `POST` 201; S08 `accept` 200; S09 `start` và `complete` 200, đánh giá và báo cáo sự cố 201; S10 `GET search` 200. Ảnh: `anh/TC531_S05_360_toi_chrome.png`, `anh/TC531_S09_360_toi_chrome.png`. **Một lỗi hiển thị** (mục dưới, lỗi 4): ô giờ ở S07 360 px. Đã sửa ở v7, kiểm lại bằng TC650 (tuần 9): đạt. Hai ghi chú không tính là lỗi: nhãn tab "Tìm người hướng dẫn" ở S05 1280 px xuống 2 dòng; nút thanh bên ở vài trang có `aria-label` tiếng Anh "Toggle Sidebar" (mặc định của shadcn), trang khác ghi "Mở menu". Xong lượt: đăng xuất, xóa token; tên Ukulele đã đổi lại như cũ |
-| TC532 | – | Edge, 13 ô ở 360 px tối (người dùng) | **Chưa chạy** |
-| TC533 | – | Firefox, 13 ô ở 360 px tối (người dùng) | **Chưa chạy** |
+| TC532 | 2026-12-12, 2026-12-13 | Edge 159.0.4402.55 trên máy dev, Heroku v7 (`677f247`). Người dùng tự kiểm cả 13 ô, không qua extension như bản sửa ngày 2026-12-11 của D147: DevTools `Responsive` 360 × 720, chế độ tối bằng điều kiện `prefers-color-scheme: dark` (ảnh hôm 12/12 và 13/12 đều ở nền tối). S01–S08 làm ngày 12/12 (09:37–09:51), S09–A03 làm ngày 13/12 (khoảng 13:00). Thao tác ghi đối chiếu bằng câu SELECT trên DB Heroku (dyno `run.1712`) và ảnh chụp | **13/13 ô đạt** (người dùng báo, 2026-12-13). Dấu vết trong DB: S07 An gửi Chi (yêu cầu id 49, 09:46); S08 An chấp nhận yêu cầu của **Hà** (id 41, 09:50; kế hoạch ghi Giang, nhưng chấp nhận người nào cũng là đúng thao tác chính); S09 An đánh giá phiên #29 với Hà (trang hiện "Bạn đã đánh giá phiên này"). A03 tìm "An" ra An và Giang, đúng D110 (khớp chuỗi con: "Gi**an**g"). **S02:** Console của Edge có một dòng đỏ `POST /api/auth/verify-email 400`. Đây là phản hồi mà ô cố ý gây ra (token `abc` sai), và trang báo link không hợp lệ; theo phần làm rõ ở D147 ngày 2026-12-13 thì **không tính là lỗi**. Lượt Chrome không thấy dòng này vì công cụ đọc Console của extension chỉ đọc thông điệp của trang. Các ô làm ngày 13/12, người dùng xác nhận đã kiểm ở chế độ tối, nhưng ảnh chụp lúc đó ở chế độ sáng nên không dùng làm ảnh của ca. Ảnh S05, S09 ở 360 px tối chụp lại ngày 13/12 (13:27): `anh/TC532_S05_360_toi_edge.png`, `anh/TC532_S09_360_toi_edge.png` (phiên #29) |
+| TC533 | 2026-12-12, 2026-12-13 | Firefox 162.0 trên máy dev, Heroku v7 (`677f247`). Người dùng tự kiểm: Responsive Design Mode 360 × 720, chế độ tối bằng điều kiện `prefers-color-scheme: dark` (nút giả lập ở khung Rules của Inspector, hoặc cài đặt "Website appearance: Dark" của Firefox). S01–S08 làm ngày 12/12 (khoảng 10:31), S09–A03 làm ngày 13/12 (khoảng 13:04) | **13/13 ô đạt** (người dùng báo, 2026-12-13). Dấu vết trong DB: S07 An gửi Dũng (id 50, 10:31); S08 An chấp nhận yêu cầu của Bình (id 38, 10:31); S09 An bấm Bắt đầu ở phiên #26 với Dũng (trang hiện "Đã bắt đầu phiên", trạng thái Đang diễn ra). Ảnh S05, S09 ở 360 px tối chụp lại ngày 13/12 (13:32; chế độ tối bằng cài đặt "Website appearance: Dark" của Firefox, cùng điều kiện `prefers-color-scheme`): `anh/TC533_S05_360_toi_firefox.png`, `anh/TC533_S09_360_toi_firefox.png` (phiên #26, "Bắt đầu lúc: 13:03, CN 13/12/2026") |
 | TC534 | 2026-12-10, 2026-12-11 | 2026-12-10: `curl` file JavaScript chính, có gửi `Accept-Encoding`. 2026-12-11 (cách đo sửa theo D147): Chrome 158 qua extension, chưa đăng nhập, mạng của máy dev, không giả lập mạng chậm, Heroku v7. Mở `/login`, rồi tải lại bỏ qua cache (Ctrl+Shift+R) 3 lần; mỗi lần đọc Navigation Timing và Resource Timing | Nén: `Content-Encoding: gzip` (đo cả hai ngày). File JS tải 170.4 kB thay cho 563.9 kB. Ba lần: Load 2.033 s, 1.870 s, 1.868 s, **trung vị 1.870 s**. Mỗi lần: transferred 355.4 kB (dữ liệu sau khi giải nén 837.1 kB), 7 yêu cầu, không tài nguyên nào lấy từ cache. **Đạt** (ca chỉ đòi ghi số; tiêu chí nén đạt) |
 
 **Lỗi 4 (tìm ra ở TC531, đã sửa).** Ở S07 360 px, ô giờ (`<input type="time">`) chỉ rộng 128 px. Ngôn ngữ của trang là tiếng Việt, nhưng Chrome để ngôn ngữ en-US nên ô hiện giờ dạng 12 giờ ("09:00 AM"), và biểu tượng đồng hồ che mất một phần chữ "AM". Sửa ở `677f247`: dưới 640 px ô giờ xuống hàng riêng, rộng bằng ô ngày; từ 640 px thì nằm cùng hàng, rộng 10rem. TC650 được viết trước khi sửa, theo D136 (một lỗi một commit `fix:` có ca riêng). Kết quả kiểm lại ở README kiểm thử tuần 9.
 
-**Chưa chạy** (cập nhật 2026-12-11):
+**Chưa chạy** (cập nhật 2026-12-13):
 - **TC529** phần đo từ mạng khác: người dùng chuyển laptop sang mạng 4G, Claude chạy lệnh đo.
-- **TC532** (Edge, 13 ô): Claude làm qua extension Claude trên Edge; người dùng bật DevTools và đăng nhập (D147, sửa 2026-12-11). **TC533** (Firefox, 13 ô): người dùng làm. Dữ liệu đã nạp ngày 2026-12-11. Bốn yêu cầu đang chờ chỉ chấp nhận được trước giờ đề xuất, sớm nhất khoảng 9 giờ sáng 12/12; quá mốc đó thì phải chạy lại `du_lieu_nfr08.sql`.
 
 ## Đối chiếu code với quyết định (D116–D133)
 
@@ -283,7 +282,7 @@ Dữ liệu dùng để kiểm:
 | D125 | `IncidentReportRepository`: câu danh sách thay 5 cột riêng tư bằng `CAST(NULL AS String)`, dùng chung phần FROM/JOIN với câu chi tiết; TC512 (log SQL) | Khớp |
 | D126 | `ScenarioTest` K1–K4; K1 lấy mã xác thực từ thư trong mock `JavaMailSender` | Khớp |
 | D127 | `perf/`: `PerfSeedWriter` ánh xạ kỹ năng theo tên, ghi giá trị tự khai; `PerfMain` đo `GET /api/matches?type=TWO_WAY&limit=5`, làm nóng, K = 1000, đơn luồng, dừng khi thư mục đã có; p95 theo thứ hạng gần nhất | Khớp |
-| D128 | Cách kiểm sửa theo D147 (Chrome 52 ô, Edge và Firefox mỗi trình duyệt 13 ô) | Chrome 52/52 đạt (TC531). Thời gian tải đạt (TC534, trung vị 1.870 s). Edge, Firefox (TC532, TC533) chưa chạy |
+| D128 | Cách kiểm sửa theo D147 (Chrome 52 ô, Edge và Firefox mỗi trình duyệt 13 ô) | Chrome 52/52 đạt (TC531). Thời gian tải đạt (TC534, trung vị 1.870 s). Edge 13/13, Firefox 13/13 đạt (TC532, TC533, 2026-12-13); "Console không có lỗi" làm rõ ở D147 |
 | D129 | 8 commit `fix(ui)` (`477e5f1` tới `aace3ac`), mỗi ca TC535–TC542 một commit, cộng `ec49c56` tìm ra ở TC542; cách sửa chốt trước ở kế hoạch Bước 7 (`63efe45`) | Code khớp. Kiểm tay TC535–TC540 tìm thêm 3 lỗi, đã sửa ở `681bf1d`, `ccf4c4a`, `838d5d0` theo cách chốt ở kế hoạch Bước 7; TC540, TC543, TC544 đạt sau khi sửa (mục "Kiểm thủ công") |
 | D130 | Không thêm migration | Khớp (hạn chế, ghi vào báo cáo) |
 | D131 | Sửa ngược trong `04a6b44` | Khớp |
@@ -292,7 +291,7 @@ Dữ liệu dùng để kiểm:
 
 ## Giới hạn
 
-- **Deploy, smoke test và NFR-08 chạy ở tuần 9 trên Heroku** (D146), không phải trên máy chủ EC2 như kế hoạch tuần 8. Còn chưa chạy: TC529 phần đo từ mạng khác, TC532, TC533 (mục "Kiểm thủ công").
+- **Deploy, smoke test và NFR-08 chạy ở tuần 9 trên Heroku** (D146), không phải trên máy chủ EC2 như kế hoạch tuần 8. Còn chưa chạy: TC529 phần đo từ mạng khác (mục "Kiểm thủ công"). Edge, Firefox chỉ kiểm 13 ô mỗi trình duyệt, 39 ô còn lại không kiểm (D147). Kết quả từng ô của Edge, Firefox do người dùng báo; Claude chỉ đối chiếu được các thao tác ghi (qua DB) và ảnh chụp, không đối chiếu được các ô chỉ xem.
 - **NFR-08 trên Chrome (TC531) dùng các cách thay thế:** bề rộng 360 px và 1280 px là giả lập thiết bị của DevTools; chế độ tối bật bằng cách đổi điều kiện `prefers-color-scheme` của CSS trong trang, không bật ở hệ điều hành; Claude bấm bằng `element.click()`. Edge và Firefox chỉ kiểm 13 ô ở 360 px tối; 1280 px và chế độ sáng chỉ kiểm trên Chrome (D147).
 - **Thư xác thực vào mục Spam** ở lần chạy TC523: gửi từ Gmail mới tạo của dự án tới hộp thư `@vnu.edu.vn`. Trên bản Heroku thư cũng vào mục Spam (TC524, 2026-12-10). Trang đăng nhập sau khi đăng ký chỉ nhắc "mở hộp thư email trường", chưa nhắc xem mục Spam. Hướng dẫn deploy ở `README.md` viết theo D118–D122 và D133 (AWS EC2), chưa thử trên máy chủ thật. Từ 10/12 hướng dẫn viết lại cho Heroku (quyết định tuần 9, D142–D145).
 - **Kiểm tay các điểm giao diện của Bước 7 (TC535–TC544) chạy trên một trình duyệt** (Chrome 158) và dùng các cách thay thế. Cây Accessibility đọc qua extension, không qua bảng của DevTools. Mạng chậm giả bằng cách bọc `fetch`. Bề rộng 360 px và 1280 px giả bằng `iframe`. Bước S07 sang S07 của TC536 giả bằng `pushState`. Sau khi sửa 3 lỗi, chỉ chạy lại các ca chạm tới chỗ sửa (TC537 (a), TC540, TC543, TC544), không chạy lại cả lượt. Frontend vẫn không có test tự động (D132).
