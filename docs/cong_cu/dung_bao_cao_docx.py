@@ -14,6 +14,9 @@
 # 3. Ghép phần đầu của docx khuôn (trang bìa, lời cam đoan, tóm tắt, danh mục) giữ nguyên XML,
 #    dựng lại mục lục theo các tiêu đề mới, giữ chân trang đánh số trang. Nếu file md có mục
 #    "# TÓM TẮT" ngay trước "# CHƯƠNG 1" thì chữ của mục đó thay cho phần chữ dưới tiêu đề TÓM TẮT.
+#    Dưới tiêu đề "DANH MỤC HÌNH VẼ VÀ BẢNG BIỂU" dựng hai danh sách (hình, bảng) từ các chú thích,
+#    mỗi danh sách là một field TOC lấy theo style chú thích. Dòng "Hà Nội, tháng m năm yyyy" trên bìa
+#    đổi theo --thang-bia (mặc định: tháng hiện tại).
 # 4. Nếu có LibreOffice và pdftotext: in ra PDF, tìm trang của từng tiêu đề, điền số trang vào mục lục,
 #    lặp tới khi số trang không đổi. Không có thì để trống, Word điền khi mở file (file bật updateFields).
 #
@@ -31,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -124,10 +128,11 @@ def chia_cot_bang(lines):
 
 
 class ThanBai:
-    """Kết quả tiền xử lý: markdown cho pandoc, danh sách tiêu đề, dòng mã dài nhất của các hình."""
+    """Kết quả tiền xử lý: markdown cho pandoc, danh sách tiêu đề và chú thích, dòng mã dài nhất của các hình."""
 
     def __init__(self, md):
         self.tieu_de = []  # (cấp, chữ, tên bookmark)
+        self.chu_thich = []  # ("hinh" hoặc "bang", chữ, tên bookmark), theo thứ tự trong bài
         self.dong_ma_dai_nhat = 0
         self.markdown = self._xu_ly(md)
 
@@ -186,9 +191,11 @@ class ThanBai:
                 out.append(f'::: {{custom-style="Hinh"}}\n![]({duong_dan}){{width={rong}in}}\n:::')
                 i += 1
                 continue
-            m = re.match(r"^\*((Bảng|Hình) \d+\.\d+: .*)\*$", l)
+            m = re.match(r"^\*((Bảng|Hình) (\d+)\.(\d+): .*)\*$", l)
             if m:
                 kieu = "Chu thich bang" if m.group(2) == "Bảng" else "Chu thich hinh"
+                loai = "bang" if m.group(2) == "Bảng" else "hinh"
+                self.chu_thich.append((loai, m.group(1), f"h_{loai}_{m.group(3)}_{m.group(4)}"))
                 out.append(f'::: {{custom-style="{kieu}"}}\n{m.group(1)}\n:::')
                 i += 1
                 continue
@@ -278,9 +285,10 @@ def chu_cua(xml):
 class PhanDau:
     """Phần đầu lấy từ docx khuôn: bìa, cam đoan, tóm tắt, mục lục (dựng lại), danh mục."""
 
-    def __init__(self, khuon_xml, styles_xml, bo_viet_tat, tom_tat=None):
+    def __init__(self, khuon_xml, styles_xml, bo_viet_tat, thang_bia, tom_tat=None):
         body = khuon_xml[khuon_xml.index("<w:body>") + len("<w:body>"):]
         h1 = id_style(styles_xml, "heading 1")
+        self.h1 = h1
         self.toc1 = id_style(styles_xml, "toc 1")
         self.toc2 = id_style(styles_xml, "toc 2")
         self.hyperlink = id_style(styles_xml, "Hyperlink")
@@ -310,10 +318,12 @@ class PhanDau:
                 duoi = duoi.replace(dong[0], "")
             else:
                 print(f"  không thấy đúng một dòng '{viet_tat}' trong danh mục từ viết tắt, giữ nguyên")
-        self.truoc_toc = body[:self.dau_toc]
+        self.truoc_toc = self._doi_thang_bia(body[:self.dau_toc], thang_bia)
         if tom_tat:
             self.truoc_toc = self._thay_tom_tat(self.truoc_toc, h1, tom_tat)
         self.sau_toc = duoi
+        # vùng của danh mục hình, bảng: từ sau tiêu đề của nó tới tiêu đề cấp 1 kế tiếp (Danh mục từ viết tắt)
+        self.danh_muc_dau, self.danh_muc_cuoi = self._tach_danh_muc(duoi, h1)
         # các tiêu đề cấp 1 của phần đầu (Lời cam đoan, Tóm tắt, ...) kèm tên bookmark để mục lục trỏ tới
         self.tieu_de = []
         for p in re.findall(r"<w:p[ >](?:(?!</w:p>).)*</w:p>", self.truoc_toc + self.sau_toc, re.S):
@@ -321,6 +331,29 @@ class PhanDau:
                 bm = re.search(r'<w:bookmarkStart [^>]*w:name="([^"]+)"', p)
                 if bm:
                     self.tieu_de.append((1, chu_cua(p), bm.group(1)))
+
+    @staticmethod
+    def _doi_thang_bia(xml, thang_bia):
+        """Đổi "Hà Nội, tháng 11 năm 2026" trên bìa; dòng ngày của lời cam đoan ghi "…" nên không bị đổi."""
+        thang, nam = thang_bia
+        moi, so_cho = re.subn(r"Hà Nội, tháng \d{1,2} năm \d{4}", f"Hà Nội, tháng {thang} năm {nam}", xml)
+        if so_cho != 1:
+            print(f"  thấy {so_cho} dòng 'Hà Nội, tháng … năm …' có số trên bìa (cần đúng 1), giữ nguyên")
+            return xml
+        print(f"Bìa: Hà Nội, tháng {thang} năm {nam}")
+        return moi
+
+    @staticmethod
+    def _tach_danh_muc(xml, h1):
+        """Trả (phần tới hết tiêu đề danh mục hình, bảng; phần từ tiêu đề cấp 1 kế tiếp); (None, None) nếu không thấy."""
+        doan = list(re.finditer(r"<w:p[ >](?:(?!</w:p>).)*</w:p>", xml, re.S))
+        la_h1 = [re.search(f'<w:pStyle w:val="{h1}"\\s*/>', m.group(0)) is not None for m in doan]
+        vt = [i for i, m in enumerate(doan) if la_h1[i] and chu_cua(m.group(0)).strip() == "DANH MỤC HÌNH VẼ VÀ BẢNG BIỂU"]
+        sau = [m for i, m in enumerate(doan) if vt and i > vt[0] and la_h1[i]]
+        if len(vt) != 1 or not sau:
+            print("  không thấy tiêu đề DANH MỤC HÌNH VẼ VÀ BẢNG BIỂU và tiêu đề kế tiếp; giữ nguyên phần danh mục")
+            return None, None
+        return xml[:doan[vt[0]].end()], xml[sau[0].start():]
 
     @staticmethod
     def _thay_tom_tat(xml, h1, tom_tat):
@@ -335,25 +368,45 @@ class PhanDau:
             sys.exit("Không thấy tiêu đề cấp 1 nào sau TÓM TẮT ở phần đầu của docx khuôn.")
         return xml[:doan[vt[0]].end()] + "".join(doan_tom_tat(d) for d in tom_tat) + xml[sau[0].start():]
 
-    def muc_luc(self, tieu_de_than, so_trang):
+    def truong_toc(self, lenh, cac_dong, so_trang):
+        """Một field TOC của Word, phần kết quả điền sẵn: mỗi dòng là link tới bookmark, tab chấm, số trang.
+        Word dựng lại phần kết quả theo lệnh `lenh` khi cập nhật field (file bật updateFields)."""
         doan = []
-        tat_ca = self.tieu_de + tieu_de_than
-        for i, (cap, chu, neo) in enumerate(tat_ca):
+        for i, (cap, chu, neo) in enumerate(cac_dong):
             style = self.toc1 if cap == 1 else self.toc2
-            mo = ('<w:fldChar w:fldCharType="begin" w:dirty="true"/><w:instrText xml:space="preserve">TOC \\h \\o "1-3"'
+            mo = (f'<w:fldChar w:fldCharType="begin" w:dirty="true"/><w:instrText xml:space="preserve">{lenh}'
                   '</w:instrText><w:fldChar w:fldCharType="separate"/>') if i == 0 else ""
             doan.append(
                 f'<w:p><w:pPr><w:pStyle w:val="{style}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{self.tab}"/>'
                 f'</w:tabs></w:pPr><w:r>{mo}<w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve"> HYPERLINK \\l "{neo}" '
                 f'</w:instrText><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:rStyle w:val="{self.hyperlink}"/></w:rPr>'
-                f'<w:t>{chu}</w:t></w:r><w:r><w:tab/><w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve"> PAGEREF '
+                f'<w:t xml:space="preserve">{escape(chu)}</w:t></w:r><w:r><w:tab/><w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve"> PAGEREF '
                 f'{neo} \\h </w:instrText><w:fldChar w:fldCharType="separate"/><w:t>{so_trang.get(chu, "")}</w:t>'
                 f'<w:fldChar w:fldCharType="end"/><w:fldChar w:fldCharType="end"/></w:r></w:p>')
         doan.append('<w:p><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
         return "".join(doan)
 
-    def xml(self, tieu_de_than, so_trang):
-        fm = self.truoc_toc + self.muc_luc(tieu_de_than, so_trang) + self.sau_toc
+    def muc_luc(self, tieu_de_than, so_trang):
+        return self.truong_toc('TOC \\h \\o "1-3"', self.tieu_de + tieu_de_than, so_trang)
+
+    def danh_muc(self, chu_thich, so_trang):
+        """Danh sách hình rồi danh sách bảng; mỗi danh sách lấy theo style chú thích (\\t), nên Word xếp vào style toc 1."""
+        doan = []
+        for loai, nhan, ten_style in [("hinh", "Hình vẽ", "Chu thich hinh"), ("bang", "Bảng biểu", "Chu thich bang")]:
+            cac_dong = [(1, chu, neo) for l, chu, neo in chu_thich if l == loai]
+            if not cac_dong:
+                continue
+            doan.append('<w:p><w:pPr><w:keepNext/><w:spacing w:before="120" w:after="60"/></w:pPr>'
+                        f'<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>{nhan}</w:t></w:r></w:p>')
+            doan.append(self.truong_toc(f'TOC \\h \\z \\t "{ten_style},1"', cac_dong, so_trang))
+        return "".join(doan)
+
+    def xml(self, than, so_trang):
+        if self.danh_muc_dau is None:
+            sau_toc = self.sau_toc
+        else:
+            sau_toc = self.danh_muc_dau + self.danh_muc(than.chu_thich, so_trang) + self.danh_muc_cuoi
+        fm = self.truoc_toc + self.muc_luc(than.tieu_de, so_trang) + sau_toc
         fm = re.sub(r'\s+w14:[A-Za-z]+="[^"]*"', "", fm)  # document.xml của pandoc không khai báo namespace w14
         if re.search(r"<(?!w:)[a-zA-Z0-9]+:", fm):
             sys.exit("Phần đầu của docx khuôn có phần tử ngoài namespace w:, script chưa xử lý được.")
@@ -361,11 +414,30 @@ class PhanDau:
         return re.sub(r'(<w:bookmark(?:Start|End) [^>]*w:id=")(\d+)"', lambda m: f'{m.group(1)}{90000 + int(m.group(2))}"', fm)
 
 
-def hau_xu_ly(docx_pandoc, docx_ra, khuon_xml, phan_dau, tieu_de_than, so_trang):
+def dat_neo_chu_thich(doc, chu_thich):
+    """Đặt bookmark (tên lấy từ file md) quanh từng đoạn chú thích để danh mục hình, bảng trỏ tới.
+    Đoạn chú thích thứ k có style ChuthichHinh ứng với chú thích "Hình" thứ k trong file md (bảng cũng vậy)."""
+    con_lai = {loai: [neo for l, _, neo in chu_thich if l == loai] for loai in ("hinh", "bang")}
+    so_id = [80000]  # id riêng, không trùng bookmark của pandoc (số nhỏ) và của phần đầu (từ 90000)
+
+    def dat(m):
+        loai = "hinh" if m.group(2) == "Hinh" else "bang"
+        if not con_lai[loai]:
+            sys.exit(f"Trong docx có nhiều đoạn chú thích {loai} hơn trong file md.")
+        neo, so_id[0] = con_lai[loai].pop(0), so_id[0] + 1
+        return (f'{m.group(1)}<w:bookmarkStart w:id="{so_id[0]}" w:name="{neo}"/>{m.group(3)}'
+                f'<w:bookmarkEnd w:id="{so_id[0]}"/></w:p>')
+    doc = re.sub(r'(<w:p><w:pPr><w:pStyle w:val="Chuthich(Hinh|Bang)"\s*/>.*?</w:pPr>)(.*?)</w:p>', dat, doc, flags=re.S)
+    if any(con_lai.values()):
+        sys.exit(f"Không thấy đoạn chú thích trong docx cho: {con_lai}")
+    return doc
+
+
+def hau_xu_ly(docx_pandoc, docx_ra, khuon_xml, phan_dau, than, so_trang):
     sect_khuon = re.findall(r"<w:sectPr>.*?</w:sectPr>", khuon_xml, re.S)[-1]
     with zipfile.ZipFile(docx_pandoc) as zin:
         files = {n: zin.read(n) for n in zin.namelist() if not n.endswith("/")}
-    doc = files["word/document.xml"].decode("utf8")
+    doc = dat_neo_chu_thich(files["word/document.xml"].decode("utf8"), than.chu_thich)
 
     def sua_bang(m):  # chữ trong ô dùng style Bang; thêm khoảng trống sau bảng như bản cũ
         t = re.sub(r'<w:pStyle w:val="(Compact|BodyText|FirstParagraph)" ?/>', '<w:pStyle w:val="Bang"/>', m.group(0))
@@ -383,7 +455,7 @@ def hau_xu_ly(docx_pandoc, docx_ra, khuon_xml, phan_dau, tieu_de_than, so_trang)
         sect = re.sub(r"<w:(header|footer)Reference [^>]*/>", "", sect_khuon)
     doc = re.sub(r"<w:sectPr[ >].*?</w:sectPr>\s*</w:body>", sect + "</w:body>", doc, flags=re.S)
     i = doc.index("<w:body>") + len("<w:body>")
-    doc = doc[:i] + phan_dau.xml(tieu_de_than, so_trang) + doc[i:]
+    doc = doc[:i] + phan_dau.xml(than, so_trang) + doc[i:]
     files["word/document.xml"] = doc.encode("utf8")
 
     # Word hỏi cập nhật field khi mở file, để số trang mục lục theo đúng cách Word dàn trang.
@@ -434,8 +506,8 @@ def tim_soffice():
     return None
 
 
-def do_so_trang(docx, thu_muc, soffice, tieu_de):
-    """In ra PDF bằng LibreOffice, trả về {tiêu đề: số trang hiển thị} và tổng số trang của PDF."""
+def do_so_trang(docx, thu_muc, soffice, tieu_de, chu_thich, tieu_de_dau_than):
+    """In ra PDF bằng LibreOffice, trả về {tiêu đề hoặc chú thích: số trang hiển thị} và tổng số trang của PDF."""
     subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(thu_muc), str(docx)],
                    check=True, capture_output=True)
     pdf = Path(thu_muc) / (Path(docx).stem + ".pdf")
@@ -451,21 +523,33 @@ def do_so_trang(docx, thu_muc, soffice, tieu_de):
                 tim_thay[t] = str(p)  # trang bìa (chỉ số 0) không đánh số, nên số hiển thị = chỉ số tính từ 0
                 bat_dau = p
                 break
+    # Chú thích dài có thể xuống dòng, nên tìm dòng bắt đầu bằng "Bảng 3.1:" thay vì cả câu. Tìm từ trang của
+    # tiêu đề đầu tiên của phần thân, để không lấy nhầm chính dòng đó trong danh mục hình, bảng ở phần đầu.
+    bat_dau = int(tim_thay.get(tieu_de_dau_than, 0))
+    for t in chu_thich:
+        tien_to = t.split(":")[0] + ":"
+        for p in range(bat_dau, len(trang)):
+            if any(dong.strip().startswith(tien_to) for dong in trang[p].split("\n")):
+                tim_thay[t] = str(p)
+                bat_dau = p
+                break
     return tim_thay, len(trang)
 
 
 # ---------------------------------------------------------------- chạy
 
-def dung(nguon, khuon, ra, bo_viet_tat):
+def dung(nguon, khuon, ra, bo_viet_tat, thang_bia):
     md = nguon.read_text(encoding="utf8")
     than = ThanBai(md)
+    print(f"Chú thích: {sum(l == 'hinh' for l, _, _ in than.chu_thich)} hình, "
+          f"{sum(l == 'bang' for l, _, _ in than.chu_thich)} bảng.")
     with zipfile.ZipFile(khuon) as z:
         khuon_xml = z.read("word/document.xml").decode("utf8")
         styles_xml = z.read("word/styles.xml").decode("utf8")
     tom_tat = doc_tom_tat(md)
     if tom_tat:
         print(f"TÓM TẮT lấy từ file nguồn ({len(tom_tat)} đoạn).")
-    phan_dau = PhanDau(khuon_xml, styles_xml, bo_viet_tat, tom_tat)
+    phan_dau = PhanDau(khuon_xml, styles_xml, bo_viet_tat, thang_bia, tom_tat)
     soffice = tim_soffice() if shutil.which("pdftotext") else None
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -476,25 +560,26 @@ def dung(nguon, khuon, ra, bo_viet_tat):
                         f"--resource-path={nguon.parent}", f"--reference-doc={tmp / 'khuon.docx'}",
                         "-o", str(tmp / "pandoc.docx")], check=True)
         tat_ca_tieu_de = [t[1] for t in phan_dau.tieu_de + than.tieu_de]
+        tat_ca_chu_thich = [c[1] for c in than.chu_thich]
         ban_nhap = tmp / "ban_nhap.docx"
         if not soffice:
-            print("Không có LibreOffice hoặc pdftotext: mục lục để trống số trang, Word điền khi mở file.")
-            hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than.tieu_de, {})
+            print("Không có LibreOffice hoặc pdftotext: mục lục và danh mục để trống số trang, Word điền khi mở file.")
+            hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than, {})
             tong = None
         else:
             # lượt đầu dùng số giả "0" để dòng mục lục khác dòng tiêu đề khi tìm trong PDF; lặp tới khi ổn định
-            so_trang = {t: "0" for t in tat_ca_tieu_de}
+            so_trang = {t: "0" for t in tat_ca_tieu_de + tat_ca_chu_thich}
             for _ in range(3):
-                hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than.tieu_de, so_trang)
-                moi, tong = do_so_trang(ban_nhap, tmp, soffice, tat_ca_tieu_de)
-                thieu = [t for t in tat_ca_tieu_de if t not in moi]
+                hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than, so_trang)
+                moi, tong = do_so_trang(ban_nhap, tmp, soffice, tat_ca_tieu_de, tat_ca_chu_thich, than.tieu_de[0][1])
+                thieu = [t for t in tat_ca_tieu_de + tat_ca_chu_thich if t not in moi]
                 if thieu:
                     print("  không tìm thấy trong PDF:", ", ".join(thieu))
                 if moi == so_trang:
                     break
                 so_trang = moi
             else:
-                hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than.tieu_de, so_trang)
+                hau_xu_ly(tmp / "pandoc.docx", ban_nhap, khuon_xml, phan_dau, than, so_trang)
         try:
             shutil.copyfile(ban_nhap, ra)
         except PermissionError:
@@ -515,7 +600,14 @@ def main():
     ap.add_argument("--ra", type=Path, help=f"docx đầu ra (mặc định: '{TEN_RA_MAC_DINH}' cạnh file nguồn)")
     ap.add_argument("--bo-viet-tat", nargs="*", default=["CORS"],
                     help="từ viết tắt cần bỏ khỏi danh mục của docx khuôn")
+    hom_nay = date.today()
+    ap.add_argument("--thang-bia", default=f"{hom_nay.month}/{hom_nay.year}",
+                    help="tháng ghi trên bìa, dạng m/yyyy (mặc định: tháng hiện tại)")
     a = ap.parse_args()
+    m = re.fullmatch(r"(\d{1,2})/(\d{4})", a.thang_bia)
+    if not m or not 1 <= int(m.group(1)) <= 12:
+        sys.exit(f"--thang-bia phải có dạng m/yyyy, ví dụ 12/2026 (nhận: {a.thang_bia})")
+    thang_bia = (int(m.group(1)), m.group(2))
     nguon, khuon = a.nguon.resolve(), a.khuon.resolve()
     ra = (a.ra or nguon.parent / TEN_RA_MAC_DINH).resolve()
     for p in (nguon, khuon):
@@ -523,7 +615,7 @@ def main():
             sys.exit(f"Không thấy {p}")
     if not shutil.which("pandoc"):
         sys.exit("Cần cài pandoc 3.x.")
-    dung(nguon, khuon, ra, a.bo_viet_tat)
+    dung(nguon, khuon, ra, a.bo_viet_tat, thang_bia)
 
 
 if __name__ == "__main__":
