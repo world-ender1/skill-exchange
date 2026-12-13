@@ -77,6 +77,10 @@ Ngoài phạm vi TC634, ghi để biết: khối kiểm thử của Phụ lục 
 
 TC635 chạy ngày 2026-12-10, ngay sau TC618, với bản băm của máy chủ lấy từ lệnh nạp: `git grep` bản băm này cho 0 chỗ; `git ls-files` không có `.env`, `.env.prod` hay file `.pem` nào. `docs/tuan_9/Báo cáo tổng.docx` lúc đó chưa có. **Đạt.** Chạy lại sau khi dựng docx (Bước 6 phần 2).
 
+**Chạy lại 2026-12-13 sau phần 2c** (Edge, Firefox, kiểm thử cuối, TC649 vào 6.1, 6.2, Bảng 7.1, 7.2; Bảng 5.3 dòng tuần 9 kết thúc ở `5997a74`; TC529 đã sửa 5.4, 6.1, 6.2, 7.2 ở `80bd048`). Phần thân từ dòng 81, 1128 dòng. TC631: 0 dòng. TC632: 0 dòng. Phần thân không có mã D, R. TC633: 334 số; 333 có nguyên văn trong `ket_qua.md`; số còn lại là 0.964 của TC224 (ngoại lệ đã chốt). **Đạt** cả ba. TC634: Phụ lục không đổi; README từ lần chạy trước (`5386599`) chỉ đổi phần chữ ở mục "Dữ liệu demo" (TC529) và bảng "Tiến độ", không đổi lệnh nào, nên giữ kết quả **đạt**. Bản băm mật khẩu riêng dùng ở TC649 (2026-12-13): `git grep` trên `HEAD` cho 0 chỗ.
+
+**Dựng docx 2026-12-13.** `Báo cáo tổng.docx`: `dung_bao_cao_docx.py` với khuôn là bản tuần 8; LibreOffice in 76 trang kể cả bìa (Chương 1 trang 7, Chương 6 trang 49, Phụ lục trang 73); file bật `updateFields`, người dùng mở Word để cập nhật Mục lục và danh mục. `Báo cáo tuần 9.docx`: script docx-js ở thư mục tạm, cùng định dạng bản tuần 8 (Times New Roman 13, A4, lề trái 3 cm); in ra 4 trang, đã xem từng trang. **TC635 chạy lại:** `git ls-files` không có `.env`, `.env.prod`, `.pem`, `Báo cáo tổng.docx`; bản băm của TC649 không có trong `HEAD` và không có trong hai file docx. **Đạt.**
+
 ## Nhóm E, F – Đóng gói, deploy lên Heroku và sửa lỗi (phần tuần 8, D142–D147)
 
 Kết quả TC524–TC534 (smoke test, NFR-08) ghi ở README kiểm thử tuần 8 (D146). Bản deploy: https://skill-exchange-app-0923e9022afc.herokuapp.com.
