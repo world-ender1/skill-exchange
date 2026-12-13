@@ -18,7 +18,7 @@ Repo: https://github.com/world-ender1/skill-exchange · Bản deploy: https://sk
 ## 2. Kết quả chính
 
 - **Deploy:** Heroku, một dyno Basic (512 MB, luôn bật), CSDL Heroku Postgres 17. Lần deploy đầu làm từ một bản clone mới theo README; chỉ lệch tên app vì `skill-exchange` đã có người dùng, README đã sửa theo tên thật.
-- **Smoke test, 6/7 ca đạt:** thư xác thực tới hộp thư trường sau khoảng 1 phút, nhưng nằm trong mục Spam; dữ liệu còn sau khi tải lại trang; link học chỉ hiện với người nhận sau khi chấp nhận; chứng chỉ HTTPS hợp lệ, `http` chuyển sang `https`; "TIẾNG ANH" bị báo trùng với "Tiếng Anh" (409). Ca CSDL không mở ra ngoài (TC529) mới đo từ mạng của máy dev (mục 6).
+- **Smoke test, 7/7 ca đạt:** thư xác thực tới hộp thư trường sau khoảng 1 phút, nhưng nằm trong mục Spam; dữ liệu còn sau khi tải lại trang; link học chỉ hiện với người nhận sau khi chấp nhận; chứng chỉ HTTPS hợp lệ, `http` chuyển sang `https`; "TIẾNG ANH" bị báo trùng với "Tiếng Anh" (409). Đo từ mạng 4G (13/12): app chỉ mở cổng 80, 443; CSDL nhận kết nối từ Internet nhưng từ chối mật khẩu sai và kết nối không mã hóa. Lần đo đầu từ mạng của máy dev không tới được CSDL, nên đã kết luận nhầm là CSDL không mở ra ngoài; tài liệu đã sửa theo lần đo mới.
 - **Giao diện trên Chrome (NFR-08):** 52/52 ô đạt (13 màn hình × 360/1280 px × sáng/tối) sau khi sửa S07 ở 360 px: trình duyệt để tiếng Anh hiện giờ dạng "09:00 AM" và biểu tượng đồng hồ che một phần chữ. Trang đăng nhập tải lần đầu mất trung vị 1.87 s; file JavaScript nén gzip từ 564 kB còn 170 kB.
 - **Dựng lại từ repo sạch (NFR-07), đạt:** clone từ GitHub vào thư mục trống, chạy nguyên văn README, không bước nào phải làm khác. **953/953 test** chạy trong một lệnh (5 phút 41 giây); build, lint không lỗi. Bước đăng ký, gợi ý và trang quản trị kiểm qua API. Phần bản prod là lần deploy Heroku ở trên.
 - **Dữ liệu demo, đạt:** nạp đúng số dòng; nạp lại bị chặn; bản cố ý sai một tên kỹ năng bị hủy cả lần nạp. Gợi ý của An khớp điểm tính trước: Bình 0.75, Chi 0.552 (qua kỹ năng liên quan), Dũng 0.625 (một chiều). Trên Heroku, tài khoản demo dùng mật khẩu riêng, không ghi trong repo.
@@ -46,7 +46,7 @@ Repo: https://github.com/world-ender1/skill-exchange · Bản deploy: https://sk
 ## 5. Khó khăn
 
 - **Tài khoản AWS xác minh lâu,** phải đổi nơi deploy giữa chừng.
-- **CSDL Heroku không nhận kết nối từ ngoài:** lệnh SQL (như nạp dữ liệu demo) phải chạy trong dyno tạm, nên phải thêm `psql` vào image.
+- **Máy dev không kết nối được tới CSDL Heroku:** lệnh SQL (như nạp dữ liệu demo) phải chạy trong dyno tạm, nên phải thêm `psql` vào image.
 - **Dữ liệu kiểm giao diện có hạn dùng:** yêu cầu chỉ chấp nhận được trước giờ đề xuất, nên lượt kiểm kéo dài thì phải nạp lại dữ liệu.
 - **Máy dev thiếu RAM:** Docker chiếm khoảng 2,2 GB; phải đóng bớt ứng dụng, kể cả Chrome, mới dựng lại được hệ thống, nên các bước giao diện của NFR-07 kiểm qua API.
 
@@ -55,7 +55,6 @@ Repo: https://github.com/world-ender1/skill-exchange · Bản deploy: https://sk
 Các việc dưới đây dự kiến xong trước 13/12; sau đó dựng bản Word của báo cáo tổng.
 
 - **NFR-08 trên Edge và Firefox (13 ô mỗi trình duyệt): chưa làm.** Lý do: ưu tiên NFR-07 và báo cáo tổng; máy dev còn phải cài Firefox và công cụ kiểm trên Edge.
-- **TC529 đo từ một mạng khác: chưa làm.** Lý do: cần chuyển laptop sang mạng 4G.
 - **Kiểm thử cuối (toàn bộ test, build, lint, bộ kiểm thử lược đồ, rà thay đổi code của tuần): chưa làm.** Lý do: làm sau lượt Edge, Firefox, vì lượt đó có thể kéo theo sửa giao diện.
 - **Xóa sạch CSDL Heroku, nạp lại dữ liệu demo: chưa làm.** Lý do: làm sau các lượt kiểm trên Heroku, vì các lượt đó tạo yêu cầu và phiên thử.
 - **Tập demo hai lần, bấm giờ: chưa làm.** Lý do: tập trên dữ liệu sạch, sau bước nạp lại.
@@ -66,5 +65,5 @@ Các việc dưới đây dự kiến xong trước 13/12; sau đó dựng bản
 - Đăng ký bằng email đã có bị báo trùng (409), nên người ngoài biết email đó đã đăng ký. Thư xác thực rơi vào mục Spam; thông báo sau khi đăng ký chưa nhắc xem mục này.
 - Giao diện không có test tự động; màn hẹp kiểm bằng DevTools, chưa thử trên điện thoại thật; thời gian tải trang đầu đo từ một máy, một mạng.
 - NFR-07 kiểm trên chính máy dev, nơi Java, Node.js, thư viện Maven và image Docker đã có sẵn, nên không phát hiện được lỗi chỉ gặp ở lần cài đầu tiên.
-- Bản Heroku chạy một dyno 512 MB, không tự mở rộng; NFR-03 chỉ đo trên máy dev, chưa đo tải đồng thời.
+- Bản Heroku chạy một dyno 512 MB, không tự mở rộng; NFR-03 chỉ đo trên máy dev, chưa đo tải đồng thời. CSDL Heroku mở ra Internet, chỉ được bảo vệ bằng mật khẩu và mã hóa TLS; gói đang dùng không lọc theo địa chỉ IP.
 - Gói JavaScript không tách theo trang; hai thao tác đồng thời của quản trị viên trên danh mục kỹ năng chưa được chặn.

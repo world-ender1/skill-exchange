@@ -61,7 +61,7 @@ Quy ước chung (giữ từ tuần 8):
 
 ### Bước 1 – Deploy và smoke test (phần tuần 8 còn lại; khi quay lại)
 
-**Trạng thái (2026-12-11):** đã deploy lên Heroku (v5 ngày 2026-12-10; nay là v7 `677f247`). Đạt: TC641–TC646, TC648; TC524–TC527, TC530 (README kiểm thử tuần 8); TC618. TC528 đạt ngày 2026-12-11. TC607 chưa đạt trọn vì còn chờ TC529 phần đo từ mạng khác (người dùng). TC647 chạy giữa chừng hai lần, đều sạch; lần chính thức chạy ở bước 9 của "Thứ tự chạy". Bản clone `C:\nfr07\heroku` chưa xóa (người dùng tự xóa).
+**Trạng thái (2026-12-11):** đã deploy lên Heroku (v5 ngày 2026-12-10; nay là v7 `677f247`). Đạt: TC641–TC646, TC648; TC524–TC527, TC530 (README kiểm thử tuần 8); TC618. TC528 đạt ngày 2026-12-11. TC607 đạt ngày 2026-12-13, khi TC529 đo xong từ 4G. Lần đo này cho thấy CSDL Heroku nhận kết nối từ Internet (chặn mật khẩu sai và kết nối không TLS), trái với kết luận ngày 10/12; D144, TC529 và các tài liệu nhắc lại kết luận cũ sửa cùng ngày (người dùng chốt). TC647 chạy giữa chừng hai lần, đều sạch; lần chính thức chạy ở bước 9 của "Thứ tự chạy". Bản clone `C:\nfr07\heroku` chưa xóa (người dùng tự xóa).
 
 Q1, Q2 đã chốt (D146, D142). Làm theo `README.md` mục "Triển khai" (viết lại cho Heroku theo D145):
 1. Code đóng gói của D143, D144, theo TDD: TC641–TC644 viết trước, đỏ; sửa code tới khi xanh; chạy lại các nhóm test cũ theo nhóm lớp. Commit `feat(deploy): serve frontend from spring boot for heroku`.
@@ -75,7 +75,7 @@ Q1, Q2 đã chốt (D146, D142). Làm theo `README.md` mục "Triển khai" (vi�
 
 **Trạng thái (2026-12-11):** bước 1–7 của "Thứ tự chạy" xong ngày 2026-12-10: Chrome 52/52 ô đạt (TC531). Lỗi ô giờ sửa ở `677f247`, TC650 đạt ngày 2026-12-11. Dữ liệu cho bước 8 đã nạp (`run.5677`, 2026-12-11 01:07); hạn chấp nhận các yêu cầu đang chờ là khoảng 9 giờ sáng 12/12. TC528, TC534 đạt ngày 2026-12-11 (Claude làm, D147). Còn lại: bước 8 (Edge: Claude làm, người dùng đăng nhập; Firefox và TC529: người dùng làm) và bước 9.
 
-**Trạng thái (2026-12-13):** bước 8 xong, trừ TC529. Edge 159 (TC532) và Firefox 162 (TC533) đều 13/13 ô đạt; người dùng tự kiểm cả hai ngày 12/12 và 13/12, trên dữ liệu nạp lại lúc 09:17 ngày 12/12. Ảnh S05, S09 tối chụp lại ngày 13/12. Cách hiểu "Console không có lỗi" ở S02 (phản hồi 400 do ô cố ý gây ra) chốt vào D147. Còn lại: TC529 (người dùng, mạng 4G) và bước 9.
+**Trạng thái (2026-12-13):** bước 8 xong, trừ TC529. Edge 159 (TC532) và Firefox 162 (TC533) đều 13/13 ô đạt; người dùng tự kiểm cả hai ngày 12/12 và 13/12, trên dữ liệu nạp lại lúc 09:17 ngày 12/12. Ảnh S05, S09 tối chụp lại ngày 13/12. Cách hiểu "Console không có lỗi" ở S02 (phản hồi 400 do ô cố ý gây ra) chốt vào D147. TC529 đạt cùng ngày (đo từ 4G, Bước 1). TC647 đạt cùng ngày. Còn lại của bước 9: TC649 (chờ người dùng đồng ý), xóa file tạm `ket_qua_chrome_nfr08_tam.md`.
 
 Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạm vi, người kiểm và dữ liệu của D147: trước mỗi lượt trình duyệt chạy `docs/tuan_8/kiem_thu/du_lieu_nfr08.sql`; xong TC524–TC534 và TC647 thì chạy TC649 (xóa sạch DB Heroku, nạp lại dữ liệu demo). Ảnh ở `docs/tuan_8/kiem_thu/anh/`, tên file bắt đầu bằng mã ca.
 

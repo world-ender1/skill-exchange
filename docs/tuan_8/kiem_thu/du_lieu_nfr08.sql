@@ -7,8 +7,8 @@
 -- nạp dữ liệu demo (D139). Xong mọi ca trên Heroku thì DB được xóa sạch
 -- và nạp lại dữ liệu demo (TC649), nên dữ liệu ở đây không còn lúc demo.
 --
--- Cách chạy (PowerShell, thư mục C:\DACN). DB Heroku không nhận kết nối
--- từ ngoài, nên chạy psql -c trong dyno tạm (D145): bỏ các dòng chú
+-- Cách chạy (PowerShell, thư mục C:\DACN). Mạng của máy dev không tới
+-- được DB Heroku, nên chạy psql -c trong dyno tạm (D145): bỏ các dòng chú
 -- thích, nối các dòng còn lại bằng dấu cách thành một lệnh.
 --   $sql = ((Get-Content -Encoding utf8 docs\tuan_8\kiem_thu\du_lieu_nfr08.sql | Where-Object { $_.Trim() -and $_ -notmatch '^\s*--' }) -join ' ') -replace '\s+', ' '
 --   heroku run:detached --size=basic -a skill-exchange-app ('psql $DATABASE_URL -c ''' + $sql + '''')

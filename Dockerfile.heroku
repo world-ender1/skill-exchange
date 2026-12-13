@@ -32,7 +32,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 # Chạy bằng tài khoản thường, không phải root (như backend/Dockerfile).
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
-# psql để chạy SQL trên DB từ một dyno tạm ("heroku run:detached", D145): DB của Heroku không nhận kết nối từ ngoài Heroku.
+# psql để chạy SQL trên DB từ một dyno tạm ("heroku run:detached", D145): mạng của máy dev không tới được cổng 5432 của DB Heroku.
 # Gói postgresql-client của Ubuntu; --no-install-recommends và xóa danh sách gói để image không phình thêm.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends postgresql-client \

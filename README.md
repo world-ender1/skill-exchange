@@ -72,7 +72,7 @@ docker compose exec -T db psql -U skillexchange -d skillexchange -v mat_khau_bam
 
 Bản prod trên máy: thêm `-f docker-compose.prod.yml` sau `docker compose`, đổi `-U`, `-d` theo `POSTGRES_USER`, `POSTGRES_DB` của `.env.prod`.
 
-Trên Heroku (D145): dùng một mật khẩu khác `demo12345` và không ghi nó vào repo. Sinh bản băm BCrypt cho mật khẩu đó bằng pgcrypto của container DB trên máy dev; extension chỉ tạo trong transaction rồi hủy nên DB không đổi (mật khẩu không chứa dấu nháy đơn). DB của Heroku không nhận kết nối từ ngoài Heroku, nên nạp bằng `heroku run:detached`: Heroku bật một dyno tạm từ image của app (có sẵn `psql` và file `/app/demo/du_lieu_demo.sql`), chạy lệnh rồi tự tắt, tính tiền theo giây. Kết quả nằm trong log của dyno tạm.
+Trên Heroku (D145): dùng một mật khẩu khác `demo12345` và không ghi nó vào repo. Sinh bản băm BCrypt cho mật khẩu đó bằng pgcrypto của container DB trên máy dev; extension chỉ tạo trong transaction rồi hủy nên DB không đổi (mật khẩu không chứa dấu nháy đơn). DB của Heroku nhận kết nối từ Internet (phải đúng mật khẩu và có TLS), nhưng mạng của máy dev không tới được cổng 5432 của nó, nên nạp bằng `heroku run:detached`: Heroku bật một dyno tạm từ image của app (có sẵn `psql` và file `/app/demo/du_lieu_demo.sql`), chạy lệnh rồi tự tắt, tính tiền theo giây. Kết quả nằm trong log của dyno tạm.
 
 ```powershell
 docker compose exec -T db psql -U skillexchange -d skillexchange -qtA -c "BEGIN" -c "CREATE EXTENSION IF NOT EXISTS pgcrypto" -c "SELECT crypt('<mật khẩu>', gen_salt('bf', 10))" -c "ROLLBACK"
