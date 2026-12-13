@@ -41,6 +41,19 @@ Theo D138: bước nào phải làm khác README thì sửa README và Phụ l�
 | 2026-12-09 | "Kiểm thử", dòng 3 | `cd frontend; npm run build; npm run lint` | `cd ..\frontend; npm run build; npm run lint` | Đối chiếu Phụ lục với README (TC634), lúc đó **chưa chạy**: dòng 2 `cd backend; ...` để terminal ở `backend`, nên chạy liền dòng 3 sẽ tìm `backend\frontend` và lỗi | TC605: bản đã sửa chạy đúng (2026-12-11) |
 | 2026-12-10 | "Triển khai", tên app | `skill-exchange` | `skill-exchange-app` (tên dự phòng của D142), ở `3044a26` | TC607: `heroku create` báo tên đã có người dùng | TC607 (deploy tiếp bằng tên mới) |
 
+## Nhóm C – Kiểm thử cuối (Bước 5)
+
+Chạy ngày 2026-12-13, **trước** lượt Edge, Firefox (TC532, TC533) theo lựa chọn của người dùng (kế hoạch ghi Bước 5 chạy sau Bước 1–4). Nếu lượt đó dẫn tới commit `fix:` thì chạy lại các ca bị ảnh hưởng.
+
+**Bản đã kiểm:** repo ở `464d833`; commit cuối có đổi mã nguồn là `677f247` (các commit sau chỉ sửa tài liệu). `git status` không có thay đổi chưa commit trong `backend/src`, `frontend/src`. Bản Heroku (v7) trả `index-leNL-Rj1.js` và `index-BNOuZD-5.css`, trùng tên file (có mã băm nội dung) của bản build ở TC622, tức frontend trên Heroku là bản vừa kiểm.
+
+| Mã | Ngày | Lệnh | Kết quả | Kết luận |
+| --- | --- | --- | --- | --- |
+| TC621 | 2026-12-13 | `.\mvnw.cmd -q test` theo đúng 5 nhóm lớp của README kiểm thử tuần 8, ở tiền cảnh, trên DB `skillexchange_test`; xóa `target\surefire-reports` trước nhóm đầu, cộng `TEST-*.xml` sau nhóm cuối. RAM trống 1,05–1,79 GB trong lúc chạy (Docker và IntelliJ vẫn bật) | Năm nhóm đều thoát 0: matching, evaluation, perf 261 test (49 s); auth, user, skill, review 172 (85 s); exchange, admin 115 (128 s); common, scenario 404 (121 s); `BackendApplicationTests` 1 (20 s). Tổng **953 test, 61 lớp**, `Failures: 0, Errors: 0, Skipped: 0`; 953 = 948 cũ + 5 của TC641–TC644. 61 file `*Test(s).java` đều có báo cáo, không sót lớp nào. Các stack trace trong log là cố ý (`AdminInitializerTest`, lỗi gửi thư giả của `VerificationTest.tc80`) | **Đạt** |
+| TC622 | 2026-12-13 | `cd frontend; npm run build; npm run lint` (Node.js 24.18.0) | Build thoát 0 trong 7,4 s, 2374 module; chỉ còn cảnh báo gói lớn hơn 500 kB, có từ trước (`index-leNL-Rj1.js` 563.94 kB, gzip 172.14 kB). Lint (oxlint) thoát 0 | **Đạt** |
+| TC623 | 2026-12-13 | Đúng các lệnh ở `docs/tuan_2/kiem_thu/README.md`: tạo DB tạm `design_test`, nạp `V1__init.sql` (`ON_ERROR_STOP=1`), chạy `test_constraints.sql`, xóa DB tạm. Kết quả lưu ra thư mục tạm của phiên, so với `ket_qua.txt` | PostgreSQL 17.11. **94 PASS, 0 FAIL**, bằng số ca của `ket_qua.txt`; các dòng PASS/FAIL giống hệt `ket_qua.txt` từng dòng. `ket_qua.txt` không ghi lại vì không đổi | **Đạt** |
+| TC624 | 2026-12-13 | `git diff --diff-filter=M 09913ee HEAD -- backend/src/test`; `git diff 76c935f HEAD -- backend/src/main frontend/src` | Lệnh 1: 0 dòng; thêm `--diff-filter=D`: 0 file test bị xóa. Lệnh 2: 3 file, đến từ đúng 2 commit: `596b3bb` `feat(deploy):` (D143: `common/SecurityConfig.java`, `common/SpaWebConfig.java`) và `677f247` `fix(frontend):` (TC650: `pages/SendRequestPage.tsx`). Không có file nào trong `matching/`, `evaluation/`, `db/migration/`; `frontend/src` chỉ đổi trong commit `fix:` của TC650 | **Đạt** |
+
 ## Nhóm D – Báo cáo tổng (phần 1, 2026-12-09 17:03)
 
 File kiểm: `docs/tuan_9/Noi_dung_bao_cao_rut_gon.md` sau khi sửa 1.3, 3.3, 7.2, Phụ lục. "Phần thân" là từ `# TÓM TẮT` tới hết file (cũng là phần script dựng docx lấy), 1094 dòng.

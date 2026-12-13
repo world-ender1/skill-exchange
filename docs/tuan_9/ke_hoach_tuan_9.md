@@ -122,6 +122,8 @@ Q3 chốt ở D147. Làm theo Bước 6 của kế hoạch tuần 8, với phạ
 
 ### Bước 5 – Kiểm thử cuối (13/12 sáng)
 
+**Trạng thái (2026-12-13):** TC621–TC624 đạt (README kiểm thử tuần 9, nhóm C): 953/953 test theo 5 nhóm lớp, build và lint không lỗi, 94/94 ca ràng buộc, không sửa test cũ và không đụng lõi. Bản đã kiểm: `464d833` (mã nguồn cuối ở `677f247`); frontend trên Heroku v7 trùng bản build. Người dùng chọn chạy **trước** lượt Edge, Firefox của Bước 2; lượt đó dẫn tới commit `fix:` thì chạy lại các ca bị ảnh hưởng và TC524–TC530 (D122).
+
 Chạy sau mọi thay đổi của Bước 3, 4: TC621–TC624. Máy chủ có cập nhật trong tuần 9 thì chạy lại TC524–TC530 (D122). Ghi commit đã kiểm (bản dùng để demo) vào README kiểm thử tuần 9.
 
 - **Commit:** `docs: add week-9 test report`.
