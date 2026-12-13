@@ -21,7 +21,7 @@ Nền tảng ghép cặp trao đổi kỹ năng giữa sinh viên: mỗi ngườ
 | 6 | Giao diện Tailwind CSS + shadcn/ui; yêu cầu trao đổi, phiên, báo cáo sự cố | Xong |
 | 7 | Đánh giá sau phiên, quản trị viên xử lý báo cáo sự cố, khóa / mở khóa tài khoản | Xong |
 | 8 | Kiểm thử phân quyền và riêng tư, kịch bản xuyên tuần, đo NFR-03 end-to-end, đóng gói | Xong; deploy, smoke test và kiểm trên trình duyệt chuyển sang tuần 9 |
-| 9 | Deploy lên Heroku, smoke test, kiểm giao diện trên trình duyệt (NFR-08); dựng lại từ repo sạch theo README này (NFR-07); dữ liệu và kịch bản demo; báo cáo tổng | Xong (13/12/2026): NFR-07, dữ liệu demo, NFR-08 (Chrome 52 ô; Edge, Firefox 13 ô mỗi trình duyệt), kiểm thử cuối; CSDL Heroku đã nạp lại dữ liệu demo sạch. Còn tập demo |
+| 9 | Deploy lên Heroku, smoke test, kiểm giao diện trên trình duyệt (NFR-08); dựng lại từ repo sạch theo README này (NFR-07); dữ liệu và kịch bản demo; báo cáo tổng | Xong (13/12/2026): NFR-07, dữ liệu demo, NFR-08 (Chrome 52 ô; Edge, Firefox 13 ô mỗi trình duyệt), kiểm thử cuối; CSDL Heroku đã nạp lại dữ liệu demo sạch |
 
 ## Chạy trên máy
 
