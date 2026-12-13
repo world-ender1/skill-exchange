@@ -55,11 +55,7 @@ Repo: https://github.com/world-ender1/skill-exchange · Bản deploy: https://sk
 - **Dữ liệu kiểm giao diện có hạn dùng:** yêu cầu chỉ chấp nhận được trước giờ đề xuất, nên lượt kiểm kéo dài thì phải nạp lại dữ liệu.
 - **Máy dev thiếu RAM:** Docker chiếm khoảng 2,2 GB; phải đóng bớt ứng dụng, kể cả Chrome, mới dựng lại được hệ thống, nên các bước giao diện của NFR-07 kiểm qua API.
 
-## 6. Phần chưa làm của tuần 9
-
-- **Tập demo hai lần, bấm giờ: chưa làm.** Lý do: phải tập trên dữ liệu sạch, mà CSDL Heroku mới được xóa sạch và nạp lại chiều 13/12.
-
-## 7. Hạn chế đã biết
+## 6. Hạn chế đã biết
 
 - Không làm các chức năng Nên có; quên mật khẩu phải nhờ người quản trị hệ thống sửa trong CSDL.
 - Đăng ký bằng email đã có bị báo trùng (409), nên người ngoài biết email đó đã đăng ký. Thư xác thực rơi vào mục Spam; thông báo sau khi đăng ký chưa nhắc xem mục này.
